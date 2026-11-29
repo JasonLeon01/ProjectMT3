@@ -17,7 +17,24 @@
         32,
         32
       ]
-    ]
+    ],
+    "billboardComp": {
+      "showRange": 128,
+      "items": [
+        {
+          "kind": "text",
+          "text": "{DN_HEART_ELDER}",
+          "fontSize": 12,
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "switchInterval": 0.2
   },
   "graph": {
     "nodeGraph": {

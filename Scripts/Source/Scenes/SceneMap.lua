@@ -171,6 +171,7 @@ function Scene:onDestroy()
 end
 
 function Scene:refreshLocale()
+    self._maps:refreshLocale()
     self._mapMessages:refreshLocale()
     self._tutorials:refreshLocale()
     self._dialogue:refreshLocale()

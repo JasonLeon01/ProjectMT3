@@ -687,7 +687,7 @@ function GameMapBase:releaseBillboards() end
 ---@param layerVisible fun(arg1: Engine.Actor, arg2: string): boolean
 ---@return nil
 function GameMapBase:_updateBillboards(deltaTime, camera, layerVisible) end
---- @brief Build a grayscale texture from a material map
+--- @brief Build a greyscale texture from a material map
 ---
 --- - @param size Output texture size
 --- - @param materialMap Material values in range `[0, 1]`
@@ -1424,9 +1424,9 @@ function Light.new(position, colour, radius, intensity) end
 ---@param radius? number
 ---@param intensity? number
 function Light.init(self, position, colour, radius, intensity) end
---- @brief Serialize the light to a dictionary-compatible map
+--- @brief Serialise the light to a dictionary-compatible map
 ---
---- - @return Map containing position, color, radius, and intensity
+--- - @return Map containing position, colour, radius and intensity
 ---
 ---@return table<string, number[]|integer[]|number|integer>
 function Light:asDict() end

@@ -444,7 +444,7 @@ local _METADATA = {
         },
         material = {
             type = "string",
-            default = "",
+            default = "Data/Materials/Global/Standard.json",
             Meta = { PathRoot = "Data", PathVars = "Data/Materials", PathFilter = "*.json" },
         },
         materialParameters = {

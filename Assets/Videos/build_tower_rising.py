@@ -1,103 +1,110 @@
-"""Run `python build_tower_rising.py` to create tower-rising.mp4 (requires av, numpy, opencv-python).
+"""Synthesize ProjectMT3's Mid-Game Tower Rising CG (Assets/Videos/tower-rising.mp4).
 
-Source: the AI clip in tower-rising_assets/ (locked camera, anime-style redraw of cg_after.png):
-debris falls off the tower, then the tower tears out of the ground and starts to rise.
+Requirements: Python 3.10+ and ffmpeg/ffprobe in PATH (or /opt/homebrew/bin).
 
-Post:
-  1. Crop  - fixed 4:3 window that also cuts off the clip-corner "AI生成" mark.
-  2. Shake - violent camera shake while the debris falls, a jolt when the tower lifts off,
-             then a low rumble while it rises.
-  3. Timing- 24 -> 30 fps with frame blending, 1x speed.
-  4. Fade  - fades to black shortly after the tower starts rising.
+Source: Assets/Videos/drafts/tower_rising/tower_rising_raw.mp4 (Google Flow
+Omni 1.2 Flash Frames-to-Video using the exact same master tower keyframe as
+Opening CG op4/op5).
+
+Timeline (5.000s @ 30fps, 1920x1080 16:9, H.264 + AAC 48kHz stereo):
+  - Trims 0.60s of slow initial buildup so the clip opens directly in violent
+    seismic shaking (continuing the 1.5s in-game ScreenShake seamlessly).
+  - 0.00s - 2.50s: Intense shaking + debris tumbling, enhanced with subtle
+    edge-safe procedural seismic camera tremor peaking at tear-free lift-off.
+  - 2.40s - 4.30s: Explosive dust blast & rapid accelerating skyward ascent.
+  - 4.20s - 5.00s: Smooth fade-to-black while the spire is soaring upward.
 """
 
-from fractions import Fraction
-from pathlib import Path
+from __future__ import annotations
 
-import av
-import cv2
-import numpy as np
+import os
+from pathlib import Path
+import shutil
+import subprocess
 
 DIRECTORY = Path(__file__).resolve().parent
-SOURCE_PREFIX = "5c2087c5"  # dark weathered tower version (old light-tower clip: "d4849f29")
-SOURCE = sorted((DIRECTORY / "tower-rising_assets").glob(f"{SOURCE_PREFIX}*.mp4"))[0]
+SOURCE = DIRECTORY / "drafts" / "tower_rising" / "tower_rising_raw.mp4"
 OUTPUT = DIRECTORY / "tower-rising.mp4"
-SIZE, FPS = (1440, 1080), 30
 
-CROP_H = 650                 # crop height in clip px (width = CROP_H * 4 / 3)
-CROP_CENTRE = (512, 348)     # keeps the bottom-right disclosure mark (y >= 690) out of frame
+FPS = 30
+SAMPLE_RATE = 48_000
+OUT_W, OUT_H = 1920, 1080
+PAD_W, PAD_H = 1984, 1116  # 1.033x overscale giving 32x18 px margin for seismic camera tremor
 
-LIFT_AT = 2.4                # s, tower base leaves the ground in the AI clip
-FADE = (2.9, 3.9)            # s, fade-to-black start / end
-DURATION = 4.0               # s, output length
-
-# Shake envelope (amplitude in clip px): violent -> jolt at lift-off -> rumble.
-def shake_amplitude(t: float) -> float:
-    if t < LIFT_AT:
-        return 11.0 - 3.0 * (t / LIFT_AT)                     # 11 -> 8 while debris falls
-    jolt = 9.0 * np.exp(-(t - LIFT_AT) / 0.18)                 # heavy kick when it tears free
-    return 3.0 + jolt
+TRIM_START = 0.60
+DURATION = 5.00
+TOTAL_FRAMES = round(DURATION * FPS)
+FADE_OUT_START = 4.20
+FADE_OUT_DUR = 0.80
 
 
-def noise(t: float, seed: int) -> float:
-    """Smooth pseudo-random signal in [-1, 1] made of a few incommensurate sines."""
-    rng = np.random.default_rng(seed)
-    freqs = rng.uniform(7.0, 17.0, 4)
-    phases = rng.uniform(0, 2 * np.pi, 4)
-    weights = np.array([1.0, 0.7, 0.5, 0.35])
-    return float(np.sum(weights * np.sin(2 * np.pi * freqs * t + phases)) / weights.sum())
+def find_bin(name: str) -> str:
+    env_path = os.environ.get("PATH", "")
+    search_path = f"/opt/homebrew/bin:/usr/local/bin:{env_path}"
+    found = shutil.which(name, path=search_path)
+    if not found:
+        raise FileNotFoundError(f"Required executable not found: {name}")
+    return found
 
 
-def load_frames(path: Path) -> tuple[list[np.ndarray], float]:
-    with av.open(str(path)) as source:
-        stream = source.streams.video[0]
-        rate = float(stream.average_rate)
-        frames = [f.to_ndarray(format="rgb24") for f in source.decode(stream)]
-    return frames, rate
-
-
-def sample(frames: list[np.ndarray], rate: float, t: float) -> np.ndarray:
-    position = min(t * rate, len(frames) - 1)
-    i = int(position)
-    j = min(i + 1, len(frames) - 1)
-    k = position - i
-    if k < 1e-3 or i == j:
-        return frames[i]
-    return cv2.addWeighted(frames[i], 1 - k, frames[j], k, 0)
-
-
-def render(frame: np.ndarray, t: float) -> np.ndarray:
-    amplitude = shake_amplitude(t)
-    dx = amplitude * noise(t, 1)
-    dy = amplitude * noise(t, 2)
-    angle = 0.035 * amplitude * noise(t, 3)  # degrees
-    cx, cy = CROP_CENTRE[0] + dx, CROP_CENTRE[1] + dy
-    scale = SIZE[1] / CROP_H
-    matrix = cv2.getRotationMatrix2D((cx, cy), angle, scale)
-    matrix[0, 2] += SIZE[0] / 2 - cx
-    matrix[1, 2] += SIZE[1] / 2 - cy
-    out = cv2.warpAffine(frame, matrix, SIZE, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-    if t > FADE[0]:
-        k = min((t - FADE[0]) / (FADE[1] - FADE[0]), 1.0)
-        out = (out.astype(np.float32) * (1 - k * k * (3 - 2 * k))).astype(np.uint8)
-    return out
+FFMPEG = find_bin("ffmpeg")
 
 
 def main() -> None:
-    frames, rate = load_frames(SOURCE)
-    with av.open(str(OUTPUT), "w") as container:
-        stream = container.add_stream("libx264", rate=Fraction(FPS))
-        stream.width, stream.height = SIZE
-        stream.pix_fmt = "yuv420p"
-        stream.options = {"crf": "16", "preset": "slow"}
-        for n in range(round(DURATION * FPS)):
-            t = n / FPS
-            image = render(sample(frames, rate, t), t)
-            for packet in stream.encode(av.VideoFrame.from_ndarray(image, format="rgb24")):
-                container.mux(packet)
-        for packet in stream.encode():
-            container.mux(packet)
-    print(f"Wrote {OUTPUT} ({DURATION}s, {SIZE[0]}x{SIZE[1]} @ {FPS}fps)")
+    if not SOURCE.is_file():
+        raise FileNotFoundError(f"Missing raw tower-rising clip: {SOURCE}")
+
+    # Procedural edge-safe seismic tremor:
+    # Strong high-frequency earthquake during 0.0-2.4s, sharp jolt at 2.4s lift-off,
+    # tapering into low heavy rumble during rapid ascent (never exceeds +-16px x / +-14px y).
+    mx = (PAD_W - OUT_W) // 2
+    my = (PAD_H - OUT_H) // 2
+    env = "if(lt(t,2.4),1.0,exp(-(t-2.4)/0.75))"
+    shake_x = f"{mx}+({env})*(7*sin(2*PI*13.7*t+0.4)+5*sin(2*PI*19.3*t+1.7))"
+    shake_y = f"{my}+({env})*(6*sin(2*PI*15.1*t+1.1)+4*sin(2*PI*22.9*t+2.5))"
+
+    vf = ",".join([
+        f"fps={FPS}",
+        f"scale={PAD_W}:{PAD_H}:flags=lanczos",
+        f"crop={OUT_W}:{OUT_H}:x='{shake_x}':y='{shake_y}'",
+        "unsharp=3:3:0.35:3:3:0.0",
+        f"trim=start_frame=0:end_frame={TOTAL_FRAMES}",
+        "setpts=PTS-STARTPTS",
+        f"fade=t=out:st={FADE_OUT_START:.3f}:d={FADE_OUT_DUR:.3f}",
+    ])
+
+    af = ",".join([
+        "volume=-14.5dB",
+        "alimiter=limit=0.22:level=disabled",
+        "afade=t=in:st=0:d=0.15",
+        f"afade=t=out:st={FADE_OUT_START:.3f}:d={FADE_OUT_DUR:.3f}",
+        f"apad=whole_dur={DURATION:.6f}",
+        f"atrim=0:{DURATION:.6f}",
+        "asetpts=PTS-STARTPTS",
+    ])
+
+    tmp_out = OUTPUT.with_name(".tower-rising.tmp.mp4")
+    try:
+        cmd = [
+            FFMPEG, "-y", "-v", "error",
+            "-ss", f"{TRIM_START:.6f}",
+            "-i", str(SOURCE),
+            "-vf", vf,
+            "-af", af,
+            "-frames:v", str(TOTAL_FRAMES),
+            "-r", str(FPS),
+            "-c:v", "libx264", "-crf", "19", "-preset", "slow",
+            "-profile:v", "high", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "192k", "-ar", str(SAMPLE_RATE), "-ac", "2",
+            "-movflags", "+faststart",
+            str(tmp_out),
+        ]
+        subprocess.run(cmd, check=True)
+        tmp_out.replace(OUTPUT)
+    finally:
+        tmp_out.unlink(missing_ok=True)
+
+    print(f"Created {OUTPUT} ({DURATION:.3f}s, {OUT_W}x{OUT_H} @ {FPS}fps)")
 
 
 if __name__ == "__main__":

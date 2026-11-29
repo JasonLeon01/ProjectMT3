@@ -19,7 +19,23 @@
       ]
     ],
     "conditionVariable": "sdoor",
-    "conditionValue": true
+    "conditionValue": true,
+    "billboardComp": {
+      "showRange": 128,
+      "items": [
+        {
+          "kind": "text",
+          "text": "{DN_ELDER}",
+          "fontSize": 12,
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   "graph": {
     "nodeGraph": {

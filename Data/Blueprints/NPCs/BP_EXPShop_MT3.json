@@ -17,7 +17,23 @@
         32,
         32
       ]
-    ]
+    ],
+    "billboardComp": {
+      "showRange": 128,
+      "items": [
+        {
+          "kind": "text",
+          "text": "{EXP_SHOP_NAME}",
+          "fontSize": 12,
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   "graph": {
     "nodeGraph": {

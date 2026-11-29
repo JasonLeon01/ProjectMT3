@@ -1704,7 +1704,7 @@ function AutoTile.new(name, fileName, passable, material) end
 ---@param passable? boolean
 ---@param material? string
 function AutoTile.init(self, name, fileName, passable, material) end
---- @brief Serialize the material to a dictionary.
+--- @brief Serialise the material to a dictionary.
 ---
 --- - @return Dictionary containing all material fields
 ---
@@ -1809,7 +1809,7 @@ function Tileset.new(name, fileName, passable, materials, dir4) end
 ---@param materials? table<integer, string>
 ---@param dir4? boolean[][]
 function Tileset.init(self, name, fileName, passable, materials, dir4) end
---- @brief Serialize the tileset to a dictionary.
+--- @brief Serialise the tileset to a dictionary.
 ---
 --- - @return Dictionary containing all tileset fields
 ---@return table<string, Engine.RuntimeDataValue>
@@ -2047,18 +2047,18 @@ function TileLayerGraphics.new(width, height, tileSize, texture, data, autoTileT
 ---@param autoTileFrameCounts integer[]
 ---@param deferred? boolean
 function TileLayerGraphics.init(self, width, height, tileSize, texture, data, autoTileTextures, autoTileFrameCounts, deferred) end
---- @brief Set the color tint of a specific tile
+--- @brief Set the colour tint of a specific tile
 ---
 --- - @param x Tile X coordinate
 --- - @param y Tile Y coordinate
---- - @param color Tint color to apply
+--- - @param color Tint colour to apply
 ---
 ---@param x integer
 ---@param y integer
 ---@param color sf.Color
 ---@return nil
 function TileLayerGraphics:setTileColor(x, y, color) end
---- @brief Reset a tile color to its material opacity value
+--- @brief Reset a tile colour to its material opacity value
 ---
 --- - @param x Tile X coordinate
 --- - @param y Tile Y coordinate
@@ -2067,11 +2067,11 @@ function TileLayerGraphics:setTileColor(x, y, color) end
 ---@param y integer
 ---@return nil
 function TileLayerGraphics:resetTileColor(x, y) end
---- @brief Flood fill connected valid tiles with a color overlay
+--- @brief Flood fill connected valid tiles with a colour overlay
 ---
 --- - @param startX Seed tile X coordinate
 --- - @param startY Seed tile Y coordinate
---- - @param color Fill color
+--- - @param color Fill colour
 ---
 --- - @return List of affected tile coordinates
 ---
@@ -2622,7 +2622,7 @@ Engine.RenderStates = RenderStates
 --- @brief Canonical texture path under /Game/Assets used by this particle
 ---
 ---@field resourcePath string
---- @brief Mutable particle transform and color state
+--- @brief Mutable particle transform and colour state
 ---
 ---@field info Engine.ParticleInfo
 local Particle = {}
@@ -2716,13 +2716,13 @@ function ParticleBase:getCountTime() end
 function ParticleBase:getParent() end
 Engine.ParticleBase = ParticleBase
 
---- @brief Runtime particle transform and color state
+--- @brief Runtime particle transform and colour state
 ---
 ---@class Engine.ParticleInfo
 --- @brief Particle position in world space
 ---
 ---@field position sf.Vector2f
---- @brief Particle tint color
+--- @brief Particle tint colour
 ---
 ---@field color sf.Color
 --- @brief Particle rotation angle
@@ -4900,7 +4900,7 @@ Engine.Component = Component
 ---@class Engine.EditorLiveDebug
 local EditorLiveDebug = {}
 --- Install the current scene's editor request handler. The handler accepts
---- one request table and returns one JSON-serializable response table.
+--- one request table and returns one JSON-serialisable response table.
 ---@param handler function
 ---@return nil
 function EditorLiveDebug.install(handler) end
