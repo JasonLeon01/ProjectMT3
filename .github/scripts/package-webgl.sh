@@ -4,14 +4,9 @@ set -euo pipefail
 source "$(dirname "$0")/package-macos-common.sh"
 init_package webgl "$@"
 
-packer="$work/BuildTools/pack_web.sh"
-if [[ ! -f "$packer" ]]; then
-    echo "Ludork BuildTools $LUDORK_SHA does not include pack_web.sh." >&2
-    exit 1
-fi
 args=(--emsdk "$EMSDK" --dev --encrypt-data --compile-lua --use-ldpak "$project" "$output")
-sh "$packer" --check "${args[@]}"
-sh "$packer" "${args[@]}"
+"$ludork_pack" web-pack --check "${args[@]}"
+"$ludork_pack" web-pack "${args[@]}"
 
 packages=("$output"/*-webgl)
 [[ ${#packages[@]} == 1 && -d "${packages[0]}" ]]
