@@ -19,5 +19,8 @@
   },
   "internalStub": {
     "upstreamSha": "c0d0557825cf656811728d5e08578dd57f367f69"
+  },
+  "globalShaders": {
+    "upstreamSha": "edad2b6327cc2293e8c55b876c8fdec5b65a66ef"
   }
 }
