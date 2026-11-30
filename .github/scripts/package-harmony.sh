@@ -5,8 +5,7 @@ source "$(dirname "$0")/package-macos-common.sh"
 require_environment HOS_ALIAS HOS_KEY_PASSWORD HOS_KEY_STORE_PASSWORD HOS_SIGNING_KEY HOS_SIGNING_CERTIFICATE HOS_PROVISIONING_PROFILE
 init_package harmony "$@"
 
-if [[ ! -f "$work/BuildTools/pack_harmony.sh" ]] || \
-    ! harmony_help=$("$work/BuildTools/Toolchain/ludork-pack" harmony-pack --help) || \
+if ! harmony_help=$("$ludork_pack" harmony-pack --help) || \
     ! grep -q -- '--certificate' <<< "$harmony_help" || \
     ! grep -q -- '--profile' <<< "$harmony_help"; then
     echo 'This Ludork artifact lacks non-interactive HOS signing. Publish a new Ludork BuildTools artifact with harmony-pack --certificate and --profile support.' >&2
@@ -24,7 +23,7 @@ harmony_arguments=(--dev --encrypt-data --compile-lua --use-ldpak
     --key-alias "$HOS_ALIAS")
 run_harmony_pack() {
     printf '%s\n%s\n' "$HOS_KEY_STORE_PASSWORD" "$HOS_KEY_PASSWORD" | \
-        sh "$work/BuildTools/pack_harmony.sh" "$@" "${harmony_arguments[@]}" "$project" "$output"
+        "$ludork_pack" harmony-pack "$@" "${harmony_arguments[@]}" "$project" "$output"
 }
 run_harmony_pack --check
 run_harmony_pack

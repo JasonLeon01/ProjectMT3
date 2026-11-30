@@ -56,7 +56,6 @@ foreach ($command in @('cmake', 'cl', 'python')) {
 }
 foreach ($relativePath in @(
     'BuildTools/pack_project.bat',
-    'BuildTools/build_cpp.bat',
     'BuildTools/build_standalone.bat',
     'BuildTools/Toolchain/ludork-build.exe',
     'BuildTools/Toolchain/ludork-pack.exe',
@@ -74,12 +73,9 @@ foreach ($variable in @('PROJECT_SHA', 'LUDORK_SHA', 'LUDORK_CHECKED_SHA', 'LUDO
     }
 }
 
-if ($Mode -eq 'standalone' -and -not (Test-Path -LiteralPath (Join-Path $LudorkDirectory 'BuildTools/pack_standalone.bat') -PathType Leaf)) {
-    throw 'This Ludork artifact lacks BuildTools/pack_standalone.bat. Publish a new Ludork BuildTools artifact with Standalone project packaging support.'
-}
-
 $toolchain = Join-Path $LudorkDirectory 'BuildTools/Toolchain'
-& (Join-Path $toolchain 'ludork-pack.exe') server-config --help *> $null
+$ludorkPack = Join-Path $toolchain 'ludork-pack.exe'
+& $ludorkPack server-config --help *> $null
 if ($LASTEXITCODE -ne 0) {
     throw 'This Ludork artifact lacks server-config support. Publish a new Ludork BuildTools artifact with server-config support.'
 }
@@ -102,9 +98,8 @@ try {
         [IO.File]::WriteAllText($projectFile, ($projectConfig | ConvertTo-Json -Depth 100) + "`n", [Text.UTF8Encoding]::new($false))
         & python $ci validate-windows-project $ProjectDirectory --standalone --compiler-path $CompilerPath
         if ($LASTEXITCODE -ne 0) { throw 'Standalone compiler configuration validation failed.' }
-        $standalonePacker = Join-Path $LudorkDirectory 'BuildTools/pack_standalone.bat'
         $standaloneDirectory = Join-Path $OutputDirectory 'ProjectMT3'
-        & $standalonePacker $ProjectDirectory $standaloneDirectory
+        & $ludorkPack standalone-pack --tools-directory (Join-Path $LudorkDirectory 'BuildTools') $ProjectDirectory $standaloneDirectory
         if ($LASTEXITCODE -ne 0) {
             throw "Ludork Standalone project packaging failed with exit code $LASTEXITCODE"
         }

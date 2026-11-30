@@ -1,12 +1,12 @@
 {
   "engine": {
-    "upstreamSha": "cb05d4a48731c6407429f1fc5196982ea4121464"
+    "upstreamSha": "b9703d5da1088b5933f6c877832db47783fa6f1e"
   },
   "application": {
     "upstreamSha": "c0d0557825cf656811728d5e08578dd57f367f69"
   },
   "global": {
-    "upstreamSha": "c0d0557825cf656811728d5e08578dd57f367f69"
+    "upstreamSha": "b9703d5da1088b5933f6c877832db47783fa6f1e"
   },
   "internal": {
     "upstreamSha": "53ac55f7bd02f59613efa3d36edbed9fc7e75494"
@@ -19,5 +19,8 @@
   },
   "internalStub": {
     "upstreamSha": "c0d0557825cf656811728d5e08578dd57f367f69"
+  },
+  "globalShaders": {
+    "upstreamSha": "edad2b6327cc2293e8c55b876c8fdec5b65a66ef"
   }
 }
