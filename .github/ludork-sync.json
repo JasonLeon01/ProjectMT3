@@ -1,12 +1,12 @@
 {
   "engine": {
-    "upstreamSha": "b9703d5da1088b5933f6c877832db47783fa6f1e"
+    "upstreamSha": "a6730367ebf988508922f7cd08c1ff7f7de2124c"
   },
   "application": {
     "upstreamSha": "c0d0557825cf656811728d5e08578dd57f367f69"
   },
   "global": {
-    "upstreamSha": "b9703d5da1088b5933f6c877832db47783fa6f1e"
+    "upstreamSha": "a6730367ebf988508922f7cd08c1ff7f7de2124c"
   },
   "internal": {
     "upstreamSha": "53ac55f7bd02f59613efa3d36edbed9fc7e75494"
@@ -15,12 +15,12 @@
     "upstreamSha": "53ac55f7bd02f59613efa3d36edbed9fc7e75494"
   },
   "globalStub": {
-    "upstreamSha": "c0d0557825cf656811728d5e08578dd57f367f69"
+    "upstreamSha": "a6730367ebf988508922f7cd08c1ff7f7de2124c"
   },
   "internalStub": {
     "upstreamSha": "c0d0557825cf656811728d5e08578dd57f367f69"
   },
   "globalShaders": {
-    "upstreamSha": "edad2b6327cc2293e8c55b876c8fdec5b65a66ef"
+    "upstreamSha": "a6730367ebf988508922f7cd08c1ff7f7de2124c"
   }
 }
