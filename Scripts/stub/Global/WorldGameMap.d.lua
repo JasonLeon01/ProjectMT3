@@ -1,5 +1,9 @@
 ---@meta Global.WorldGameMap
 
+---@class Global.WorldGameMap.WorldTerrainDocument
+---@field data Global.GameMap.SerializedMapData
+---@field terrain table<string, Engine.WorldTerrainLayer>
+
 ---@class Global.WorldGameMap.WorldRegionEnvironmentData: Global.GameMap.MapEnvironmentData
 ---@field ambientLight sf.Color
 
@@ -52,11 +56,11 @@
 ---@field actorRoots        table<Engine.Actor, Engine.Actor>
 ---@field activeRoots       table<Engine.Actor, boolean>
 ---@field estimatedRuntimeBytes integer | nil
----@field prewarmedGeometryRevision integer | nil
 
 ---@class Global.WorldGameMap.RegionBuildState
 ---@field completed              boolean
 ---@field ready                  boolean
+---@field waitingForGeometry? boolean
 ---@field waitingForResources    boolean
 ---@field setResourcePriority    fun(priority: integer)
 ---@field resolvePendingResources fun()
@@ -108,6 +112,7 @@
 ---@field _worldDataRoot               string
 ---@field _worldBounds                 Global.WorldGeometry.CellRect
 ---@field _worldRegions                Global.WorldGameMap.WorldRegionData[]
+---@field _worldTerrainFactory? fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil, terrain: table<string, Engine.WorldTerrainLayer>): Global.WorldGameMap.RegionBuildState
 ---@field _worldRegionFactory          fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil): Global.WorldGameMap.RegionBuildState
 ---@field _worldStreamingState         GlobalCore.WorldStreamingState
 ---@field _worldActorsByTag            table<string, Engine.Actor>
@@ -148,10 +153,7 @@
 ---@field _worldTransitionPublishThisTick boolean
 ---@field _worldPublishBudgetWarningEmitted boolean
 ---@field _worldLastReadyCameraPosition sf.Vector2f | nil
----@field _worldShadersPrewarmed         boolean
----@field _worldPrewarmMilliseconds      number
----@field _worldPrewarmReadbackMilliseconds number
----@field new                          fun(config: Global.WorldGameMap.WorldMapData, regionFactory: fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil): Global.WorldGameMap.RegionBuildState, reservedTags?: string[]): Global.WorldGameMap.WorldGameMap
+---@field new                          fun(config: Global.WorldGameMap.WorldMapData, regionFactory: fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil): Global.WorldGameMap.RegionBuildState, reservedTags?: string[], terrainFactory?: fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil, terrain: table<string, Engine.WorldTerrainLayer>): Global.WorldGameMap.RegionBuildState): Global.WorldGameMap.WorldGameMap
 ---@field private _REGION_SOURCE_CACHE_MULTIPLIER integer
 ---@field private _PREPARED_VIEWPORT_MARGIN_MULTIPLIER integer
 local WorldGameMap = {}
@@ -159,7 +161,8 @@ local WorldGameMap = {}
 ---@param config        Global.WorldGameMap.WorldMapData
 ---@param regionFactory fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil): Global.WorldGameMap.RegionBuildState
 ---@param reservedTags? string[]
-function WorldGameMap:init(config, regionFactory, reservedTags) end
+---@param terrainFactory? fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil, terrain: table<string, Engine.WorldTerrainLayer>): Global.WorldGameMap.RegionBuildState
+function WorldGameMap:init(config, regionFactory, reservedTags, terrainFactory) end
 
 ---@return boolean
 function WorldGameMap:isWorldMap() end

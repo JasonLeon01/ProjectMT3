@@ -5,6 +5,7 @@
 
 #include <deque>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 
@@ -61,6 +62,11 @@ struct ShaderCache::Impl {
         std::shared_ptr<sf::rhi::Texture> texture;
         std::shared_ptr<sf::rhi::RenderTarget> target;
     };
+    struct PipelineArchive {
+        std::filesystem::path root;
+        std::string contentHash;
+        std::size_t size;
+    };
 
     std::mutex mutex;
     std::mutex preparationMutex;
@@ -70,9 +76,17 @@ struct ShaderCache::Impl {
     bool encryptData = false;
     sf::ContextSettings windowSettings;
     std::vector<sf::BlendMode> blendModes;
+    std::optional<PipelineArchive> persistedPipelineArchive;
+    // The backend retains its primary archive for the lifetime of the device.
+    std::weak_ptr<sf::rhi::Device> failedPipelineExportDevice;
 
     static RuntimeData describe(const Program& program, bool includeText);
+    bool usesUnpreparedGlsl(sf::GraphicsBackend backend);
+    static std::map<ShaderTranslator::Stage, std::string> sourceBytes(
+        const Program& program);
     static void checkCancelled(const std::atomic<bool>& stop);
+    static void verifyInputs(const std::vector<Program>& inputs,
+                             const std::atomic<bool>& stop);
     static std::string compilationIdentity(const std::string& compiler,
                                            ShaderTranslator::Stage stage,
                                            const std::string& entry,
@@ -113,6 +127,7 @@ struct ShaderCache::Impl {
                  const MaterialProjection* projectedMaterials,
                  const std::function<void(bool)>& onPlannedWithLocks);
     void savePipelineCache();
+    void markPipelineArchiveForRebuild(const sf::rhi::CacheIdentity& identity);
 };
 
 }  // namespace ludork::runtime::graphics

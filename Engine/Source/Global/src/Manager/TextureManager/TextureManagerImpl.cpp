@@ -56,6 +56,7 @@ void TextureManagerImpl::shutdown() noexcept {
         }
         queued_.clear();
         ready_.clear();
+        hasReadyUploads_.store(false, std::memory_order_relaxed);
         readyBytes_ = 0;
         changed_.notify_all();
         ludork::standard::BackgroundTask::wait(changed_, lock, [this] {
@@ -86,8 +87,9 @@ void TextureManagerImpl::shutdown() noexcept {
 
 std::shared_ptr<TextureLoadRequest> TextureManagerImpl::request(
     const std::string& filePath, bool sRGB,
-    const std::optional<sf::IntRect>& area, bool smooth, int priority) {
-    const std::string key = makeKey(filePath, sRGB, area, smooth);
+    const std::optional<sf::IntRect>& area, bool smooth, int priority,
+    bool autoTile) {
+    const std::string key = makeKey(filePath, sRGB, area, smooth, autoTile);
     const std::shared_ptr<RequestState> state =
         std::make_shared<RequestState>();
     const std::shared_ptr<TextureLoadRequest> result(
@@ -119,6 +121,7 @@ std::shared_ptr<TextureLoadRequest> TextureManagerImpl::request(
         entry->ticket->sequence = nextSequence_++;
         entry->ticket->priority = priority;
         entry->sRGB = sRGB;
+        entry->ticket->autoTile = autoTile;
         entry->area = area;
         entry->smooth = smooth;
         state->entry = entry;
@@ -255,6 +258,10 @@ std::optional<std::string> TextureManagerImpl::path(
     return std::nullopt;
 }
 
+bool TextureManagerImpl::hasReadyUploads() const noexcept {
+    return hasReadyUploads_.load(std::memory_order_relaxed);
+}
+
 TextureLoadingStatistics TextureManagerImpl::statistics() const {
     const std::lock_guard lock(mutex_);
     TextureLoadingStatistics result = statistics_;
@@ -267,14 +274,14 @@ TextureLoadingStatistics TextureManagerImpl::statistics() const {
 
 std::string TextureManagerImpl::makeKey(const std::string& filePath, bool sRGB,
                                         const std::optional<sf::IntRect>& area,
-                                        bool smooth) {
+                                        bool smooth, bool autoTile) {
     std::ostringstream stream;
     stream << filePath << '\0' << sRGB << '\0';
     if (area.has_value()) {
         stream << area->position.x << ',' << area->position.y << ','
                << area->size.x << ',' << area->size.y;
     }
-    stream << '\0' << smooth;
+    stream << '\0' << smooth << '\0' << autoTile;
     return stream.str();
 }
 
@@ -285,13 +292,16 @@ bool TextureManagerImpl::isPending(LoadStage stage) {
 
 void TextureManagerImpl::refreshPriorityLocked(TextureEntry& entry) {
     int priority = std::numeric_limits<int>::lowest();
+    bool resolving = false;
     for (const std::weak_ptr<RequestState>& weak : entry.requests) {
         if (const std::shared_ptr<RequestState> state = weak.lock();
             state != nullptr && !state->cancelled) {
             priority = std::max(priority, state->priority);
+            resolving = resolving || state->resolving;
         }
     }
     entry.ticket->priority = priority;
+    entry.ticket->resolveRequested = resolving;
 }
 
 void TextureManagerImpl::removeQueuedLocked(
@@ -301,10 +311,10 @@ void TextureManagerImpl::removeQueuedLocked(
 
 void TextureManagerImpl::removeReadyLocked(
     const std::shared_ptr<DecodeTicket>& ticket) {
-    if (ticket->stage != LoadStage::Ready) {
-        return;
+    if (ticket->stage == LoadStage::Ready) {
+        std::erase(ready_, ticket);
+        hasReadyUploads_.store(!ready_.empty(), std::memory_order_relaxed);
     }
-    std::erase(ready_, ticket);
     readyBytes_ -= ticket->bytes;
     ticket->bytes = 0;
     ticket->image.reset();
@@ -321,7 +331,7 @@ void TextureManagerImpl::pruneLocked() {
     requestsSinceSweep_ = 0;
 }
 
-std::shared_ptr<TextureManagerImpl> textureManagerImpl() {
+const std::shared_ptr<TextureManagerImpl>& textureManagerImpl() {
     static const std::shared_ptr<TextureManagerImpl> impl =
         std::make_shared<TextureManagerImpl>();
     return impl;

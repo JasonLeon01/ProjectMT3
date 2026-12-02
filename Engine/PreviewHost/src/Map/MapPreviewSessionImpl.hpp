@@ -8,9 +8,11 @@
 #include <Graphics/Materials/MaterialResource.hpp>
 #include <SFML/Window/Context.hpp>
 
+#include <cstdint>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace ludork::preview_host {
 
@@ -33,6 +35,12 @@ public:
         int frames = 1;
     };
 
+    struct CachedTexture {
+        std::shared_ptr<sf::Texture> texture;
+        bool autoTile;
+        std::vector<std::uint8_t> encodedSource;
+    };
+
     RuntimeData render(const RuntimeData::Map& request, FrameFiles& frameFiles);
     void activate();
     void clearScene(bool releaseEmitterResources = false);
@@ -44,7 +52,8 @@ public:
                                            int width, int height,
                                            const RuntimeData::Map& tilesets,
                                            const RuntimeData::Map& autoTiles);
-    std::shared_ptr<sf::Texture> texture(const std::string& path);
+    std::shared_ptr<sf::Texture> texture(const std::string& path,
+                                         bool autoTile = false);
     std::uint64_t spriteId(const std::string& name);
     void updateSprite(std::size_t index, const RuntimeData::Map& fields);
     void updateLight(std::size_t index, const RuntimeData::Map& fields);
@@ -58,7 +67,7 @@ public:
     MapRenderer::Scene scene;
     RuntimeData::Map sceneData;
     std::unordered_map<std::string, Layer> layers;
-    std::unordered_map<std::string, std::shared_ptr<sf::Texture>> textures;
+    std::unordered_map<std::string, CachedTexture> textures;
     std::unique_ptr<ludork::engine::materials::MaterialResource::Overrides>
         materials;
     std::unordered_map<std::string, std::uint64_t> spriteIds;

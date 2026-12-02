@@ -56,16 +56,18 @@ local function createEmptyPathResult(world, actor)
     return world:findPathExt(invalidStart, invalidGoal, emptySize, actor, {})
 end
 
----@param config        Global.WorldGameMap.WorldMapData
----@param regionFactory fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil): Global.WorldGameMap.RegionBuildState
----@param reservedTags  string[] | nil
-function WorldGameMap:init(config, regionFactory, reservedTags)
+---@param config          Global.WorldGameMap.WorldMapData
+---@param regionFactory   fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil): Global.WorldGameMap.RegionBuildState
+---@param reservedTags    string[] | nil
+---@param terrainFactory? fun(region: Global.WorldGameMap.WorldRegionData, data: Global.GameMap.SerializedMapData, priorityRect: Global.WorldGeometry.CellRect | nil, terrain: table<string, Engine.WorldTerrainLayer>): Global.WorldGameMap.RegionBuildState
+function WorldGameMap:init(config, regionFactory, reservedTags, terrainFactory)
     self._worldConfig = config
     self._worldManifestPath = config.manifestPath
     self._worldDataRoot = config.dataRoot
     self._worldBounds = { x = 0, y = 0, width = config.width, height = config.height }
     self._worldRegions = config.regions
     self._worldRegionFactory = regionFactory
+    self._worldTerrainFactory = terrainFactory
     self._worldMovedActorRecorder = nil
     self:_initialiseWorldActorState(config, reservedTags)
     self._worldStreamJob = nil
@@ -82,9 +84,6 @@ function WorldGameMap:init(config, regionFactory, reservedTags)
     self._worldPublishBudgetWarningEmitted = false
     self._worldUrgentBuildCursor = 0
     self._worldBackgroundBuildCursor = 0
-    self._worldShadersPrewarmed = false
-    self._worldPrewarmMilliseconds = 0.0
-    self._worldPrewarmReadbackMilliseconds = 0.0
     local worldSize = sf.Vector2u.new(config.width, config.height)
     local regionRects = {}
     for _, region in ipairs(self._worldRegions) do
@@ -393,7 +392,6 @@ function WorldGameMap:setTerrainTiles(layerName, positions, tileID)
         if bool(localChanges) then
             payload.tilemap = payload.terrain:getTilemap()
             self:setSparseWorldRegion(batch.region.index, payload.tilemap, true)
-            payload.prewarmedGeometryRevision = nil
             for _, localPosition in ipairs(localChanges) do
                 changedKeys[WorldGeometry.GridKey(localPosition.x + batch.region.x, localPosition.y + batch.region.y)] = true
             end
@@ -591,10 +589,6 @@ end
 
 function WorldGameMap:_pruneDestroyedRegionActors()
     return WorldGameMapActorStreaming.PruneDestroyedRegionActors(self)
-end
-
-function WorldGameMap:_prewarmWorldViewport(visibleRect, _drain)
-    return WorldGameMapRendering.PrewarmWorldViewport(self, visibleRect, _drain)
 end
 
 function WorldGameMap:_isWorldViewportReady(visibleRect)

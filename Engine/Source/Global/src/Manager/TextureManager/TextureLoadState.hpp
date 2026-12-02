@@ -12,6 +12,10 @@
 #include <string>
 #include <vector>
 
+namespace ludork::engine {
+class AutoTileAtlas;
+}
+
 namespace ludork::global::texture_manager_impl {
 
 enum class LoadStage {
@@ -30,6 +34,8 @@ struct DecodeTicket {
     std::uint64_t generation = 0;
     std::uint64_t sequence = 0;
     int priority = 0;
+    bool autoTile = false;
+    bool resolveRequested = false;
     LoadStage stage = LoadStage::Queued;
     std::unique_ptr<sf::Image> image;
     std::exception_ptr failure;
@@ -43,6 +49,7 @@ struct RequestState {
     std::shared_ptr<sf::Texture> texture;
     int priority = 0;
     bool cancelled = false;
+    bool resolving = false;
 };
 
 struct TextureEntry {
@@ -52,6 +59,8 @@ struct TextureEntry {
     bool smooth = false;
     std::weak_ptr<sf::Texture> texture;
     std::shared_ptr<sf::Texture> pinnedTexture;
+    std::shared_ptr<sf::Texture> preparingTexture;
+    std::shared_ptr<ludork::engine::AutoTileAtlas> preparingAtlas;
     std::vector<std::weak_ptr<RequestState>> requests;
 };
 
