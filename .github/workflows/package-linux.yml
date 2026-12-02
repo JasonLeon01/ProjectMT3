@@ -1,0 +1,95 @@
+name: Package Linux
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      package_inputs:
+        description: Frozen inputs from Package Game; empty selects Windows host tools.
+        type: string
+        required: false
+        default: ''
+    secrets:
+      LUDORK_ACTIONS_TOKEN:
+        required: false
+      LUDORK_SERVER_URL:
+        required: true
+      LUDORK_SERVER_KEY:
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: package-linux
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  check:
+    name: Select package inputs
+    uses: ./.github/workflows/package-inputs.yml
+    with:
+      platform: windows-x64
+      package_inputs: ${{ inputs.package_inputs }}
+    secrets:
+      LUDORK_ACTIONS_TOKEN: ${{ secrets.LUDORK_ACTIONS_TOKEN }}
+
+  package:
+    name: Build Linux x86_64 AppImage
+    needs: check
+    runs-on: windows-2025
+    timeout-minutes: 240
+    env:
+      PROJECT_SHA: ${{ needs.check.outputs.project_sha }}
+      LUDORK_SHA: ${{ needs.check.outputs.windows_sha }}
+      LUDORK_CHECKED_SHA: ${{ needs.check.outputs.ludork_checked_sha }}
+      LUDORK_RUN_ID: ${{ needs.check.outputs.windows_run_id }}
+      LUDORK_ARTIFACT_ID: ${{ needs.check.outputs.windows_artifact_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.project_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Download Ludork Windows BuildTools
+        uses: actions/download-artifact@v8
+        with:
+          repository: JasonLeon01/Ludork
+          run-id: ${{ needs.check.outputs.windows_run_id }}
+          artifact-ids: ${{ needs.check.outputs.windows_artifact_id }}
+          github-token: ${{ secrets.LUDORK_ACTIONS_TOKEN || github.token }}
+          path: ${{ runner.temp }}/ludork
+          skip-decompress: true
+          merge-multiple: true
+      - name: Set up x86_64 Ubuntu on WSL2
+        uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: Ubuntu-24.04
+          wsl-version: 2
+          set-as-default: true
+          use-cache: false
+      - name: Set up MSVC x64 for PreviewHost
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+      - name: Build and validate Linux package
+        env:
+          LUDORK_SERVER_ENABLED: '1'
+          LUDORK_SERVER_URL: ${{ secrets.LUDORK_SERVER_URL }}
+          LUDORK_SERVER_KEY: ${{ secrets.LUDORK_SERVER_KEY }}
+        run: python -I .github/scripts/package-linux.py
+      - name: Upload Linux AppImage
+        uses: actions/upload-artifact@v7
+        with:
+          name: ProjectMT3-linux-x86_64-${{ needs.check.outputs.project_sha }}
+          path: |
+            ${{ runner.temp }}/projectmt3-linux-package/*-linux-x86_64.AppImage
+            ${{ runner.temp }}/projectmt3-linux-package/build-info.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true

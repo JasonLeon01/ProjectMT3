@@ -75,6 +75,7 @@
 ---@field LightComponent Engine.LightComponent
 ---@field TileLayer Engine.TileLayer
 ---@field Tilemap Engine.Tilemap
+---@field WorldTerrainLayer Engine.WorldTerrainLayer
 ---@field AutoTile Engine.AutoTile
 ---@field TileLayerData Engine.TileLayerData
 ---@field Tileset Engine.Tileset
@@ -110,6 +111,7 @@
 ---@field RuntimeProviders Engine.RuntimeProviders
 ---@field SavePreviewReader Engine.SavePreviewReader
 ---@field SavePreviewState Engine.SavePreviewState
+---@field SaveWriteRequest Engine.SaveWriteRequest
 ---@field Button Engine.Button
 ---@field Canvas Engine.Canvas
 ---@field CharacterView Engine.CharacterView
@@ -201,6 +203,7 @@
 ---@field InputType table<string, Engine.InputNamedValue>
 ---@field AxisComparison table<string, fun(arg1: number, arg2: number): boolean>
 ---@field inputService fun(): Engine.Service
+---@field saveData fun(path: string, value: Engine.RuntimeDataValue): nil
 ---@field FocusDirection table<string, string>
 ---@field TextConfig table
 ---@field TextLayout table
@@ -254,7 +257,6 @@
 ---@field CanvasRenderStates fun(): sf.RenderStates
 ---@field BuildPixelGridVertices fun(origin: sf.Vector2f, size: sf.Vector2u): sf.VertexArray
 ---@field loadData fun(path: string): Engine.RuntimeDataValue
----@field saveData fun(path: string, value: Engine.RuntimeDataValue): nil
 ---@field dataExists fun(path: string): boolean
 ---@field decodeData fun(bytes: string): Engine.RuntimeDataValue
 ---@field getJSONData fun(filePath: string): Engine.RuntimeDataValue
@@ -333,6 +335,12 @@ function Engine.compressAnimation(source, imageFormat) end
 
 ---@return Engine.Service
 function Engine.inputService() end
+
+--- Write JSON or binary LDC synchronously after previously submitted saves.
+---@param path string
+---@param value Engine.RuntimeDataValue
+---@return nil
+function Engine.saveData(path, value) end
 
 ---@param data table<string, Engine.RuntimeDataValue>
 ---@param sourceName string
@@ -598,12 +606,6 @@ function Engine.BuildPixelGridVertices(origin, size) end
 ---@param path string
 ---@return Engine.RuntimeDataValue
 function Engine.loadData(path) end
-
---- Writes JSON for .json paths or binary LDC for .ldc paths.
----@param path string
----@param value Engine.RuntimeDataValue
----@return nil
-function Engine.saveData(path, value) end
 
 --- Checks the data path, including the .ldc alternative for a missing .json
 --- file.
@@ -1678,6 +1680,33 @@ function Tilemap:getSize() end
 function Tilemap:updateAutoTileAnimation(deltaTime, frameInterval) end
 Engine.Tilemap = Tilemap
 
+---@class Engine.WorldTerrainLayer : Engine.RuntimeObject
+local WorldTerrainLayer = {}
+---@return integer
+function WorldTerrainLayer.getBlockSize() end
+---@return string[]
+function WorldTerrainLayer:getAutoTileKeys() end
+---@param keys string[]
+---@return nil
+function WorldTerrainLayer:setAutoTilePool(keys) end
+---@param x integer
+---@param y integer
+---@param tile integer|nil
+---@param autoTile integer|nil
+---@return nil
+function WorldTerrainLayer:setOverride(x, y, tile, autoTile) end
+---@param x integer
+---@param y integer
+---@return nil
+function WorldTerrainLayer:writeBlock(x, y) end
+---@param metadata Engine.TileLayerData
+---@param texture sf.Texture|nil
+---@param autoTileTextures Engine.__ArrayElement_e59385bd2e6a[]
+---@param frameCounts integer[]
+---@return Engine.TileLayer
+function WorldTerrainLayer:createTileLayer(metadata, texture, autoTileTextures, frameCounts) end
+Engine.WorldTerrainLayer = WorldTerrainLayer
+
 --- Defines an auto-tiling tile entry. Unlike `Tileset`, an `AutoTile`
 --- represents a single logical tile whose appearance is derived from a
 --- source image laid out in the standard 3-columns x 4-rows mini-tile
@@ -2020,10 +2049,9 @@ Engine.ShaderCacheRequest = ShaderCacheRequest
 ---
 --- Renders both static tile-id grids and RPG Maker XP-style autotile
 --- grids. Geometry is stored in 32x32-cell chunks so draw submission can
---- skip chunks outside the current render-target view. Autotile cells consume
---- four 16x16 quadrants per 32x32 tile, composed from a 3-column by 4-row
---- mini-pattern selected via the 8-direction neighbour mask. Animation
---- advances the source frame on `updateAutoTileAnimation`.
+--- skip chunks outside the current render-target view. The autotile atlas
+--- composes a complete cell from the 8-direction neighbour mask. Materials
+--- with vertex displacement keep the four-quadrant mesh.
 ---
 ---@class Engine.TileLayerGraphics : sf.Drawable, sf.Transformable
 local TileLayerGraphics = {}
@@ -2116,9 +2144,8 @@ function TileLayerGraphics:getMaterial(position) end
 function TileLayerGraphics:getTilesetTileCount() end
 --- @brief Advance autotile animation by an elapsed time
 ---
---- Animation frames advance once per `frameInterval` seconds and the
---- cached vertex texture coordinates are rewritten when the active
---- frame changes.
+--- Animation frames advance once per `frameInterval` seconds. Visible
+--- batches select their atlas pages when drawn.
 ---
 --- - @param deltaTime Elapsed time in seconds
 --- - @param frameInterval Seconds between two animation frames
@@ -2146,6 +2173,28 @@ function TileLayerGraphics:buildNextChunk() end
 ---@param chunkY integer
 ---@return boolean
 function TileLayerGraphics:buildChunk(chunkX, chunkY) end
+--- @brief Build a batch of geometry chunks by zero-based chunk coordinates
+---
+--- - @param chunkCoords Chunk coordinates to build
+--- - @return `true` when every chunk is complete
+---@param chunkCoords sf.Vector2i[]
+---@return boolean
+function TileLayerGraphics:buildChunks(chunkCoords) end
+--- Queue a private snapshot of a chunk. Higher priority is serviced first.
+---@param chunkX integer
+---@param chunkY integer
+---@param priority integer
+---@return nil
+function TileLayerGraphics:requestChunkBuild(chunkX, chunkY, priority) end
+--- Publish a complete snapshot on the owning thread. Return the chunk's
+--- readiness.
+---@param chunkX integer
+---@param chunkY integer
+---@param wait boolean
+---@return boolean
+function TileLayerGraphics:publishChunkBuild(chunkX, chunkY, wait) end
+---@return nil
+function TileLayerGraphics:cancelChunkBuilds() end
 --- @brief Check whether one geometry chunk is complete
 ---
 --- - @param chunkX Chunk column
@@ -2946,6 +2995,36 @@ SavePreviewState.READY = nil
 ---@type string
 SavePreviewState.FAILED = nil
 Engine.SavePreviewState = SavePreviewState
+
+--- Tracks the atomic replacement of a game save. Discarding the request does
+--- not cancel the write.
+---@class Engine.SaveWriteRequest
+local SaveWriteRequest = {}
+--- Snapshot a save table and replace its screenshot with the supplied
+--- image. Omitting the image removes the screenshot from the saved data.
+---@param path string
+---@param data Engine.RuntimeDataValue
+---@param image? sf.Image|nil
+---@return Engine.SaveWriteRequest
+function SaveWriteRequest.begin(path, data, image) end
+--- Write a complete save table and wait for it to be committed.
+---@param path string
+---@param data Engine.RuntimeDataValue
+---@return nil
+function SaveWriteRequest.write(path, data) end
+--- Return pending, ready or failed without waiting.
+---@return string
+function SaveWriteRequest:getStatus() end
+--- Confirm success, raising an error for a pending or failed write.
+---@return nil
+function SaveWriteRequest:getResult() end
+--- Wait for completion and propagate any error from the write.
+---@return nil
+function SaveWriteRequest:wait() end
+--- Wait for the write and return its PNG bytes, or nil for a missing image.
+---@return integer[]|nil
+function SaveWriteRequest:getScreenshot() end
+Engine.SaveWriteRequest = SaveWriteRequest
 
 ---@class Engine.Button : Engine.Image, Engine.FunctionalBase
 local Button = {}

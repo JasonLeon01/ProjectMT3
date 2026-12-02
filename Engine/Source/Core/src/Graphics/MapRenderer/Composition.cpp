@@ -13,6 +13,27 @@ namespace {
 
 constexpr unsigned int FogNoiseSize = 128;
 
+bool sameParameters(const RuntimeData::Map& left,
+                    const RuntimeData::Map& right) {
+    return left.size() == right.size() &&
+           std::all_of(left.begin(), left.end(), [&right](const auto& entry) {
+               const auto found = right.find(entry.first);
+               return found != right.end() &&
+                      entry.second.equals(found->second);
+           });
+}
+
+RuntimeData::Map snapshotParameters(const RuntimeData::Map& parameters) {
+    RuntimeData::Map snapshot;
+    snapshot.reserve(parameters.size());
+    for (const auto& [id, value] : parameters) {
+        // A native caller may retain writable vector or colour components.
+        const auto* components = value.getIf<RuntimeData::Array>();
+        snapshot.emplace(id, components ? RuntimeData(*components) : value);
+    }
+    return snapshot;
+}
+
 std::uint32_t fogHash(std::uint32_t x, std::uint32_t y, std::uint32_t seed) {
     std::uint32_t h = x * 374761393u + y * 668265263u + seed * 1442695041u;
     h = (h ^ (h >> 13)) * 1274126177u;
@@ -44,7 +65,9 @@ float fogTileNoise(float x, float y, int period, std::uint32_t seed) {
 
 }  // namespace
 
-void MapRenderer::Impl::prepareSprites(const Scene& scene) {
+void MapRenderer::Impl::prepareSprites(const Scene& scene,
+                                       const sf::Transform& clipTransform,
+                                       const DrawHooks& hooks) {
     std::unordered_map<std::string, int> regionPriorities;
     regionPriorities.reserve(scene.regions.size());
     for (const Region& region : scene.regions) {
@@ -52,32 +75,72 @@ void MapRenderer::Impl::prepareSprites(const Scene& scene) {
             regionPriorities.emplace(region.id, region.priority);
         }
     }
-    preparedSprites_.clear();
-    preparedSprites_.reserve(scene.sprites.size());
-    for (const Sprite& sprite : scene.sprites) {
-        PreparedSprite entry;
+    spriteGroups_.clear();
+    std::unordered_map<std::string, std::unordered_map<std::string, bool>>
+        visibility;
+    preparedSprites_.resize(scene.sprites.size());
+    for (std::size_t index = 0; index < scene.sprites.size(); ++index) {
+        const Sprite& sprite = scene.sprites[index];
+        PreparedSprite& entry = preparedSprites_[index];
         entry.sprite = &sprite;
-        const auto found = regionPriorities.find(sprite.regionId);
-        entry.priority = found == regionPriorities.end() ? 0 : found->second;
-        entry.layerVisible = layerVisible(scene, sprite);
-        if (sprite.texture && entry.layerVisible) {
-            entry.resource =
+        bool visibleLayer = false;
+        if (sprite.visible) {
+            auto [found, inserted] =
+                visibility[sprite.layer].try_emplace(sprite.regionId, false);
+            if (inserted) {
+                found->second = layerVisible(scene, sprite);
+            }
+            visibleLayer = found->second;
+        }
+        entry.inView = false;
+        if (sprite.texture && visibleLayer) {
+            const auto resource =
                 sprite.materialResource
                     ? sprite.materialResource
                     : ludork::engine::materials::MaterialResource::load(
                           sprite.material);
-            entry.analysis =
-                ludork::engine::materials::MaterialCompiler::analyse(
-                    *entry.resource, sprite.materialParameters);
+            if (entry.resource != resource ||
+                !sameParameters(entry.parameters, sprite.materialParameters)) {
+                const auto analysis =
+                    ludork::engine::materials::MaterialCompiler::analyse(
+                        *resource, sprite.materialParameters);
+                entry.parameters =
+                    snapshotParameters(sprite.materialParameters);
+                entry.analysis = analysis;
+                entry.resource = resource;
+            }
             const sf::Vector2f offset = entry.resource->maximumVertexOffset();
             entry.worldBounds = sprite.transform.transformRect(
                 {-offset, sf::Vector2f(std::abs(sprite.textureRect.size.x),
                                        std::abs(sprite.textureRect.size.y)) +
                               offset * 2.0f});
+            entry.inView = intersectsCamera(entry.worldBounds, clipTransform);
+        } else {
+            entry.resource.reset();
+            entry.parameters.clear();
         }
-        preparedSprites_.push_back(std::move(entry));
+        if (visibleLayer &&
+            (entry.inView || hooks.beforeSprite || hooks.afterSprite)) {
+            const auto found = regionPriorities.find(sprite.regionId);
+            const int priority =
+                found == regionPriorities.end() ? 0 : found->second;
+            spriteGroups_[sprite.layer][priority].push_back(index);
+        }
     }
     preparedSpritesValid_ = true;
+}
+
+const std::vector<std::size_t>& MapRenderer::Impl::spriteIndices(
+    const std::string& layer, int priority) const {
+    const auto groups = spriteGroups_.find(layer);
+    if (groups != spriteGroups_.end()) {
+        const auto group = groups->second.find(priority);
+        if (group != groups->second.end()) {
+            return group->second;
+        }
+    }
+    static const std::vector<std::size_t> empty;
+    return empty;
 }
 
 bool MapRenderer::Impl::hasReflection(const Scene& scene,
@@ -88,13 +151,8 @@ bool MapRenderer::Impl::hasReflection(const Scene& scene,
     const sf::FloatRect visible = rotation.transformRect(view.worldRect);
     for (const PreparedSprite& prepared : preparedSprites_) {
         const Sprite& sprite = *prepared.sprite;
-        if (!prepared.resource || sprite.presentationOpacity <= 0.0f) {
-            continue;
-        }
-        if (!prepared.analysis.mayReflect) {
-            continue;
-        }
-        if (prepared.worldBounds.findIntersection(visible)) {
+        if (prepared.inView && sprite.presentationOpacity > 0.0f &&
+            prepared.analysis.mayReflect) {
             return true;
         }
     }
@@ -160,7 +218,8 @@ void MapRenderer::Impl::renderTo(sf::RenderTexture& output, const Scene& scene,
             valid = false;
         }
     } preparedScope{preparedSpritesValid_};
-    prepareSprites(scene);
+    const sf::Transform clipTransform = nativeView(view).getTransform();
+    prepareSprites(scene, clipTransform, hooks);
     statistics_ = {};
     const std::uint64_t materialDraws = materialPrograms_.bindCount();
     materialContext_ = {};
@@ -237,7 +296,7 @@ void MapRenderer::Impl::renderTo(sf::RenderTexture& output, const Scene& scene,
                 {{0.0f, 0.0f},
                  sf::Vector2f(scene.cellSize) *
                      static_cast<float>(EngineState::CellSize)},
-                scene, view, options);
+                clipTransform, view, options);
         for (const Region& region : scene.regions) {
             if (region.fog && region.tilemap) {
                 drawFog(output, *region.fog,
@@ -245,7 +304,7 @@ void MapRenderer::Impl::renderTo(sf::RenderTexture& output, const Scene& scene,
                              static_cast<float>(EngineState::CellSize),
                          sf::Vector2f(region.tilemap->getSize()) *
                              static_cast<float>(EngineState::CellSize)},
-                        scene, view, options);
+                        clipTransform, view, options);
             }
         }
     }
@@ -341,7 +400,8 @@ const sf::Texture& MapRenderer::Impl::fogNoiseTexture() {
 
 void MapRenderer::Impl::drawFog(sf::RenderTarget& destination,
                                 const MapFogSettings& settings,
-                                const sf::FloatRect& bounds, const Scene&,
+                                const sf::FloatRect& bounds,
+                                const sf::Transform& clipTransform,
                                 const View& view, const Options& options) {
     if (!settings.enabled || settings.density <= 0.0f) {
         return;
@@ -355,6 +415,9 @@ void MapRenderer::Impl::drawFog(sf::RenderTarget& destination,
         throw std::invalid_argument(
             "Map fog requires finite density and turbulence in [0, 1], "
             "positive scale and finite velocity");
+    }
+    if (!intersectsCamera(bounds, clipTransform)) {
+        return;
     }
     const bool halfResolution =
         view.pixelSize.x >= 512 && view.pixelSize.y >= 512;

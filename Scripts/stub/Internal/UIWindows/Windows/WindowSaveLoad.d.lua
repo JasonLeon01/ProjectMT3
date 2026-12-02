@@ -91,6 +91,10 @@ function Window:onSlotConfirm(slot) end
 ---@param index integer
 function Window:onTabSelected(index) end
 
+--- Resolve a submitted slot write while the window is open.
+---@param deltaTime number
+function Window:onTick(deltaTime) end
+
 ---@brief Open the save/load UI with the slot list focused.
 ---
 --- Defaults to Load. Pass `"save"` to open the Save tab when tabs are present.

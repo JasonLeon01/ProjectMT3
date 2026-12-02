@@ -974,7 +974,7 @@ function GameMapRenderer:setActorVisibilityFilter(filter) end
 ---@param applyPlayerCover boolean
 ---@param shaderTime number
 ---@param materialRevision integer
----@param drawLayerEffects fun(arg1: string, arg2: sf.RenderTarget, arg3: sf.RenderStates): nil|nil
+---@param drawLayerEffects (fun(arg1: string, arg2: sf.RenderTarget, arg3: sf.RenderStates): nil)|nil
 ---@return nil
 function GameMapRenderer:drawContent(target, states, applyPlayerCover, shaderTime, materialRevision, drawLayerEffects) end
 ---@param target sf.RenderTarget
@@ -994,8 +994,8 @@ function GameMapRenderer:resetTransparentTiles() end
 ---@param shaderTime number
 ---@param applyPlayerCover boolean
 ---@param materialRevision integer
----@param drawLayerEffects fun(arg1: string, arg2: sf.RenderTarget, arg3: sf.RenderStates): nil|nil
----@param drawOverlay fun(): nil|nil
+---@param drawLayerEffects (fun(arg1: string, arg2: sf.RenderTarget, arg3: sf.RenderStates): nil)|nil
+---@param drawOverlay (fun(): nil)|nil
 ---@return nil
 function GameMapRenderer:renderFrame(ambientLight, shaderTime, applyPlayerCover, materialRevision, drawLayerEffects, drawOverlay) end
 ---@param ambientLight sf.Color
@@ -1659,6 +1659,11 @@ function TextureManager.load(filePath, sRGB, area, smooth) end
 ---@param priority? integer
 ---@return GlobalCore.TextureLoadRequest
 function TextureManager.request(filePath, sRGB, area, smooth, priority) end
+--- Prepare an RPG Maker XP autotile source and its drawable atlas pages.
+---@param filePath string
+---@param priority? integer
+---@return GlobalCore.TextureLoadRequest
+function TextureManager.requestAutoTile(filePath, priority) end
 ---@return integer
 function TextureManager.getMemory() end
 --- Return the resource path associated with a cached texture, or nil for

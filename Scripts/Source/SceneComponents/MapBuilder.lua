@@ -1,6 +1,5 @@
 local cjson = require("cjson")
 local Engine = require("Engine")
-local GlobalCore = require("GlobalCore")
 local GameMap = require("Global.GameMap")
 local AutoTileRuntime = require("Global.GameMap.AutoTileRuntime")
 local WorldGeometry = require("Global.WorldGeometry")
@@ -21,7 +20,6 @@ local MapBuilderWorldTiles = require("Source.SceneComponents.MapBuilder.WorldTil
 local MapConstants = require("Source.Configs.MapConstants")
 
 local ResourceFileConstants = Engine.ResourceFileConstants
-local TextureManager = GlobalCore.TextureManager
 
 local DAMAGE_TEXT_CONFIG = "Global/DamageText"
 local DAMAGE_TEXT_SPEED_CURVE = "Global/DamageTextSpeed"
@@ -177,17 +175,11 @@ function SceneMapBuilder.GenerateTilemap(data, layerOrder, width, height)
     local layerDataList = {}
     ---@type table<string, GlobalCore.TextureLoadRequest>
     local requests = {}
-    ---@param path string
-    local function requestTexture(path)
-        if requests[path] == nil then
-            requests[path] = TextureManager.request(path)
-        end
-    end
     for _, layerKey in ipairs(layerOrder) do
         local layerData = data[layerKey]
         local name = layerData.layerName
         local layerTileset = Data.GetTileset(layerData.layerTileset)
-        requestTexture(layerTileset.fileName)
+        AutoTileRuntime.RequestLayerTexture(requests, layerTileset.fileName, false, 0)
         local layerTiles = layerData.tiles
         local tiles = {}
         for y = 1, mapHeight do
@@ -218,7 +210,7 @@ function SceneMapBuilder.GenerateTilemap(data, layerOrder, width, height)
                         if bool(cell) and Data.HasAutoTile(cell) then
                             if autoTileIndexByKey[cell] == nil then
                                 local autoTile = Data.GetAutoTile(cell)
-                                requestTexture(autoTile.fileName)
+                                AutoTileRuntime.RequestLayerTexture(requests, autoTile.fileName, true, 0)
                                 autoTilePool[#autoTilePool + 1] = autoTile
                                 autoTileIndexByKey[cell] = #autoTilePool - 1
                             end
@@ -252,7 +244,7 @@ function SceneMapBuilder.GenerateTilemap(data, layerOrder, width, height)
         local autoTileTextures = {}
         local autoTileFrameCounts = {}
         for index, entry in ipairs(tileLayerData.autoTilePool) do
-            local texture = requests[entry.fileName]:resolve()
+            local texture = AutoTileRuntime.RequestLayerTexture(requests, entry.fileName, true, 0):resolve()
             autoTileTextures[index] = texture
             autoTileFrameCounts[index] = AutoTileRuntime.GetFrameCount(texture)
         end
@@ -617,10 +609,10 @@ function SceneMapBuilder:indexActorTreeByTag(actorsByTag, root)
 end
 
 function SceneMapBuilder:createWorldRegionBuildState(
-    worldData, region, data, inst, worldPath, addedActors, movedActors, priorityRect
+    worldData, region, data, inst, worldPath, addedActors, movedActors, priorityRect, terrain
 )
     return MapBuilderWorldRegion.CreateWorldRegionBuildState(
-        self, worldData, region, data, inst, worldPath, addedActors, movedActors, priorityRect
+        self, worldData, region, data, inst, worldPath, addedActors, movedActors, priorityRect, terrain
     )
 end
 

@@ -4,17 +4,36 @@
 #include <Gameplay/TileLayer.hpp>
 #include <Gameplay/Tilemap/Tilemap.hpp>
 
+#include <map>
+#include <tuple>
 #include <unordered_map>
 
 class MapRenderer::Impl {
 public:
     struct StaticLightCache {
         Light light;
-        std::size_t generation = 0;
+        bool valid = false;
+        float maskDensity = 0.0f;
         std::uint64_t lastUse = 0;
         std::unique_ptr<sf::RenderTexture> texture;
 
         bool matches(const Light& value, sf::Vector2u size) const;
+        bool intersects(const sf::FloatRect& bounds) const;
+    };
+
+    struct LayerOcclusion {
+        std::weak_ptr<TileLayer> layer;
+        std::shared_ptr<const TileLayerGraphics::Occlusion> geometry;
+        std::shared_ptr<const ludork::engine::materials::MaterialResource>
+            material;
+        sf::Transform transform;
+        sf::Vector2f displacement;
+        std::vector<int> frames;
+        std::uint64_t revision = 0;
+        std::size_t uses = 0;
+        std::size_t previousUses = 0;
+
+        sf::FloatRect worldBounds(const sf::IntRect& cells) const;
     };
 
     struct DynamicLightTexture {
@@ -32,10 +51,10 @@ public:
         const Sprite* sprite = nullptr;
         std::shared_ptr<const ludork::engine::materials::MaterialResource>
             resource;
+        RuntimeData::Map parameters;
         ludork::engine::materials::MaterialCompiler::Analysis analysis;
         sf::FloatRect worldBounds;
-        int priority = 0;
-        bool layerVisible = false;
+        bool inView = false;
     };
 
     const sf::RenderTexture& render(const Scene& scene, const View& view,
@@ -45,7 +64,10 @@ public:
     void renderTo(sf::RenderTexture& output, const Scene& scene,
                   const View& view, const Options& options,
                   const DrawHooks& hooks, const sf::Texture* overlay);
-    void prepareSprites(const Scene& scene);
+    void prepareSprites(const Scene& scene, const sf::Transform& clipTransform,
+                        const DrawHooks& hooks);
+    const std::vector<std::size_t>& spriteIndices(const std::string& layer,
+                                                  int priority) const;
     void drawContent(const Scene& scene, sf::RenderTarget& target,
                      const sf::RenderStates& states, const Options& options,
                      const DrawHooks& hooks);
@@ -64,9 +86,16 @@ public:
     void renderMasks(const Scene& scene, const View& view);
     void renderLighting(const Scene& scene, const View& view,
                         const Options& options);
-    void renderTransmission(const Scene& scene, const View& view,
-                            const std::vector<Light>& lights,
-                            const Options& options);
+    void updateOcclusion(const Scene& scene, float time);
+    bool hasCachedOcclusion(const sf::FloatRect& bounds) const;
+    void invalidateOcclusion(const sf::FloatRect& worldBounds);
+    void invalidateArea(const LayerOcclusion& layer,
+                        const TileLayerGraphics::Occlusion::Area& area);
+    void invalidateLayer(const LayerOcclusion& layer);
+    void invalidateChangedCells(const LayerOcclusion& layer,
+                                const TileLayerGraphics::Occlusion& next);
+    void renderTransmission(const Scene& scene, const sf::FloatRect& required,
+                            float density);
     void drawSpriteMask(const Sprite& sprite, sf::RenderTarget& target,
                         bool transmission);
     void drawPanorama(sf::RenderTarget& destination, const Scene& scene,
@@ -76,8 +105,9 @@ public:
     const sf::Texture& ambientTexture() const;
     const sf::Texture& fogNoiseTexture();
     void drawFog(sf::RenderTarget& destination, const MapFogSettings& settings,
-                 const sf::FloatRect& bounds, const Scene& scene,
-                 const View& view, const Options& options);
+                 const sf::FloatRect& bounds,
+                 const sf::Transform& clipTransform, const View& view,
+                 const Options& options);
     std::shared_ptr<sf::Shader> shader(const std::string& path);
     sf::RenderTexture& target(std::unique_ptr<sf::RenderTexture>& value,
                               sf::Vector2u size);
@@ -87,6 +117,7 @@ public:
     DynamicLightTexture dynamicLightTexture(sf::Vector2u size,
                                             bool transmission);
     void trimDynamicLightingCache();
+    static sf::Vector2u occupancyTextureSize(sf::Vector2u cells);
     void prepareOccupancy(sf::Vector2u size);
     void fillOccupancy(const sf::IntRect& bounds);
     std::shared_ptr<sf::Texture> createOccupancyTexture(sf::Vector2u size);
@@ -115,6 +146,9 @@ public:
     sf::Vector3f uniformAmbientRgb_{1.0f, 1.0f, 1.0f};
     std::unique_ptr<sf::Texture> fogNoiseTexture_;
     std::vector<PreparedSprite> preparedSprites_;
+    std::unordered_map<std::string,
+                       std::unordered_map<int, std::vector<std::size_t>>>
+        spriteGroups_;
     bool preparedSpritesValid_ = false;
     std::vector<sf::Vertex> spriteBatchVertices_;
     std::unordered_map<std::string, std::unique_ptr<sf::RenderTexture>>
@@ -134,9 +168,13 @@ public:
     std::uint64_t dynamicLightingCacheBytes_ = 0;
     std::vector<std::uint8_t> occupancyPixels_;
     sf::Vector2u occupancyPixelSize_;
+    std::size_t occupancyRowBytes_ = 0;
     std::shared_ptr<sf::Texture> occupancy_;
+    std::map<std::tuple<const TileLayer*, int, int>, LayerOcclusion>
+        layerOcclusion_;
+    float occlusionTime_ = 0.0f;
     sf::FloatRect transmissionRect_;
+    sf::IntRect transmissionCells_;
+    float transmissionDensity_ = 0.0f;
     bool transmissionValid_ = false;
-    std::size_t transmissionSignature_ = 0;
-    std::size_t transmissionGeneration_ = 0;
 };
