@@ -39,7 +39,8 @@ jobs:
   package:
     name: Build Linux x86_64 AppImage
     needs: check
-    runs-on: windows-2025
+    # The Windows PreviewHost build requires Visual Studio 2022 before packaging in WSL2.
+    runs-on: windows-2022
     timeout-minutes: 240
     env:
       PROJECT_SHA: ${{ needs.check.outputs.project_sha }}
