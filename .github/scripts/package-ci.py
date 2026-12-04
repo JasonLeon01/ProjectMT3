@@ -147,6 +147,36 @@ def validate(root):
         print(f"Validated {group}: {inspect_ldpak(path, group)} files")
 
 
+def validate_webgl(root):
+    for group in GROUPS:
+        require(not (root / f"{group}.ldpak").exists(), f"Packed WebGL resource archive remains: {group}.ldpak")
+        group_dir = root / group
+        require(group_dir.is_dir() and not group_dir.is_symlink(), f"WebGL resource directory missing: {group_dir}")
+        files = set()
+        for entry in group_dir.rglob("*"):
+            require(not entry.is_symlink(), f"Symlink remains in WebGL {group}: {entry}")
+            if not entry.is_file():
+                continue
+            relative = entry.relative_to(group_dir).as_posix()
+            lower = relative.lower()
+            require(not lower.endswith(".lua"), f"Lua source remains in WebGL {group}: {relative}")
+            if group == "Data":
+                require(not lower.endswith(".ldc"), f"Encrypted data remains in WebGL {group}: {relative}")
+            if group == "Scripts" and lower.endswith(".luac"):
+                with entry.open("rb") as stream:
+                    require(stream.read(4) == b"\x1bLua", f"Invalid compiled Lua in WebGL: {relative}")
+            files.add(relative)
+        if group == "Scripts":
+            require("Entry.luac" in files, "Compiled WebGL Lua entry is missing")
+        if group == "Data":
+            for name in ("BuildInfo.json", "Configs/System.json", "RuntimeSettings.json"):
+                require(name in files, f"Plain WebGL data is missing: Data/{name}")
+            settings = json.loads((group_dir / "RuntimeSettings.json").read_text(encoding="utf-8"))
+            require(settings.get("encryptShaders") is False and settings.get("encryptData") is False,
+                    "WebGL RuntimeSettings.json must disable shader and data encryption")
+        print(f"Validated WebGL {group}: {len(files)} files")
+
+
 def validate_apk(apk):
     with zipfile.ZipFile(apk) as archive, tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as temporary:
         names = archive.namelist()
@@ -344,6 +374,8 @@ def metadata(project, output, platform, artifact=None, signed=False, notarized=F
     }
     if standalone:
         data.update(type="standalone", channel=None, encrypt_data=False, compile_lua=False, use_ldpak=False)
+    elif platform == "webgl":
+        data.update(encrypt_data=False, use_ldpak=False)
     if platform == "windows-x64":
         data["native_toolchain"] = windows_build_metadata(project, standalone=standalone)
     if artifact:
@@ -370,7 +402,7 @@ def main():
             item.add_argument("--signed", action="store_true")
             item.add_argument("--notarized", action="store_true")
             item.add_argument("--standalone", action="store_true")
-    for command in ("validate", "validate-apk"):
+    for command in ("validate", "validate-apk", "validate-webgl"):
         sub.add_parser(command).add_argument("path", type=Path)
     hap_parser = sub.add_parser("validate-hap")
     hap_parser.add_argument("path", type=Path)
@@ -388,6 +420,8 @@ def main():
         validate(args.path)
     elif args.command == "validate-apk":
         validate_apk(args.path)
+    elif args.command == "validate-webgl":
+        validate_webgl(args.path)
     elif args.command == "validate-hap":
         validate_hap(args.path, args.project)
     else:

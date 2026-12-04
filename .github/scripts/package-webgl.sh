@@ -4,7 +4,7 @@ set -euo pipefail
 source "$(dirname "$0")/package-macos-common.sh"
 init_package webgl "$@"
 
-args=(--emsdk "$EMSDK" --dev --encrypt-data --compile-lua --use-ldpak "$project" "$output")
+args=(--emsdk "$EMSDK" --dev --compile-lua "$project" "$output")
 "$ludork_pack" web-pack --check "${args[@]}"
 "$ludork_pack" web-pack "${args[@]}"
 
@@ -18,6 +18,6 @@ done
 test -d "$site/Licenses"
 sources=("$site"/ThirdPartySource/ffmpeg-*.tar.gz)
 [[ ${#sources[@]} == 1 && -s "${sources[0]}" ]]
-python3 "$ci" validate "$project/build-web/resources"
+python3 "$ci" validate-webgl "$project/build-web/resources"
 python3 "$ci" metadata "$project" "$site" webgl
 printf 'site=%s\n' "$site" >> "$GITHUB_OUTPUT"
