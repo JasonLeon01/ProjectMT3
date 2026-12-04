@@ -39,6 +39,8 @@ function Window:onReturn() end
 ---@param deltaTime number
 function Window:onTick(deltaTime) end
 
+function Window:refreshMapNames() end
+
 ---@brief Rebuild the list from map key/name pairs.
 ---
 --- - @param entries Region map entries to display.

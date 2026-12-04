@@ -115,6 +115,9 @@ function Window:notifyMapIndexMaybeChanged(index) end
 ---@param index integer | nil
 function Window:notifyTelepointIndexMaybeChanged(index) end
 
+---@param deltaTime number
+function Window:onTick(deltaTime) end
+
 ---@brief Open the current region's recorded floors, or play the buzzer and return false without opening if none are available.
 --- A single floor opens its telepoint selector directly; cancelling closes the window.
 --- Otherwise select the current map's floor entry, falling back to the first entry if absent.

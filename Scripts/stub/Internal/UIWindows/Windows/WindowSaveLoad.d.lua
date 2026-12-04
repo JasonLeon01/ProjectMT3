@@ -75,6 +75,10 @@ function Window:getVisible() end
 ---@return boolean
 function Window:handleTabNavigationInput() end
 
+--- Whether the current save or load must finish before switching menu panels.
+---@return boolean
+function Window:hasPendingOperation() end
+
 ---@brief Notify the coordinator that the slot list cursor index may have changed.
 ---
 --- - @param index The current zero-based slot index, or ``nil`` if no selection.
@@ -91,14 +95,14 @@ function Window:onSlotConfirm(slot) end
 ---@param index integer
 function Window:onTabSelected(index) end
 
---- Resolve a submitted slot write while the window is open.
+--- Poll the initial scan, write and read requests while the window is open.
 ---@param deltaTime number
 function Window:onTick(deltaTime) end
 
 ---@brief Open the save/load UI with the slot list focused.
 ---
 --- Defaults to Load. Pass `"save"` to open the Save tab when tabs are present.
---- Selects the latest existing save before showing the window, or the first slot when none exists.
+--- Selects the latest existing save after the background slot scan, or the first slot when none exists.
 ---@param transitionProfile Enums.WindowTransitionProfile | nil
 ---@param initialMode       Enums.SaveLoadMode | nil
 ---@param dockPosition      sf.Vector2f | nil

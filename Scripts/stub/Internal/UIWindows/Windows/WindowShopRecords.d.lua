@@ -36,6 +36,9 @@ function Window:getVisible() end
 
 function Window:onReturn() end
 
+---@param deltaTime number
+function Window:onTick(deltaTime) end
+
 --- Open the recorded shops at the first row. An empty list does not open the window.
 ---@param shops          Source.GameInstance.ShopRecord[]
 ---@param currentMapPath string | nil
