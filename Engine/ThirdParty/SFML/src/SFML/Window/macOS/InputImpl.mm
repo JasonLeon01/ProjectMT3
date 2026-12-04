@@ -26,6 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <SFML/Window/CocoaInput.hpp>
 #include <SFML/Window/InputImpl.hpp>
 #include <SFML/Window/Window.hpp>
 #include <SFML/Window/macOS/AutoreleasePoolWrapper.hpp>
@@ -45,76 +46,42 @@
 
 namespace
 {
-////////////////////////////////////////////////////////////
-/// \brief Extract the dedicated SFOpenGLView from the SFML window
-///
-/// \param window a SFML window
-/// \return nil if something went wrong or a SFOpenGLView*.
-///
-////////////////////////////////////////////////////////////
-SFOpenGLView* getSFOpenGLViewFromSFMLWindow(const sf::WindowBase& window)
+SFOpenGLView* findOpenGLView(NSView* view)
 {
-    const id nsHandle = static_cast<id>(window.getNativeHandle());
+    if ([view isKindOfClass:[SFOpenGLView class]])
+        return static_cast<SFOpenGLView*>(view);
 
-    // Get our SFOpenGLView from ...
-    SFOpenGLView* _Nullable view = nil;
-
-    if ([nsHandle isKindOfClass:[NSWindow class]])
+    for (NSView* subview in [view subviews]) // NOLINT(cppcoreguidelines-init-variables)
     {
-        // If system handle is a window then from its content view.
-        view = static_cast<SFOpenGLView*>([nsHandle contentView]);
-
-        // Subview doesn't match ?
-        if (![view isKindOfClass:[SFOpenGLView class]])
-        {
-            if ([view isKindOfClass:[NSView class]])
-            {
-                NSArray* const subviews = [view subviews];
-                for (NSView* subview in subviews) // NOLINT(cppcoreguidelines-init-variables)
-                {
-                    if ([subview isKindOfClass:[SFOpenGLView class]])
-                    {
-                        view = static_cast<SFOpenGLView*>(subview);
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                sf::err() << "The content view is not a valid SFOpenGLView" << std::endl;
-
-                view = nil;
-            }
-        }
+        if (SFOpenGLView* const result = findOpenGLView(subview))
+            return result;
     }
-    else if ([nsHandle isKindOfClass:[NSView class]])
-    {
-        // If system handle is a view then from a subview of kind SFOpenGLView.
-        NSArray* const subviews = [nsHandle subviews];
-        for (NSView* subview in subviews) // NOLINT(cppcoreguidelines-init-variables)
-        {
-            if ([subview isKindOfClass:[SFOpenGLView class]])
-            {
-                view = static_cast<SFOpenGLView*>(subview);
-                break;
-            }
-        }
+    return nil;
+}
 
-        // No matching subview ?
-        if (view == nil)
-            sf::err() << "Cannot find a valid SFOpenGLView subview." << std::endl;
-    }
-    else
-    {
-        if (nsHandle != nil)
-            sf::err() << "The system handle is neither a <NSWindow*> nor <NSView*>"
-                      << "object. This shouldn't happen." << std::endl;
-        // Else: this probably means the SFML window was previously closed.
-    }
+SFOpenGLView* getOpenGLView(sf::WindowHandle windowHandle)
+{
+    const id handle = static_cast<id>(windowHandle);
+    NSView*  root   = nil;
+    if ([handle isKindOfClass:[NSWindow class]])
+        root = [static_cast<NSWindow*>(handle) contentView];
+    else if ([handle isKindOfClass:[NSView class]])
+        root = static_cast<NSView*>(handle);
 
+    SFOpenGLView* const view = findOpenGLView(root);
+    if (!view && handle)
+        sf::err() << "Cannot find an SFML input view for the native window handle." << std::endl;
     return view;
 }
 } // namespace
+
+namespace sf::macOS
+{
+NSTextInputContext* getTextInputContext(WindowHandle handle)
+{
+    return [getOpenGLView(handle) keyboardInputContext];
+}
+} // namespace sf::macOS
 
 namespace sf::priv::InputImpl
 {
@@ -187,7 +154,7 @@ Vector2i getMousePosition()
 Vector2i getMousePosition(const sf::WindowBase& relativeTo)
 {
     const AutoreleasePool pool;
-    SFOpenGLView* const   view = getSFOpenGLViewFromSFMLWindow(relativeTo);
+    SFOpenGLView* const   view = getOpenGLView(relativeTo.getNativeHandle());
 
     // No view ?
     if (view == nil)
@@ -217,7 +184,7 @@ void setMousePosition(Vector2i position)
 void setMousePosition(Vector2i position, const WindowBase& relativeTo)
 {
     const AutoreleasePool pool;
-    SFOpenGLView* const   view = getSFOpenGLViewFromSFMLWindow(relativeTo);
+    SFOpenGLView* const   view = getOpenGLView(relativeTo.getNativeHandle());
 
     // No view ?
     if (view == nil)

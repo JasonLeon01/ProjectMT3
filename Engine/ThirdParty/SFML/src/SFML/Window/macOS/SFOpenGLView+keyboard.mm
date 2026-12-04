@@ -59,6 +59,13 @@
 
 
 ////////////////////////////////////////////////////////
+- (NSTextInputContext*)keyboardInputContext
+{
+    return [m_hiddenTextView inputContext];
+}
+
+
+////////////////////////////////////////////////////////
 - (void)enableKeyRepeat
 {
     m_useKeyRepeat = YES;

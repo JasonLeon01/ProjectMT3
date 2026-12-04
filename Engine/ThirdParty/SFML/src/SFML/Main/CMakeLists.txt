@@ -11,7 +11,7 @@ elseif(SFML_OS_ANDROID)
 elseif(SFML_OS_HARMONY)
     set(SRC
         ${SRCROOT}/MainHarmony.cpp
-        ${SRCROOT}/MainHarmony.hpp
+        ${PROJECT_SOURCE_DIR}/include/SFML/Main/MainHarmony.hpp
     )
 else()
     return()

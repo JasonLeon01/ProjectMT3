@@ -37,9 +37,11 @@
       "Utf.hpp"
     ],
     "Window": [
+      "CocoaInput.hpp",
       "Event.hpp",
       "Export.hpp",
       "GlResource.hpp",
+      "HarmonyKeyboard.hpp",
       "Vulkan.hpp"
     ]
   },
@@ -11766,7 +11768,7 @@
           "displayname": "sf",
           "qualified_name": "sf",
           "access": null,
-          "line": 43,
+          "line": 45,
           "doc": "\\brief Perform Domain Name System queries to lookup\nDNS records for various purposes",
           "children": [
             {
@@ -11775,7 +11777,7 @@
               "displayname": "rhi",
               "qualified_name": "sf::rhi",
               "access": null,
-              "line": 46,
+              "line": 48,
               "children": [
                 {
                   "kind": "ENUM_DECL",
@@ -11783,7 +11785,7 @@
                   "displayname": "UniformType",
                   "qualified_name": "sf::rhi::UniformType",
                   "access": null,
-                  "line": 49,
+                  "line": 52,
                   "scoped": true,
                   "type": {
                     "spelling": "unsigned char",
@@ -11799,7 +11801,7 @@
               "displayname": "priv",
               "qualified_name": "sf::priv",
               "access": null,
-              "line": 51
+              "line": 54
             },
             {
               "kind": "CLASS_DECL",
@@ -11807,7 +11809,7 @@
               "displayname": "Shader",
               "qualified_name": "sf::Shader",
               "access": null,
-              "line": 63,
+              "line": 66,
               "doc": "\\brief Shader class (vertex, geometry and fragment)",
               "base_classes": [],
               "abstract": false,
@@ -11818,7 +11820,7 @@
                   "displayname": "Type",
                   "qualified_name": "sf::Shader::Type",
                   "access": "public",
-                  "line": 70,
+                  "line": 73,
                   "doc": "\\brief Types of shaders",
                   "scoped": true,
                   "type": {
@@ -11833,7 +11835,7 @@
                       "displayname": "Vertex",
                       "qualified_name": "sf::Shader::Type::Vertex",
                       "access": "public",
-                      "line": 72,
+                      "line": 75,
                       "doc": "%Vertex shader",
                       "value": 0
                     },
@@ -11843,7 +11845,7 @@
                       "displayname": "Geometry",
                       "qualified_name": "sf::Shader::Type::Geometry",
                       "access": "public",
-                      "line": 73,
+                      "line": 76,
                       "doc": "Geometry shader",
                       "value": 1
                     },
@@ -11853,7 +11855,7 @@
                       "displayname": "Fragment",
                       "qualified_name": "sf::Shader::Type::Fragment",
                       "access": "public",
-                      "line": 74,
+                      "line": 77,
                       "doc": "Fragment (pixel) shader",
                       "value": 2
                     }
@@ -11865,7 +11867,7 @@
                   "displayname": "CurrentTextureType",
                   "qualified_name": "sf::Shader::CurrentTextureType",
                   "access": "public",
-                  "line": 84,
+                  "line": 87,
                   "doc": "\\brief Special type that can be passed to setUniform(),\nand that represents the texture of the object being drawn\n\n\\see `setUniform(const std::string&, CurrentTextureType)`",
                   "base_classes": [],
                   "abstract": false
@@ -11876,7 +11878,7 @@
                   "displayname": "CurrentTexture",
                   "qualified_name": "sf::Shader::CurrentTexture",
                   "access": "public",
-                  "line": 95,
+                  "line": 98,
                   "doc": "\\brief Represents the texture of the object being drawn\n\n\\see `setUniform(const std::string&, CurrentTextureType)`",
                   "type": {
                     "spelling": "CurrentTextureType",
@@ -11890,7 +11892,7 @@
                   "displayname": "Shader()",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 106,
+                  "line": 109,
                   "doc": "\\brief Default constructor\n\nThis constructor creates an empty shader.\n\nBinding an empty shader has the same effect as not\nbinding any shader.",
                   "parameters": [],
                   "static": false,
@@ -11903,7 +11905,7 @@
                   "displayname": "~Shader()",
                   "qualified_name": "sf::Shader::~Shader",
                   "access": "public",
-                  "line": 112,
+                  "line": 115,
                   "doc": "\\brief Destructor",
                   "parameters": [],
                   "return_type": {
@@ -11919,7 +11921,7 @@
                   "displayname": "Shader(const Shader &)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 118,
+                  "line": 121,
                   "doc": "\\brief Deleted copy constructor",
                   "parameters": [
                     {
@@ -11930,7 +11932,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 118
+                      "line": 121
                     }
                   ],
                   "static": false,
@@ -11944,7 +11946,7 @@
                   "displayname": "operator=(const Shader &)",
                   "qualified_name": "sf::Shader::operator=",
                   "access": "public",
-                  "line": 124,
+                  "line": 127,
                   "doc": "\\brief Deleted copy assignment",
                   "parameters": [
                     {
@@ -11955,7 +11957,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 124
+                      "line": 127
                     }
                   ],
                   "return_type": {
@@ -11973,7 +11975,7 @@
                   "displayname": "Shader(Shader &&)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 130,
+                  "line": 133,
                   "doc": "\\brief Move constructor",
                   "parameters": [
                     {
@@ -11984,7 +11986,7 @@
                         "kind": "RVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 130
+                      "line": 133
                     }
                   ],
                   "static": false,
@@ -11997,7 +11999,7 @@
                   "displayname": "operator=(Shader &&)",
                   "qualified_name": "sf::Shader::operator=",
                   "access": "public",
-                  "line": 136,
+                  "line": 139,
                   "doc": "\\brief Move assignment",
                   "parameters": [
                     {
@@ -12008,7 +12010,7 @@
                         "kind": "RVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 136
+                      "line": 139
                     }
                   ],
                   "return_type": {
@@ -12025,7 +12027,7 @@
                   "displayname": "Shader(const std::filesystem::path &, Type)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 154,
+                  "line": 157,
                   "doc": "\\brief Construct from a shader file\n\nThis constructor loads a single shader, vertex, geometry or\nfragment, identified by the second argument.\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param filename Path of the vertex, geometry or fragment shader file to load\n\\param type     Type of shader (vertex, geometry or fragment)\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12036,7 +12038,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 154
+                      "line": 157
                     },
                     {
                       "name": "type",
@@ -12046,7 +12048,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 154
+                      "line": 157
                     }
                   ],
                   "static": false,
@@ -12059,7 +12061,7 @@
                   "displayname": "Shader(const std::filesystem::path &, const std::filesystem::path &)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 173,
+                  "line": 176,
                   "doc": "\\brief Construct from vertex and fragment shader files\n\nThis constructor loads both the vertex and the fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderFilename   Path of the vertex shader file to load\n\\param fragmentShaderFilename Path of the fragment shader file to load\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12070,7 +12072,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 173
+                      "line": 176
                     },
                     {
                       "name": "fragmentShaderFilename",
@@ -12080,7 +12082,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 173
+                      "line": 176
                     }
                   ],
                   "static": false,
@@ -12093,7 +12095,7 @@
                   "displayname": "Shader(const std::filesystem::path &, const std::filesystem::path &, const std::filesystem::path &)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 193,
+                  "line": 196,
                   "doc": "\\brief Construct from vertex, geometry and fragment shader files\n\nThis constructor loads the vertex, geometry and fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderFilename   Path of the vertex shader file to load\n\\param geometryShaderFilename Path of the geometry shader file to load\n\\param fragmentShaderFilename Path of the fragment shader file to load\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12104,7 +12106,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 193
+                      "line": 196
                     },
                     {
                       "name": "geometryShaderFilename",
@@ -12114,7 +12116,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 194
+                      "line": 197
                     },
                     {
                       "name": "fragmentShaderFilename",
@@ -12124,7 +12126,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 195
+                      "line": 198
                     }
                   ],
                   "static": false,
@@ -12137,7 +12139,7 @@
                   "displayname": "Shader(std::string_view, Type)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 213,
+                  "line": 216,
                   "doc": "\\brief Construct from shader in memory\n\nThis constructor loads a single shader, vertex, geometry\nor fragment, identified by the second argument.\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param shader String view containing the source or bytecode of the shader\n\\param type   Type of shader (vertex, geometry or fragment)\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12148,7 +12150,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 213
+                      "line": 216
                     },
                     {
                       "name": "type",
@@ -12158,7 +12160,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 213
+                      "line": 216
                     }
                   ],
                   "static": false,
@@ -12171,7 +12173,7 @@
                   "displayname": "Shader(std::string_view, std::string_view)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 232,
+                  "line": 235,
                   "doc": "\\brief Construct from vertex and fragment shaders in memory\n\nThis constructor loads both the vertex and the fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShader   String view containing the source or bytecode of the vertex shader\n\\param fragmentShader String view containing the source or bytecode of the fragment shader\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12182,7 +12184,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 232
+                      "line": 235
                     },
                     {
                       "name": "fragmentShader",
@@ -12192,7 +12194,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 232
+                      "line": 235
                     }
                   ],
                   "static": false,
@@ -12205,7 +12207,7 @@
                   "displayname": "Shader(std::string_view, std::string_view, std::string_view)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 252,
+                  "line": 255,
                   "doc": "\\brief Construct from vertex, geometry and fragment shaders in memory\n\nThis constructor loads the vertex, geometry and fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShader   String view containing the source or bytecode of the vertex shader\n\\param geometryShader String view containing the source or bytecode of the geometry shader\n\\param fragmentShader String view containing the source or bytecode of the fragment shader\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12216,7 +12218,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 252
+                      "line": 255
                     },
                     {
                       "name": "geometryShader",
@@ -12226,7 +12228,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 252
+                      "line": 255
                     },
                     {
                       "name": "fragmentShader",
@@ -12236,7 +12238,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 252
+                      "line": 255
                     }
                   ],
                   "static": false,
@@ -12249,7 +12251,7 @@
                   "displayname": "Shader(InputStream &, Type)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 270,
+                  "line": 273,
                   "doc": "\\brief Construct from a shader stream\n\nThis constructor loads a single shader, vertex, geometry\nor fragment, identified by the second argument.\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param stream Source stream to read from\n\\param type   Type of shader (vertex, geometry or fragment)\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12260,7 +12262,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 270
+                      "line": 273
                     },
                     {
                       "name": "type",
@@ -12270,7 +12272,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 270
+                      "line": 273
                     }
                   ],
                   "static": false,
@@ -12283,7 +12285,7 @@
                   "displayname": "Shader(InputStream &, InputStream &)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 289,
+                  "line": 292,
                   "doc": "\\brief Construct from vertex and fragment shader streams\n\nThis constructor loads both the vertex and the fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderStream   Source stream to read the vertex shader from\n\\param fragmentShaderStream Source stream to read the fragment shader from\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12294,7 +12296,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 289
+                      "line": 292
                     },
                     {
                       "name": "fragmentShaderStream",
@@ -12304,7 +12306,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 289
+                      "line": 292
                     }
                   ],
                   "static": false,
@@ -12317,7 +12319,7 @@
                   "displayname": "Shader(InputStream &, InputStream &, InputStream &)",
                   "qualified_name": "sf::Shader::Shader",
                   "access": "public",
-                  "line": 309,
+                  "line": 312,
                   "doc": "\\brief Construct from vertex, geometry and fragment shader streams\n\nThis constructor loads the vertex, geometry and fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderStream   Source stream to read the vertex shader from\n\\param geometryShaderStream Source stream to read the geometry shader from\n\\param fragmentShaderStream Source stream to read the fragment shader from\n\n\\throws sf::Exception if loading was unsuccessful\n\n\\see `loadFromFile`, `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12328,7 +12330,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 309
+                      "line": 312
                     },
                     {
                       "name": "geometryShaderStream",
@@ -12338,7 +12340,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 309
+                      "line": 312
                     },
                     {
                       "name": "fragmentShaderStream",
@@ -12348,7 +12350,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 309
+                      "line": 312
                     }
                   ],
                   "static": false,
@@ -12361,7 +12363,7 @@
                   "displayname": "loadFromFile(const std::filesystem::path &, Type)",
                   "qualified_name": "sf::Shader::loadFromFile",
                   "access": "public",
-                  "line": 327,
+                  "line": 330,
                   "doc": "\\brief Load the vertex, geometry or fragment shader from a file\n\nThis function loads a single shader, vertex, geometry or\nfragment, identified by the second argument.\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param filename Path of the vertex, geometry or fragment shader file to load\n\\param type     Type of shader (vertex, geometry or fragment)\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12372,7 +12374,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 327
+                      "line": 330
                     },
                     {
                       "name": "type",
@@ -12382,7 +12384,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 327
+                      "line": 330
                     }
                   ],
                   "return_type": {
@@ -12399,7 +12401,7 @@
                   "displayname": "loadFromFile(const std::filesystem::path &, const std::filesystem::path &)",
                   "qualified_name": "sf::Shader::loadFromFile",
                   "access": "public",
-                  "line": 346,
+                  "line": 349,
                   "doc": "\\brief Load both the vertex and fragment shaders from files\n\nThis function loads both the vertex and the fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderFilename   Path of the vertex shader file to load\n\\param fragmentShaderFilename Path of the fragment shader file to load\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12410,7 +12412,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 346
+                      "line": 349
                     },
                     {
                       "name": "fragmentShaderFilename",
@@ -12420,7 +12422,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 347
+                      "line": 350
                     }
                   ],
                   "return_type": {
@@ -12437,7 +12439,7 @@
                   "displayname": "loadFromFile(const std::filesystem::path &, const std::filesystem::path &, const std::filesystem::path &)",
                   "qualified_name": "sf::Shader::loadFromFile",
                   "access": "public",
-                  "line": 367,
+                  "line": 370,
                   "doc": "\\brief Load the vertex, geometry and fragment shaders from files\n\nThis function loads the vertex, geometry and fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderFilename   Path of the vertex shader file to load\n\\param geometryShaderFilename Path of the geometry shader file to load\n\\param fragmentShaderFilename Path of the fragment shader file to load\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromMemory`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12448,7 +12450,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 367
+                      "line": 370
                     },
                     {
                       "name": "geometryShaderFilename",
@@ -12458,7 +12460,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 368
+                      "line": 371
                     },
                     {
                       "name": "fragmentShaderFilename",
@@ -12468,7 +12470,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 369
+                      "line": 372
                     }
                   ],
                   "return_type": {
@@ -12485,7 +12487,7 @@
                   "displayname": "loadFromMemory(std::string_view, Type)",
                   "qualified_name": "sf::Shader::loadFromMemory",
                   "access": "public",
-                  "line": 387,
+                  "line": 390,
                   "doc": "\\brief Load the vertex, geometry or fragment shader from source or bytecode in memory\n\nThis function loads a single shader, vertex, geometry\nor fragment, identified by the second argument.\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param shader String view containing the source or bytecode of the shader\n\\param type   Type of shader (vertex, geometry or fragment)\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromFile`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12496,7 +12498,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 387
+                      "line": 390
                     },
                     {
                       "name": "type",
@@ -12506,7 +12508,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 387
+                      "line": 390
                     }
                   ],
                   "return_type": {
@@ -12523,7 +12525,7 @@
                   "displayname": "loadFromMemory(std::string_view, std::string_view)",
                   "qualified_name": "sf::Shader::loadFromMemory",
                   "access": "public",
-                  "line": 406,
+                  "line": 409,
                   "doc": "\\brief Load both the vertex and fragment shaders from sources or bytecode in memory\n\nThis function loads both the vertex and the fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShader   String view containing the source or bytecode of the vertex shader\n\\param fragmentShader String view containing the source or bytecode of the fragment shader\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromFile`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12534,7 +12536,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 406
+                      "line": 409
                     },
                     {
                       "name": "fragmentShader",
@@ -12544,7 +12546,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 406
+                      "line": 409
                     }
                   ],
                   "return_type": {
@@ -12561,7 +12563,7 @@
                   "displayname": "loadFromMemory(std::string_view, std::string_view, std::string_view)",
                   "qualified_name": "sf::Shader::loadFromMemory",
                   "access": "public",
-                  "line": 426,
+                  "line": 429,
                   "doc": "\\brief Load the vertex, geometry and fragment shaders from sources or bytecode in memory\n\nThis function loads the vertex, geometry and fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShader   String view containing the source or bytecode of the vertex shader\n\\param geometryShader String view containing the source or bytecode of the geometry shader\n\\param fragmentShader String view containing the source or bytecode of the fragment shader\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromFile`, `loadFromStream`",
                   "parameters": [
                     {
@@ -12572,7 +12574,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 426
+                      "line": 429
                     },
                     {
                       "name": "geometryShader",
@@ -12582,7 +12584,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 427
+                      "line": 430
                     },
                     {
                       "name": "fragmentShader",
@@ -12592,7 +12594,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 428
+                      "line": 431
                     }
                   ],
                   "return_type": {
@@ -12609,7 +12611,7 @@
                   "displayname": "loadFromStream(InputStream &, Type)",
                   "qualified_name": "sf::Shader::loadFromStream",
                   "access": "public",
-                  "line": 446,
+                  "line": 449,
                   "doc": "\\brief Load the vertex, geometry or fragment shader from a custom stream\n\nThis function loads a single shader, vertex, geometry\nor fragment, identified by the second argument.\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param stream Source stream to read from\n\\param type   Type of shader (vertex, geometry or fragment)\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromFile`, `loadFromMemory`",
                   "parameters": [
                     {
@@ -12620,7 +12622,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 446
+                      "line": 449
                     },
                     {
                       "name": "type",
@@ -12630,7 +12632,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 446
+                      "line": 449
                     }
                   ],
                   "return_type": {
@@ -12647,7 +12649,7 @@
                   "displayname": "loadFromStream(InputStream &, InputStream &)",
                   "qualified_name": "sf::Shader::loadFromStream",
                   "access": "public",
-                  "line": 465,
+                  "line": 468,
                   "doc": "\\brief Load both the vertex and fragment shaders from custom streams\n\nThis function loads both the vertex and the fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderStream   Source stream to read the vertex shader from\n\\param fragmentShaderStream Source stream to read the fragment shader from\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromFile`, `loadFromMemory`",
                   "parameters": [
                     {
@@ -12658,7 +12660,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 465
+                      "line": 468
                     },
                     {
                       "name": "fragmentShaderStream",
@@ -12668,7 +12670,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 465
+                      "line": 468
                     }
                   ],
                   "return_type": {
@@ -12685,7 +12687,7 @@
                   "displayname": "loadFromStream(InputStream &, InputStream &, InputStream &)",
                   "qualified_name": "sf::Shader::loadFromStream",
                   "access": "public",
-                  "line": 485,
+                  "line": 488,
                   "doc": "\\brief Load the vertex, geometry and fragment shaders from custom streams\n\nThis function loads the vertex, geometry and fragment\nshaders. If one of them fails to load, the shader is left\nempty (the valid shader is unloaded).\nAccepted formats depend on the selected graphics backend;\nsee the class documentation for source and binary requirements.\n\n\\param vertexShaderStream   Source stream to read the vertex shader from\n\\param geometryShaderStream Source stream to read the geometry shader from\n\\param fragmentShaderStream Source stream to read the fragment shader from\n\n\\return `true` if loading succeeded, `false` if it failed\n\n\\see `loadFromFile`, `loadFromMemory`",
                   "parameters": [
                     {
@@ -12696,7 +12698,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 485
+                      "line": 488
                     },
                     {
                       "name": "geometryShaderStream",
@@ -12706,7 +12708,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 486
+                      "line": 489
                     },
                     {
                       "name": "fragmentShaderStream",
@@ -12716,7 +12718,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 487
+                      "line": 490
                     }
                   ],
                   "return_type": {
@@ -12733,7 +12735,7 @@
                   "displayname": "setUniform(const std::string &, float)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 496,
+                  "line": 499,
                   "doc": "\\brief Specify value for \\p float uniform\n\n\\param name Name of the uniform variable in GLSL\n\\param value    Value of the float scalar",
                   "parameters": [
                     {
@@ -12744,7 +12746,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 496
+                      "line": 499
                     },
                     {
                       "name": "value",
@@ -12754,7 +12756,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 496
+                      "line": 499
                     }
                   ],
                   "return_type": {
@@ -12771,7 +12773,7 @@
                   "displayname": "setUniform(const std::string &, Glsl::Vec2)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 505,
+                  "line": 508,
                   "doc": "\\brief Specify value for \\p vec2 uniform\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the vec2 vector",
                   "parameters": [
                     {
@@ -12782,7 +12784,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 505
+                      "line": 508
                     },
                     {
                       "name": "value",
@@ -12792,7 +12794,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 505
+                      "line": 508
                     }
                   ],
                   "return_type": {
@@ -12809,7 +12811,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Vec3 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 514,
+                  "line": 517,
                   "doc": "\\brief Specify value for \\p vec3 uniform\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the vec3 vector",
                   "parameters": [
                     {
@@ -12820,7 +12822,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 514
+                      "line": 517
                     },
                     {
                       "name": "value",
@@ -12830,7 +12832,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 514
+                      "line": 517
                     }
                   ],
                   "return_type": {
@@ -12847,7 +12849,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Vec4 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 532,
+                  "line": 535,
                   "doc": "\\brief Specify value for \\p vec4 uniform\n\nThis overload can also be called with `sf::Color` objects\nthat are converted to `sf::Glsl::Vec4`.\n\nIt is important to note that the components of the color are\nnormalized before being passed to the shader. Therefore,\nthey are converted from range [0 .. 255] to range [0 .. 1].\nFor example, a `sf::Color(255, 127, 0, 255)` will be transformed\nto a `vec4(1.0, 0.5, 0.0, 1.0)` in the shader.\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the vec4 vector",
                   "parameters": [
                     {
@@ -12858,7 +12860,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 532
+                      "line": 535
                     },
                     {
                       "name": "value",
@@ -12868,7 +12870,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 532
+                      "line": 535
                     }
                   ],
                   "return_type": {
@@ -12885,7 +12887,7 @@
                   "displayname": "setUniform(const std::string &, int)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 541,
+                  "line": 544,
                   "doc": "\\brief Specify value for \\p int uniform\n\n\\param name Name of the uniform variable in GLSL\n\\param value    Value of the int scalar",
                   "parameters": [
                     {
@@ -12896,7 +12898,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 541
+                      "line": 544
                     },
                     {
                       "name": "value",
@@ -12906,7 +12908,7 @@
                         "kind": "INT"
                       },
                       "default": null,
-                      "line": 541
+                      "line": 544
                     }
                   ],
                   "return_type": {
@@ -12923,7 +12925,7 @@
                   "displayname": "setUniform(const std::string &, Glsl::Ivec2)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 550,
+                  "line": 553,
                   "doc": "\\brief Specify value for \\p ivec2 uniform\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the ivec2 vector",
                   "parameters": [
                     {
@@ -12934,7 +12936,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 550
+                      "line": 553
                     },
                     {
                       "name": "value",
@@ -12944,7 +12946,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 550
+                      "line": 553
                     }
                   ],
                   "return_type": {
@@ -12961,7 +12963,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Ivec3 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 559,
+                  "line": 562,
                   "doc": "\\brief Specify value for \\p ivec3 uniform\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the ivec3 vector",
                   "parameters": [
                     {
@@ -12972,7 +12974,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 559
+                      "line": 562
                     },
                     {
                       "name": "value",
@@ -12982,7 +12984,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 559
+                      "line": 562
                     }
                   ],
                   "return_type": {
@@ -12999,7 +13001,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Ivec4 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 576,
+                  "line": 579,
                   "doc": "\\brief Specify value for \\p ivec4 uniform\n\nThis overload can also be called with `sf::Color` objects\nthat are converted to `sf::Glsl::Ivec4`.\n\nIf color conversions are used, the ivec4 uniform in GLSL\nwill hold the same values as the original `sf::Color`\ninstance. For example, `sf::Color(255, 127, 0, 255)` is\nmapped to `ivec4(255, 127, 0, 255)`.\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the ivec4 vector",
                   "parameters": [
                     {
@@ -13010,7 +13012,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 576
+                      "line": 579
                     },
                     {
                       "name": "value",
@@ -13020,7 +13022,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 576
+                      "line": 579
                     }
                   ],
                   "return_type": {
@@ -13037,7 +13039,7 @@
                   "displayname": "setUniform(const std::string &, bool)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 585,
+                  "line": 588,
                   "doc": "\\brief Specify value for \\p bool uniform\n\n\\param name Name of the uniform variable in GLSL\n\\param value    Value of the bool scalar",
                   "parameters": [
                     {
@@ -13048,7 +13050,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 585
+                      "line": 588
                     },
                     {
                       "name": "value",
@@ -13058,7 +13060,7 @@
                         "kind": "BOOL"
                       },
                       "default": null,
-                      "line": 585
+                      "line": 588
                     }
                   ],
                   "return_type": {
@@ -13075,7 +13077,7 @@
                   "displayname": "setUniform(const std::string &, Glsl::Bvec2)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 594,
+                  "line": 597,
                   "doc": "\\brief Specify value for \\p bvec2 uniform\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the bvec2 vector",
                   "parameters": [
                     {
@@ -13086,7 +13088,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 594
+                      "line": 597
                     },
                     {
                       "name": "value",
@@ -13096,7 +13098,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 594
+                      "line": 597
                     }
                   ],
                   "return_type": {
@@ -13113,7 +13115,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Bvec3 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 603,
+                  "line": 606,
                   "doc": "\\brief Specify value for \\p bvec3 uniform\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the bvec3 vector",
                   "parameters": [
                     {
@@ -13124,7 +13126,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 603
+                      "line": 606
                     },
                     {
                       "name": "value",
@@ -13134,7 +13136,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 603
+                      "line": 606
                     }
                   ],
                   "return_type": {
@@ -13151,7 +13153,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Bvec4 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 612,
+                  "line": 615,
                   "doc": "\\brief Specify value for \\p bvec4 uniform\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the bvec4 vector",
                   "parameters": [
                     {
@@ -13162,7 +13164,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 612
+                      "line": 615
                     },
                     {
                       "name": "value",
@@ -13172,7 +13174,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 612
+                      "line": 615
                     }
                   ],
                   "return_type": {
@@ -13189,7 +13191,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Mat3 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 621,
+                  "line": 624,
                   "doc": "\\brief Specify value for \\p mat3 matrix\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the mat3 matrix",
                   "parameters": [
                     {
@@ -13200,7 +13202,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 621
+                      "line": 624
                     },
                     {
                       "name": "value",
@@ -13210,7 +13212,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 621
+                      "line": 624
                     }
                   ],
                   "return_type": {
@@ -13227,7 +13229,7 @@
                   "displayname": "setUniform(const std::string &, const Glsl::Mat4 &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 630,
+                  "line": 633,
                   "doc": "\\brief Specify value for \\p mat4 matrix\n\n\\param name   Name of the uniform variable in GLSL\n\\param value Value of the mat4 matrix",
                   "parameters": [
                     {
@@ -13238,7 +13240,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 630
+                      "line": 633
                     },
                     {
                       "name": "value",
@@ -13248,7 +13250,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 630
+                      "line": 633
                     }
                   ],
                   "return_type": {
@@ -13265,7 +13267,7 @@
                   "displayname": "setUniform(const std::string &, const Texture &)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 662,
+                  "line": 665,
                   "doc": "\\brief Specify a texture as \\p sampler2D uniform\n\n\\a name is the name of the variable to change in the shader.\nThe corresponding parameter in the shader must be a 2D texture\n(\\p sampler2D GLSL type).\n\nExample:\n\\code\nuniform sampler2D the_texture; // this is the variable in the shader\n\\endcode\n\\code\nsf::Texture texture;\n...\nshader.setUniform(\"the_texture\", texture);\n\\endcode\nIt is important to note that `texture` must remain alive as long\nas the shader uses it, no copy is made internally.\n\nTo use the texture of the object being drawn, which cannot be\nknown in advance, you can pass the special value\n`sf::Shader::CurrentTexture`:\n\\code\nshader.setUniform(\"the_texture\", sf::Shader::CurrentTexture).\n\\endcode\n\n\\param name    Name of the texture in the shader\n\\param texture Texture to assign",
                   "parameters": [
                     {
@@ -13276,7 +13278,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 662
+                      "line": 665
                     },
                     {
                       "name": "texture",
@@ -13286,7 +13288,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 662
+                      "line": 665
                     }
                   ],
                   "return_type": {
@@ -13303,7 +13305,7 @@
                   "displayname": "setUniform(const std::string &, const Texture &&)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 668,
+                  "line": 671,
                   "doc": "\\brief Disallow setting from a temporary texture",
                   "parameters": [
                     {
@@ -13314,7 +13316,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 668
+                      "line": 671
                     },
                     {
                       "name": "texture",
@@ -13324,7 +13326,7 @@
                         "kind": "RVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 668
+                      "line": 671
                     }
                   ],
                   "return_type": {
@@ -13342,7 +13344,7 @@
                   "displayname": "setUniform(const std::string &, CurrentTextureType)",
                   "qualified_name": "sf::Shader::setUniform",
                   "access": "public",
-                  "line": 691,
+                  "line": 694,
                   "doc": "\\brief Specify current texture as \\p sampler2D uniform\n\nThis overload maps a shader texture variable to the\ntexture of the object being drawn, which cannot be\nknown in advance. The second argument must be\n`sf::Shader::CurrentTexture`.\nThe corresponding parameter in the shader must be a 2D texture\n(\\p sampler2D GLSL type).\n\nExample:\n\\code\nuniform sampler2D current; // this is the variable in the shader\n\\endcode\n\\code\nshader.setUniform(\"current\", sf::Shader::CurrentTexture);\n\\endcode\n\n\\param name Name of the texture in the shader",
                   "parameters": [
                     {
@@ -13353,7 +13355,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 691
+                      "line": 694
                     },
                     {
                       "name": "arg1",
@@ -13363,7 +13365,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 691
+                      "line": 694
                     }
                   ],
                   "return_type": {
@@ -13380,7 +13382,7 @@
                   "displayname": "setUniformArray(const std::string &, const float *, std::size_t)",
                   "qualified_name": "sf::Shader::setUniformArray",
                   "access": "public",
-                  "line": 701,
+                  "line": 704,
                   "doc": "\\brief Specify values for \\p float[] array uniform\n\n\\param name        Name of the uniform variable in GLSL\n\\param values pointer to array of \\p float values\n\\param length      Number of elements in the array",
                   "parameters": [
                     {
@@ -13391,7 +13393,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 701
+                      "line": 704
                     },
                     {
                       "name": "values",
@@ -13401,7 +13403,7 @@
                         "kind": "POINTER"
                       },
                       "default": null,
-                      "line": 701
+                      "line": 704
                     },
                     {
                       "name": "length",
@@ -13411,7 +13413,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 701
+                      "line": 704
                     }
                   ],
                   "return_type": {
@@ -13428,7 +13430,7 @@
                   "displayname": "setUniformArray(const std::string &, const Glsl::Vec2 *, std::size_t)",
                   "qualified_name": "sf::Shader::setUniformArray",
                   "access": "public",
-                  "line": 711,
+                  "line": 714,
                   "doc": "\\brief Specify values for \\p vec2[] array uniform\n\n\\param name        Name of the uniform variable in GLSL\n\\param values pointer to array of \\p vec2 values\n\\param length      Number of elements in the array",
                   "parameters": [
                     {
@@ -13439,7 +13441,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 711
+                      "line": 714
                     },
                     {
                       "name": "values",
@@ -13449,7 +13451,7 @@
                         "kind": "POINTER"
                       },
                       "default": null,
-                      "line": 711
+                      "line": 714
                     },
                     {
                       "name": "length",
@@ -13459,7 +13461,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 711
+                      "line": 714
                     }
                   ],
                   "return_type": {
@@ -13476,7 +13478,7 @@
                   "displayname": "setUniformArray(const std::string &, const Glsl::Vec3 *, std::size_t)",
                   "qualified_name": "sf::Shader::setUniformArray",
                   "access": "public",
-                  "line": 721,
+                  "line": 724,
                   "doc": "\\brief Specify values for \\p vec3[] array uniform\n\n\\param name        Name of the uniform variable in GLSL\n\\param values pointer to array of \\p vec3 values\n\\param length      Number of elements in the array",
                   "parameters": [
                     {
@@ -13487,7 +13489,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 721
+                      "line": 724
                     },
                     {
                       "name": "values",
@@ -13497,7 +13499,7 @@
                         "kind": "POINTER"
                       },
                       "default": null,
-                      "line": 721
+                      "line": 724
                     },
                     {
                       "name": "length",
@@ -13507,7 +13509,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 721
+                      "line": 724
                     }
                   ],
                   "return_type": {
@@ -13524,7 +13526,7 @@
                   "displayname": "setUniformArray(const std::string &, const Glsl::Vec4 *, std::size_t)",
                   "qualified_name": "sf::Shader::setUniformArray",
                   "access": "public",
-                  "line": 731,
+                  "line": 734,
                   "doc": "\\brief Specify values for \\p vec4[] array uniform\n\n\\param name        Name of the uniform variable in GLSL\n\\param values pointer to array of \\p vec4 values\n\\param length      Number of elements in the array",
                   "parameters": [
                     {
@@ -13535,7 +13537,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 731
+                      "line": 734
                     },
                     {
                       "name": "values",
@@ -13545,7 +13547,7 @@
                         "kind": "POINTER"
                       },
                       "default": null,
-                      "line": 731
+                      "line": 734
                     },
                     {
                       "name": "length",
@@ -13555,7 +13557,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 731
+                      "line": 734
                     }
                   ],
                   "return_type": {
@@ -13572,7 +13574,7 @@
                   "displayname": "setUniformArray(const std::string &, const Glsl::Mat3 *, std::size_t)",
                   "qualified_name": "sf::Shader::setUniformArray",
                   "access": "public",
-                  "line": 741,
+                  "line": 744,
                   "doc": "\\brief Specify values for \\p mat3[] array uniform\n\n\\param name        Name of the uniform variable in GLSL\n\\param values pointer to array of \\p mat3 values\n\\param length      Number of elements in the array",
                   "parameters": [
                     {
@@ -13583,7 +13585,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 741
+                      "line": 744
                     },
                     {
                       "name": "values",
@@ -13593,7 +13595,7 @@
                         "kind": "POINTER"
                       },
                       "default": null,
-                      "line": 741
+                      "line": 744
                     },
                     {
                       "name": "length",
@@ -13603,7 +13605,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 741
+                      "line": 744
                     }
                   ],
                   "return_type": {
@@ -13620,7 +13622,7 @@
                   "displayname": "setUniformArray(const std::string &, const Glsl::Mat4 *, std::size_t)",
                   "qualified_name": "sf::Shader::setUniformArray",
                   "access": "public",
-                  "line": 751,
+                  "line": 754,
                   "doc": "\\brief Specify values for \\p mat4[] array uniform\n\n\\param name        Name of the uniform variable in GLSL\n\\param values pointer to array of \\p mat4 values\n\\param length      Number of elements in the array",
                   "parameters": [
                     {
@@ -13631,7 +13633,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 751
+                      "line": 754
                     },
                     {
                       "name": "values",
@@ -13641,7 +13643,7 @@
                         "kind": "POINTER"
                       },
                       "default": null,
-                      "line": 751
+                      "line": 754
                     },
                     {
                       "name": "length",
@@ -13651,7 +13653,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 751
+                      "line": 754
                     }
                   ],
                   "return_type": {
@@ -13668,7 +13670,7 @@
                   "displayname": "getNativeHandle()",
                   "qualified_name": "sf::Shader::getNativeHandle",
                   "access": "public",
-                  "line": 764,
+                  "line": 767,
                   "doc": "\\brief Get the underlying OpenGL handle of the shader.\n\nYou shouldn't need to use this function, unless you have\nvery specific stuff to implement that SFML doesn't support,\nor implement a temporary workaround until a bug is fixed.\n\n\\return OpenGL handle of the shader or 0 if not yet loaded\nReturns zero when the resource belongs to a non-OpenGL backend.",
                   "parameters": [],
                   "return_type": {
@@ -13685,7 +13687,7 @@
                   "displayname": "bind(const Shader *)",
                   "qualified_name": "sf::Shader::bind",
                   "access": "public",
-                  "line": 787,
+                  "line": 790,
                   "doc": "\\brief Bind a shader for rendering\n\nThis function is not part of the graphics API, it mustn't be\nused when drawing SFML entities. It must be used only if you\nmix `sf::Shader` with OpenGL code.\n\n\\code\nsf::Shader s1, s2;\n...\nsf::Shader::bind(&s1);\n// draw OpenGL stuff that use s1...\nsf::Shader::bind(&s2);\n// draw OpenGL stuff that use s2...\nsf::Shader::bind(nullptr);\n// draw OpenGL stuff that use no shader...\n\\endcode\n\n\\param shader Shader to bind, can be null to use no shader",
                   "parameters": [
                     {
@@ -13696,7 +13698,7 @@
                         "kind": "POINTER"
                       },
                       "default": null,
-                      "line": 787
+                      "line": 790
                     }
                   ],
                   "return_type": {
@@ -13713,7 +13715,7 @@
                   "displayname": "isAvailable()",
                   "qualified_name": "sf::Shader::isAvailable",
                   "access": "public",
-                  "line": 799,
+                  "line": 802,
                   "doc": "\\brief Tell whether or not the system supports shaders\n\nThis function should always be called before using\nthe shader features. If it returns `false`, then\nany attempt to use `sf::Shader` will fail.\n\n\\return `true` if shaders are supported, `false` otherwise",
                   "parameters": [],
                   "return_type": {
@@ -13730,7 +13732,7 @@
                   "displayname": "isGeometryAvailable()",
                   "qualified_name": "sf::Shader::isGeometryAvailable",
                   "access": "public",
-                  "line": 818,
+                  "line": 821,
                   "doc": "\\brief Tell whether or not the system supports geometry shaders\n\nThis function should always be called before using\nthe geometry shader features. If it returns `false`, then\nany attempt to use `sf::Shader` geometry shader features will fail.\n\nThis function can only return `true` if isAvailable() would also\nreturn `true`, since shaders in general have to be supported in\norder for geometry shaders to be supported as well.\n\nNote: The first call to this function, whether by your\ncode or SFML will result in a context switch.\n\n\\return `true` if geometry shaders are supported, `false` otherwise",
                   "parameters": [],
                   "return_type": {

@@ -958,7 +958,7 @@ napi_value submitTextEdit(napi_env env, napi_callback_info info)
 } // namespace
 
 
-namespace sf::priv::Harmony
+namespace sf::Harmony
 {
 napi_value initializeNativeApp(napi_env env, napi_value exports)
 {
@@ -971,7 +971,7 @@ napi_value initializeNativeApp(napi_env env, napi_value exports)
         OH_NativeXComponent* component = nullptr;
         if (napi_unwrap(env, xcomponentValue, reinterpret_cast<void**>(&component)) == napi_ok && component)
         {
-            if (registerNativeXComponent(component))
+            if (priv::Harmony::registerNativeXComponent(component))
                 registeredComponent = component;
             else
                 sf::err() << "SFML Harmony XComponent initialization failed; registration remains retryable" << std::endl;
@@ -1007,4 +1007,4 @@ napi_value initializeNativeApp(napi_env env, napi_value exports)
     return exports;
 }
 
-} // namespace sf::priv::Harmony
+} // namespace sf::Harmony

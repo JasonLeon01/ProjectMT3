@@ -10,6 +10,7 @@ extern "C" {
 #include <atomic>
 #include <cstring>
 #include <limits>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -28,6 +29,7 @@ public:
     LuaRegistryReference outputFrames;
     std::size_t inputSampleCount{};
     std::size_t outputSampleCount{};
+    std::optional<std::size_t> nextCollectionKiB;
     std::string label;
     std::atomic<bool> faulted{};
 };
@@ -113,23 +115,49 @@ std::size_t sampleCount(unsigned int frames, unsigned int channels) {
     return count;
 }
 
-int pushCachedDenseTable(lua_State* state, LuaRegistryReference& reference,
+LuaRegistryReference makeFrameTable(lua_State* state) {
+    lua_glue::StackGuard stackRestore(state);
+    if (lua_checkstack(state, 2) == 0) {
+        throw std::runtime_error("Lua audio sample stack cannot grow");
+    }
+    lua_pushcfunction(state, [](lua_State* inner) -> int {
+        lua_createtable(inner, 2048, 0);
+        return 1;
+    });
+    lua_glue::ProtectedStackCall(state, 0, 1);
+    return LuaRegistryReference(state, -1);
+}
+
+std::size_t nextCollectionThreshold(lua_State* state) {
+    const auto heapKiB = static_cast<std::size_t>(lua_gc(state, LUA_GCCOUNT));
+    return heapKiB + std::max<std::size_t>(64, heapKiB / 4);
+}
+
+void stepAudioGc(lua_State* state, std::optional<std::size_t>& threshold) {
+    if (!threshold ||
+        (*threshold != 0 &&
+         static_cast<std::size_t>(lua_gc(state, LUA_GCCOUNT)) < *threshold)) {
+        return;
+    }
+    lua_pushcfunction(state, [](lua_State* inner) -> int {
+        lua_pushboolean(inner, lua_gc(inner, LUA_GCSTEP, std::size_t{0}));
+        return 1;
+    });
+    lua_glue::ProtectedStackCall(state, 0, 1);
+    const bool finished = lua_toboolean(state, -1) != 0;
+    lua_pop(state, 1);
+    *threshold = finished ? nextCollectionThreshold(state) : 0;
+}
+
+int pushCachedDenseTable(lua_State* state,
+                         const LuaRegistryReference& reference,
                          std::size_t sampleCount,
                          std::size_t& previousSampleCount,
                          const float* samples) {
     if (!lua_checkstack(state, 8)) {
         throw std::runtime_error("Lua audio sample stack cannot grow");
     }
-    if (!reference) {
-        lua_pushcfunction(state, [](lua_State* inner) -> int {
-            lua_createtable(inner, static_cast<int>(lua_tointeger(inner, 1)),
-                            0);
-            return 1;
-        });
-        lua_pushinteger(state, static_cast<lua_Integer>(sampleCount));
-        lua_glue::ProtectedStackCall(state, 1, 1);
-        reference = LuaRegistryReference(state, -1);
-    } else if (!reference.pushUnderExecutionScope()) {
+    if (!reference.pushUnderExecutionScope()) {
         throw std::runtime_error("Lua audio sample table is unavailable");
     }
 
@@ -317,6 +345,24 @@ std::shared_ptr<CallbackContext> makeCallbackContext(
     return std::make_shared<CallbackContext>(object, std::move(label));
 }
 
+std::shared_ptr<CallbackContext> makeAudioCallbackContext(
+    const lua_glue::Object& object, CallbackOptions options) {
+    auto context = makeCallbackContext(object, std::move(options.label));
+    lua_State* state = context->reference.state();
+    LuaStateExecutionScope execution(state);
+    if (!execution.active()) {
+        throw std::runtime_error("Lua state is stopping");
+    }
+    context->inputFrames = makeFrameTable(state);
+    context->outputFrames = makeFrameTable(state);
+    if (options.stepIsolatedAudioGc) {
+        lua_gc(state, LUA_GCINC);
+        lua_gc(state, LUA_GCPARAM, LUA_GCPSTEPSIZE, 4096);
+        context->nextCollectionKiB = nextCollectionThreshold(state);
+    }
+    return context;
+}
+
 void invokeInterleavedFloatTransform(
     const std::shared_ptr<CallbackContext>& context, const float* inputFrames,
     unsigned int& inputFrameCount, float* outputFrames,
@@ -336,13 +382,13 @@ void invokeInterleavedFloatTransform(
                  frameChannelCount);
         return;
     }
-    lua_State* state = context->reference.state();
-    LuaStateTryExecutionScope execution(state);
+    LuaStateTryExecutionScope execution(context->reference);
     if (!execution.active()) {
         fallback(inputFrames, inputFrameCount, outputFrames, outputFrameCount,
                  frameChannelCount);
         return;
     }
+    lua_State* state = context->reference.state();
     try {
         AutomaticGcPause gcPause(state);
         lua_glue::StackGuard stackRestore(state);
@@ -396,6 +442,8 @@ void invokeInterleavedFloatTransform(
                             outputFrames, "outputFrames");
         inputFrameCount = consumed;
         outputFrameCount = produced;
+        lua_settop(state, stackRestore.top());
+        stepAudioGc(state, context->nextCollectionKiB);
     } catch (const std::exception& error) {
         recordFault(context, error.what());
         inputFrameCount = originalInput;

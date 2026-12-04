@@ -1057,10 +1057,10 @@ int EnterState(lua_State* state) {
     return 0;
 }
 
-int TryEnterState(lua_State* state) noexcept {
+static int tryEnterResolved(
+    lua_State* state,
+    const detail_internal::ResolvedSession& resolved) noexcept {
     try {
-        const lua_glue::detail_internal::ResolvedSession resolved =
-            lua_glue::detail_internal::tryResolveSession(state);
         lua_State* mainState = resolved.mainState;
         const std::shared_ptr<lua_glue::detail_internal::LuaStateSession>&
             session = resolved.session;
@@ -1132,6 +1132,19 @@ int TryEnterState(lua_State* state) noexcept {
         return 0;
     } catch (...) {
         return 0;
+    }
+}
+
+int TryEnterState(lua_State* state) noexcept {
+    return tryEnterResolved(state, detail_internal::tryResolveSession(state));
+}
+
+TryExecutionScope::TryExecutionScope(
+    const RegistryReference& reference) noexcept {
+    if (const auto& value = reference.reference_) {
+        state_ = value->state;
+        active_ =
+            tryEnterResolved(state_, {state_, value->session.lock()}) != 0;
     }
 }
 

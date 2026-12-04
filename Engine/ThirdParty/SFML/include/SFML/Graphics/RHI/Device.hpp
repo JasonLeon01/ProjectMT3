@@ -403,4 +403,10 @@ SFML_GRAPHICS_API void          setShader(sf::Shader& shader, std::shared_ptr<Sh
 /// Acquire SFML's process-wide device, selected with setGraphicsBackend before first use.
 /// A successful acquisition commits the backend, as does creating an SFML GPU resource.
 [[nodiscard]] SFML_GRAPHICS_API std::shared_ptr<Device> getDevice();
+
+/// Release the process-wide graphics device before the host exits.
+/// Call after all graphics operations have finished and application-owned GPU
+/// resources and device references have been released. Further device acquisition
+/// returns null. Repeated calls are safe, including before the first acquisition.
+SFML_GRAPHICS_API void shutdownDevice();
 } // namespace sf::rhi

@@ -155,7 +155,4 @@ void                                  abortHostInitialization(HostInitialization
 void                                  cancelHostInitialization();
 void                                  notifyMainFinished();
 
-Keyboard::Key      keyCodeToKey(OH_NativeXComponent_KeyCode code);
-Keyboard::Scancode keyCodeToScancode(OH_NativeXComponent_KeyCode code);
-
 } // namespace sf::priv::Harmony

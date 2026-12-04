@@ -25,6 +25,7 @@ std::function<Signature> native_thread_from_object(
 struct CallbackOptions {
     std::string label;
     bool allowNil{};
+    bool stepIsolatedAudioGc{};
 };
 
 struct InterleavedFloatTransformCodec;
@@ -40,6 +41,9 @@ class CallbackContext;
 
 LUASF_API std::shared_ptr<CallbackContext> makeCallbackContext(
     const lua_glue::Object& object, std::string label);
+
+LUASF_API std::shared_ptr<CallbackContext> makeAudioCallbackContext(
+    const lua_glue::Object& object, CallbackOptions options);
 
 LUASF_API void invokeInterleavedFloatTransform(
     const std::shared_ptr<CallbackContext>& context, const float* inputFrames,
@@ -67,7 +71,7 @@ struct FromObject<sf::SoundSource::EffectProcessor,
     static sf::SoundSource::EffectProcessor read(const lua_glue::Object& object,
                                                  CallbackOptions options) {
         const auto context =
-            makeCallbackContext(object, std::move(options.label));
+            makeAudioCallbackContext(object, std::move(options));
         return
             [context](const float* inputFrames, unsigned int& inputFrameCount,
                       float* outputFrames, unsigned int& outputFrameCount,

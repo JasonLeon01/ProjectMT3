@@ -24,13 +24,21 @@
 
 #pragma once
 
-////////////////////////////////////////////////////////////
-// Headers
-////////////////////////////////////////////////////////////
+#include <SFML/Config.hpp>
+
+#if defined(SFML_SYSTEM_HARMONY)
 #include <napi/native_api.h>
 
-
-namespace sf::priv::Harmony
+namespace sf::Harmony
 {
+////////////////////////////////////////////////////////////
+/// \brief Register the SFML XComponent and N-API host functions
+///
+/// Call from the native module initializer before adding application
+/// exports. The returned value is the module's exports object.
+///
+////////////////////////////////////////////////////////////
 [[nodiscard]] napi_value initializeNativeApp(napi_env env, napi_value exports);
-} // namespace sf::priv::Harmony
+
+} // namespace sf::Harmony
+#endif

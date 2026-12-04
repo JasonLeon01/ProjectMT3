@@ -26,6 +26,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <SFML/Window/Harmony/NativeAppImpl.hpp>
+#include <SFML/Window/HarmonyKeyboard.hpp>
 
 #include <SFML/System/Err.hpp>
 
@@ -559,8 +560,8 @@ void onBlur(OH_NativeXComponent* component, void*)
 
 void processKey(OH_NativeXComponent* component, OH_NativeXComponent_KeyCode code, bool pressed, char32_t unicode)
 {
-    const auto key      = sf::priv::Harmony::keyCodeToKey(code);
-    const auto scancode = sf::priv::Harmony::keyCodeToScancode(code);
+    const auto key      = sf::Harmony::keyCodeToKey(code);
+    const auto scancode = sf::Harmony::keyCodeToScancode(code);
 
     auto&                 state = sf::priv::Harmony::getHostState();
     const std::lock_guard lock(state.mutex);
@@ -922,6 +923,10 @@ void notifyMainFinished()
 }
 
 
+} // namespace sf::priv::Harmony
+
+namespace sf::Harmony
+{
 Keyboard::Key keyCodeToKey(OH_NativeXComponent_KeyCode code)
 {
     if (code >= KEY_A && code <= KEY_Z)
@@ -1190,7 +1195,7 @@ Keyboard::Scancode keyCodeToScancode(OH_NativeXComponent_KeyCode code)
     }
 }
 
-} // namespace sf::priv::Harmony
+} // namespace sf::Harmony
 
 
 namespace sf::priv::Harmony

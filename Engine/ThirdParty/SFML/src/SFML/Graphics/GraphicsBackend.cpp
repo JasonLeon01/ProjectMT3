@@ -65,11 +65,18 @@ using Settings = ContextSettings::BackendSettings;
 
 struct Registry
 {
+    enum class Status
+    {
+        Uncommitted,
+        Committed,
+        ShutDown
+    };
+
     std::recursive_mutex                mutex;
     GraphicsBackend                     requested{GraphicsBackend::Automatic};
     Settings                            settings;
     std::optional<priv::GraphicsDevice> device;
-    bool                                committed{};
+    Status                              status{Status::Uncommitted};
 };
 
 Registry& registry()
@@ -217,6 +224,9 @@ bool setGraphicsBackend(GraphicsBackend backend, const ContextSettings::BackendS
     auto&                  state = registry();
     const std::scoped_lock lock(state.mutex);
 
+    if (state.status == Registry::Status::ShutDown)
+        return false;
+
     if (!isBuilt(backend) || !valid(backend, settings) || (state.device && !supports(*state.device, backend, settings)))
     {
         reportFailure(backend, settings);
@@ -236,7 +246,20 @@ GraphicsBackend getGraphicsBackend()
 {
     auto&                  state = GraphicsBackendImpl::registry();
     const std::scoped_lock lock(state.mutex);
-    return state.committed ? state.device->backend : GraphicsBackend::Automatic;
+    return state.status == GraphicsBackendImpl::Registry::Status::Committed
+               ? state.device->backend
+               : GraphicsBackend::Automatic;
+}
+
+void rhi::shutdownDevice()
+{
+    auto&                               state = GraphicsBackendImpl::registry();
+    std::optional<priv::GraphicsDevice> retired;
+    {
+        const std::scoped_lock lock(state.mutex);
+        state.status = GraphicsBackendImpl::Registry::Status::ShutDown;
+        retired.swap(state.device);
+    }
 }
 
 bool loadPipelineCacheFromMemory(const void* data, std::size_t size)
@@ -262,6 +285,9 @@ bool withGraphicsDevice(const ContextSettings&                                  
     auto&            state = registry();
     std::unique_lock lock(state.mutex);
 
+    if (state.status == Registry::Status::ShutDown)
+        return false;
+
     const auto targetBackend = backendOf(settings.backend);
     if (!valid(targetBackend, settings.backend) ||
         (state.requested != GraphicsBackend::Automatic && targetBackend != GraphicsBackend::Automatic &&
@@ -286,7 +312,7 @@ bool withGraphicsDevice(const ContextSettings&                                  
 
         const auto& device = *state.device;
         effective.backend  = device.settings;
-        if (state.committed)
+        if (state.status == Registry::Status::Committed)
             lock.unlock();
         return operation(device, effective);
     }
@@ -343,7 +369,7 @@ bool withGraphicsDevice(const ContextSettings&                                  
         {
             if (operation(*state.device, effective))
             {
-                state.committed = true;
+                state.status = Registry::Status::Committed;
                 return true;
             }
         } catch (...)

@@ -205,6 +205,7 @@ elseif(SFML_OS_MACOS)
         ${SRCROOT}/macOS/CursorImpl.mm
         ${SRCROOT}/macOS/ClipboardImpl.hpp
         ${SRCROOT}/macOS/ClipboardImpl.mm
+        ${INCROOT}/CocoaInput.hpp
         ${SRCROOT}/macOS/InputImpl.mm
         ${SRCROOT}/macOS/HIDInputManager.hpp
         ${SRCROOT}/macOS/HIDInputManager.mm
@@ -315,6 +316,7 @@ elseif(SFML_OS_ANDROID)
     endif()
 elseif(SFML_OS_HARMONY)
     set(PLATFORM_SRC
+        ${INCROOT}/HarmonyKeyboard.hpp
         ${SRCROOT}/Harmony/CancelableInitialization.hpp
         ${SRCROOT}/Harmony/EventQueue.hpp
         ${SRCROOT}/Harmony/FullscreenModeCache.hpp

@@ -34,6 +34,7 @@ LUAGLUE_API int TakeDeferredCallbackError(lua_State* state, char* buffer,
                                           std::size_t capacity);
 
 struct RegistryReferenceState;
+class RegistryReference;
 using StateQuiesceCallback = void (*)() noexcept;
 
 class LUAGLUE_API ExecutionScope {
@@ -54,6 +55,7 @@ private:
 class LUAGLUE_API TryExecutionScope {
 public:
     explicit TryExecutionScope(lua_State* state) noexcept;
+    explicit TryExecutionScope(const RegistryReference& reference) noexcept;
     ~TryExecutionScope();
 
     TryExecutionScope(const TryExecutionScope&) = delete;
@@ -83,6 +85,7 @@ public:
 
 private:
     std::shared_ptr<RegistryReferenceState> reference_;
+    friend class TryExecutionScope;
 };
 
 namespace detail {
