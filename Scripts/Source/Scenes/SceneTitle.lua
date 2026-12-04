@@ -19,7 +19,7 @@ local Scene = {}
 
 ---@diagnostic disable-next-line: unused
 function Scene:onEnter()
-    Transition.setTransition(ManagerFunctions.loadTransition("Flat.png"))
+    Transition.requestTransition("/Game/Assets/Transitions/Flat.png")
 end
 
 function Scene:onCreate()

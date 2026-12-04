@@ -4,6 +4,7 @@
 #include "Core/FileBatch.hpp"
 #include <FileWorkers.hpp>
 
+#include <StringUtils.hpp>
 #include <Utf8Path.hpp>
 
 #include <LuaGlue/LuaGlue.hpp>
@@ -209,7 +210,24 @@ std::vector<FileBatchSpec> readSpecs(const lua_glue::Object& value) {
         spec.excludeSuffix = optionalString(specTable, "excludeSuffix");
         spec.recursive = optionalBoolean(specTable, "recursive", false);
         spec.required = optionalBoolean(specTable, "required", true);
-        spec.parseData = optionalBoolean(specTable, "parseData", false);
+        const auto parseData = specTable.raw_get<lua_glue::Object>("parseData");
+        if (parseData.is<lua_glue::Table>()) {
+            const auto files = parseData.as<lua_glue::Table>();
+            auto& selected = spec.parsedFiles.emplace();
+            const std::size_t count = files.size();
+            selected.reserve(count);
+            for (std::size_t fileIndex = 1; fileIndex <= count; ++fileIndex) {
+                const auto path = files.raw_get<lua_glue::Object>(fileIndex);
+                if (!path.is<std::string>()) {
+                    throw std::invalid_argument(
+                        "file batch parseData paths must be strings");
+                }
+                selected.emplace(path.as<std::string>());
+            }
+            spec.parseData = true;
+        } else {
+            spec.parseData = optionalBoolean(specTable, "parseData", false);
+        }
         spec.dataLayout = optionalString(specTable, "dataLayout");
         if (!spec.dataLayout.empty() && !spec.parseData) {
             throw std::invalid_argument(
@@ -227,7 +245,8 @@ std::vector<FileBatchSpec> readSpecs(const lua_glue::Object& value) {
                     "without directory scan options");
             }
         }
-        const std::string& selection = file.empty() ? spec.suffix : file;
+        const std::string selection =
+            file.empty() ? spec.suffix : lowercase(file);
         if (spec.parseData &&
             !selection.ends_with(ludork::generated::resources::DataExtension) &&
             !selection.ends_with(

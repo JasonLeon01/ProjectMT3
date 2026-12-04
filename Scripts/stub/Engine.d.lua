@@ -79,6 +79,7 @@
 ---@field AutoTile Engine.AutoTile
 ---@field TileLayerData Engine.TileLayerData
 ---@field Tileset Engine.Tileset
+---@field AnimationCompressionRequest Engine.AnimationCompressionRequest
 ---@field AnimationSoundEntry Engine.AnimationSoundEntry
 ---@field AnimationSourceData Engine.AnimationSourceData
 ---@field AnimationTimeline Engine.AnimationTimeline
@@ -111,6 +112,7 @@
 ---@field RuntimeProviders Engine.RuntimeProviders
 ---@field SavePreviewReader Engine.SavePreviewReader
 ---@field SavePreviewState Engine.SavePreviewState
+---@field SaveReadRequest Engine.SaveReadRequest
 ---@field SaveWriteRequest Engine.SaveWriteRequest
 ---@field Button Engine.Button
 ---@field Canvas Engine.Canvas
@@ -1852,6 +1854,28 @@ function Tileset:asDict() end
 function Tileset.fromData(data) end
 Engine.Tileset = Tileset
 
+---@class Engine.AnimationCompressionRequest
+local AnimationCompressionRequest = {}
+---@param source Engine.AnimationSourceData|nil
+---@param imageFormat? string
+---@return Engine.AnimationCompressionRequest
+function AnimationCompressionRequest.new(source, imageFormat) end
+---@param self Engine.AnimationCompressionRequest
+---@param source Engine.AnimationSourceData|nil
+---@param imageFormat? string
+function AnimationCompressionRequest.init(self, source, imageFormat) end
+--- Advance measurement and GPU capture on the caller, yielding while
+--- encoded frames are pending.
+---@param milliseconds number
+---@return boolean
+function AnimationCompressionRequest:step(milliseconds) end
+--- Move the completed animation out of this request once.
+---@return Engine.AnimationData
+function AnimationCompressionRequest:takeResult() end
+---@return nil
+function AnimationCompressionRequest:cancel() end
+Engine.AnimationCompressionRequest = AnimationCompressionRequest
+
 ---@class Engine.AnimationSoundEntry
 ---@field asset string
 ---@field startFrame integer
@@ -2950,6 +2974,16 @@ function SavePreviewReader.init(self) end
 function SavePreviewReader:requestScan(paths) end
 ---@return boolean
 function SavePreviewReader:pollScan() end
+--- Scan numbered slots without building the full path list on the caller.
+---@param prefix string
+---@param extension string
+---@param count integer
+---@return nil
+function SavePreviewReader:requestScan(prefix, extension, count) end
+---@return nil
+function SavePreviewReader:waitScan() end
+---@return integer
+function SavePreviewReader:getNextSlot() end
 ---@return integer
 function SavePreviewReader:getLatestSlot() end
 ---@return string
@@ -2996,6 +3030,23 @@ SavePreviewState.READY = nil
 SavePreviewState.FAILED = nil
 Engine.SavePreviewState = SavePreviewState
 
+--- Reads an exact save path in submission order. Poll on the game thread.
+---@class Engine.SaveReadRequest
+local SaveReadRequest = {}
+---@param path string
+---@return Engine.SaveReadRequest
+function SaveReadRequest.begin(path) end
+--- Advance the Lua table conversion, returning true once a result or error
+--- is available.
+---@return boolean
+function SaveReadRequest:poll() end
+--- Return the loaded save table, or nil if missing. Errors propagate.
+---@return any
+function SaveReadRequest:getResult() end
+---@return any
+function SaveReadRequest:wait() end
+Engine.SaveReadRequest = SaveReadRequest
+
 --- Tracks the atomic replacement of a game save. Discarding the request does
 --- not cancel the write.
 ---@class Engine.SaveWriteRequest
@@ -3007,6 +3058,19 @@ local SaveWriteRequest = {}
 ---@param image? sf.Image|nil
 ---@return Engine.SaveWriteRequest
 function SaveWriteRequest.begin(path, data, image) end
+--- Select the first empty or oldest slot and commit as one queued
+--- operation.
+---@param prefix string
+---@param extension string
+---@param count integer
+---@param data Engine.RuntimeDataValue
+---@param image? sf.Image|nil
+---@return Engine.SaveWriteRequest
+function SaveWriteRequest.beginAuto(prefix, extension, count, data, image) end
+--- Return the one-based slot selected by a successfully committed automatic
+--- write.
+---@return integer
+function SaveWriteRequest:getSlot() end
 --- Write a complete save table and wait for it to be committed.
 ---@param path string
 ---@param data Engine.RuntimeDataValue
@@ -3313,6 +3377,11 @@ function ControlBase:getSize() end
 function ControlBase:getLocalBounds() end
 ---@return sf.FloatRect
 function ControlBase:getAbsoluteBounds() end
+--- Transform a local layout rectangle to screen coordinates, including
+--- presentation transforms, display scale and ancestor scrolling.
+---@param bounds sf.FloatRect
+---@return sf.FloatRect
+function ControlBase:localToScreenRect(bounds) end
 ---@return sf.FloatRect
 function ControlBase:getContentBounds() end
 ---@return sf.RenderStates

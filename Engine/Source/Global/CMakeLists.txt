@@ -37,8 +37,7 @@ foreach(target IN ITEMS GlobalCore GlobalCoreBindings)
         LUDORK_GLOBAL_EXPORTS=1
         LUDORK_PLATFORM="${LUDORK_PLATFORM}")
     target_include_directories(${target}
-        PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
-        PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/System/Config")
+        PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
     target_link_libraries(${target}
         PUBLIC
             Ludork::Engine
@@ -47,15 +46,14 @@ foreach(target IN ITEMS GlobalCore GlobalCoreBindings)
             SFML::Audio
             SFML::Network
         PRIVATE
-            Ludork::Video
-            LuaSF::LuaSF
-            LuaSF::Lua)
+            Ludork::Video)
     if(EMSCRIPTEN)
         target_link_options(${target} PUBLIC -lwebsocket.js)
     else()
         target_link_libraries(${target} PRIVATE ixwebsocket::ixwebsocket)
     endif()
 endforeach()
+target_include_directories(GlobalCore PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/Shared/include")
 if(WIN32)
     target_link_libraries(GlobalCore PRIVATE Imm32 User32)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "OHOS")
@@ -65,8 +63,6 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     target_link_libraries(GlobalCore PRIVATE "${UIKIT_FRAMEWORK}")
 elseif(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     find_library(APPKIT_FRAMEWORK AppKit REQUIRED)
-    target_include_directories(GlobalCore PRIVATE
-        "${LUDORK_SFML_SOURCE_DIR}/src")
     target_link_libraries(GlobalCore PRIVATE "${APPKIT_FRAMEWORK}")
 endif()
 ludork_configure_core_library(

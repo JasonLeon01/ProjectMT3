@@ -2,6 +2,7 @@
 
 #include "SaveFileServiceImpl.hpp"
 #include "SaveWriteRequestImpl.hpp"
+#include "SaveSlotScan.hpp"
 #include <BackgroundTask.hpp>
 #include <Runtime/Data.hpp>
 #include <Utf8Path.hpp>
@@ -12,8 +13,11 @@
 #include <utility>
 
 void saveRuntimeData(const std::string& path, const RuntimeData& value) {
-    ludork::engine::waitForSaveWrites();
-    saveData(path, value);
+    auto& service = ludork::engine::saveFileService();
+    service.runOrderedAndWait([&] {
+        saveData(path, value);
+        service.invalidate(path);
+    });
 }
 
 SaveWriteRequest::SaveWriteRequest() : impl_(std::make_unique<Impl>()) {}
@@ -27,24 +31,58 @@ std::shared_ptr<SaveWriteRequest> SaveWriteRequest::begin(
     return submit(path, std::move(data), std::move(image), true);
 }
 
+std::shared_ptr<SaveWriteRequest> SaveWriteRequest::beginAuto(
+    const std::string& prefix, const std::string& extension, int count,
+    RuntimeData data, std::optional<sf::Image> image) {
+    if (count <= 0 || !data.getIf<RuntimeData::Map>()) {
+        throw std::invalid_argument(
+            "Automatic saves require a positive slot count and an object");
+    }
+    return submit(prefix, std::move(data), std::move(image), true, extension,
+                  count);
+}
+
+int SaveWriteRequest::getSlot() const {
+    getResult();
+    return impl_->slot;
+}
+
 void SaveWriteRequest::write(const std::string& path, RuntimeData data) {
     submit(path, std::move(data), std::nullopt, false)->wait();
 }
 
 std::shared_ptr<SaveWriteRequest> SaveWriteRequest::submit(
     const std::string& path, RuntimeData data, std::optional<sf::Image> image,
-    bool replaceScreenshot) {
+    bool replaceScreenshot, const std::string& extension, int count) {
     auto request = std::shared_ptr<SaveWriteRequest>(new SaveWriteRequest());
     const auto destination =
         std::filesystem::absolute(ludork::standard::pathFromUtf8(path));
     auto& service = ludork::engine::saveFileService();
-    service.enqueueWrite([request, destination,
-                          pathText = ludork::standard::pathToUtf8(destination),
-                          data = std::move(data), image = std::move(image),
-                          replaceScreenshot, &service]() mutable {
+    const auto finish = [request](std::exception_ptr failure) {
         auto& impl = *request->impl_;
-        std::exception_ptr failure;
-        try {
+        {
+            std::lock_guard lock(impl.mutex);
+            impl.failure = failure;
+            impl.finished = true;
+        }
+        impl.completed.notify_all();
+    };
+    service.enqueueOrdered(
+        [request, destination,
+         pathText = ludork::standard::pathToUtf8(destination),
+         data = std::move(data), image = std::move(image), replaceScreenshot,
+         extension, count, finish, &service]() mutable {
+            auto& impl = *request->impl_;
+            auto target = destination;
+            if (count > 0) {
+                const auto pathAt = [&](int slot) {
+                    return pathText + std::to_string(slot) + extension;
+                };
+                impl.slot =
+                    ludork::engine::SaveSlotScan::run(count, pathAt).nextSlot();
+                pathText = pathAt(impl.slot);
+                target = ludork::standard::pathFromUtf8(pathText);
+            }
             if (replaceScreenshot) {
                 auto& object = *data.getMutableIf<RuntimeData::Map>();
                 if (image) {
@@ -65,23 +103,21 @@ std::shared_ptr<SaveWriteRequest> SaveWriteRequest::submit(
                 }
                 ludork::standard::BackgroundTask::yield();
             }
-            ludork::runtime::writeSaveFile(destination, data);
+            ludork::runtime::writeSaveFile(target, data);
             service.invalidate(pathText);
-        } catch (const std::exception& error) {
-            failure = std::current_exception();
-            std::cerr << "Failed to save " << pathText << ": " << error.what()
-                      << '\n';
-        } catch (...) {
-            failure = std::current_exception();
-            std::cerr << "Failed to save " << pathText << ": unknown error\n";
-        }
-        {
-            std::lock_guard lock(impl.mutex);
-            impl.failure = failure;
-            impl.finished = true;
-        }
-        impl.completed.notify_all();
-    });
+            finish(nullptr);
+        },
+        [finish, path](std::exception_ptr failure) {
+            finish(failure);
+            try {
+                std::rethrow_exception(failure);
+            } catch (const std::exception& error) {
+                std::cerr << "Failed to save " << path << ": " << error.what()
+                          << '\n';
+            } catch (...) {
+                std::cerr << "Failed to save " << path << ": unknown error\n";
+            }
+        });
     return request;
 }
 

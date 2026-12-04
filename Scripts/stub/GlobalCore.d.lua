@@ -82,6 +82,7 @@
 ---@field AudioManager GlobalCore.AudioManager
 ---@field FontManager GlobalCore.FontManager
 ---@field ShaderManager GlobalCore.ShaderManager
+---@field SoundLoadRequest GlobalCore.SoundLoadRequest
 ---@field TextureLoadRequest GlobalCore.TextureLoadRequest
 ---@field TextureManager GlobalCore.TextureManager
 ---@field TimeManager GlobalCore.TimeManager
@@ -110,6 +111,7 @@
 ---@field WorldRegionDemand GlobalCore.WorldRegionDemand
 ---@field C_ImageUpdateBuffer1D fun(img: sf.Texture, buffer: string): nil
 ---@field C_ImageUpdateBuffer3D fun(img: sf.Texture, buffer: string): nil
+---@field playVideo fun(path: string, mute?: boolean, skipable?: boolean, subtitlePath?: string): nil
 ---@type GlobalCoreModule
 GlobalCore = {}
 
@@ -138,6 +140,13 @@ function GlobalCore.C_ImageUpdateBuffer1D(img, buffer) end
 ---@param buffer string
 ---@return nil
 function GlobalCore.C_ImageUpdateBuffer3D(img, buffer) end
+
+---@param path string
+---@param mute? boolean
+---@param skipable? boolean
+---@param subtitlePath? string
+---@return nil
+function GlobalCore.playVideo(path, mute, skipable, subtitlePath) end
 
 ---@class GlobalCore.Animation : Engine.AnimSprite
 ---@field soundEntries Engine.AnimationSoundEntry[]
@@ -1510,6 +1519,11 @@ function AudioManager.saveVoiceVolume(value) end
 ---@param filePath string
 ---@return sf.SoundBuffer|nil
 function AudioManager.loadSound(filePath) end
+--- Preload decoded PCM for playSound or playVoice without starting
+--- playback.
+---@param filePath string
+---@return GlobalCore.SoundLoadRequest
+function AudioManager.requestSound(filePath) end
 ---@param filePath string
 ---@param filter? Engine.SoundFilter
 ---@param parent? sf.Transformable|nil
@@ -1612,6 +1626,13 @@ function ShaderManager.loadFullShaderWithGeo(vertPath, geoPath, fragPath) end
 ---@return integer
 function ShaderManager.getMemory() end
 GlobalCore.ShaderManager = ShaderManager
+
+---@class GlobalCore.SoundLoadRequest
+local SoundLoadRequest = {}
+--- Return false while decoding, true when ready, or rethrow the load error.
+---@return boolean
+function SoundLoadRequest:isReady() end
+GlobalCore.SoundLoadRequest = SoundLoadRequest
 
 ---@class GlobalCore.TextureLoadRequest
 local TextureLoadRequest = {}

@@ -1,5 +1,6 @@
 #include "TextureManagerImpl.hpp"
 
+#include <BatchWorkerPool.hpp>
 #include <EngineState.hpp>
 #include <Graphics/AutoTileAtlas.hpp>
 #include <Runtime/AssetInputStream.hpp>
@@ -41,46 +42,68 @@ void TextureManagerImpl::ensureWorkersLocked() {
     }
 }
 
+bool TextureManagerImpl::canDecodeLocked() const {
+    return !queued_.empty() && activeDecodes_ < workerLimit_ &&
+           (readyBytes_ < ReadyByteLimit ||
+            std::any_of(
+                queued_.begin(), queued_.end(),
+                [](const auto& ticket) {
+                    return ticket->resolveRequested;
+                }));
+}
+
 void TextureManagerImpl::workerLoop() {
     while (true) {
-        std::shared_ptr<DecodeTicket> ticket;
         {
             std::unique_lock lock(mutex_);
-            ludork::standard::BackgroundTask::wait(changed_, lock, [this] {
-                return stopping_ ||
-                       (!queued_.empty() && activeDecodes_ < workerLimit_ &&
-                        (readyBytes_ < ReadyByteLimit ||
-                         std::any_of(
-                             queued_.begin(), queued_.end(),
-                             [](const auto& queued) {
-                                 return queued->resolveRequested;
-                             })));
+            ludork::standard::BackgroundTask::wait(decodeReady_, lock, [this] {
+                return stopping_ || canDecodeLocked();
             });
             if (stopping_) {
                 return;
             }
-            const auto selected = std::min_element(
-                queued_.begin(), queued_.end(),
-                [](const auto& left, const auto& right) {
-                    if (left->resolveRequested != right->resolveRequested) {
-                        return left->resolveRequested;
-                    }
-                    return precedes(left, right);
-                });
-            ticket = *selected;
-            queued_.erase(selected);
-            ticket->stage = LoadStage::Decoding;
-            ++activeDecodes_;
         }
-        decode(ticket);
+        if (!ludork::standard::BatchWorkerPool::tryRunBackground(
+                [this] {
+                    return stopping_.load();
+                },
+                [this] {
+                    decodeNext();
+                })) {
+            return;
+        }
         ludork::standard::BackgroundTask::yield();
     }
+}
+
+void TextureManagerImpl::decodeNext() {
+    std::shared_ptr<DecodeTicket> ticket;
+    {
+        const std::lock_guard lock(mutex_);
+        if (stopping_ || !canDecodeLocked()) {
+            return;
+        }
+        const auto selected = std::min_element(
+            queued_.begin(), queued_.end(),
+            [](const auto& left, const auto& right) {
+                if (left->resolveRequested != right->resolveRequested) {
+                    return left->resolveRequested;
+                }
+                return precedes(left, right);
+            });
+        ticket = *selected;
+        queued_.erase(selected);
+        ticket->stage = LoadStage::Decoding;
+        ++activeDecodes_;
+    }
+    decode(ticket);
 }
 
 void TextureManagerImpl::decode(const std::shared_ptr<DecodeTicket>& ticket) {
     const auto started = std::chrono::steady_clock::now();
     std::unique_ptr<sf::Image> image;
     std::shared_ptr<ludork::engine::AutoTileAtlas> atlas;
+    std::size_t bytes = 0;
     std::exception_ptr failure;
     try {
         image = std::make_unique<sf::Image>();
@@ -94,37 +117,33 @@ void TextureManagerImpl::decode(const std::shared_ptr<DecodeTicket>& ticket) {
             atlas = ludork::engine::AutoTileAtlas::compose(
                 *image, EngineState::CellSize);
         }
+        const auto size = image->getSize();
+        bytes = static_cast<std::size_t>(size.x) * size.y * 4;
+        if (atlas) {
+            bytes += atlas->pendingPixelBytes();
+        }
     } catch (...) {
         failure = std::current_exception();
     }
     const double elapsed = std::chrono::duration<double, std::milli>(
                                std::chrono::steady_clock::now() - started)
                                .count();
+    bool moreWork = false;
     {
         const std::lock_guard lock(mutex_);
         --activeDecodes_;
         if (ticket->generation == generation_ && !stopping_) {
             statistics_.decodeMilliseconds += elapsed;
-            if (failure == nullptr) {
-                ++statistics_.decodedCount;
-            } else {
-                ++statistics_.failedCount;
+            const auto found = entries_.find(ticket->key);
+            if (found == entries_.end() || found->second->ticket != ticket) {
+                ticket->stage = LoadStage::Cancelled;
             }
             if (ticket->stage != LoadStage::Cancelled) {
-                if (failure != nullptr) {
-                    ticket->failure = failure;
-                    ticket->stage = LoadStage::Failed;
-                } else {
+                if (!failure) {
                     try {
                         ready_.push_back(ticket);
-                        const sf::Vector2u size = image->getSize();
-                        ticket->bytes = static_cast<std::size_t>(size.x) *
-                                        static_cast<std::size_t>(size.y) * 4;
-                        if (atlas) {
-                            ticket->bytes += atlas->pendingPixelBytes();
-                            entries_.at(ticket->key)->preparingAtlas =
-                                std::move(atlas);
-                        }
+                        found->second->preparingAtlas = std::move(atlas);
+                        ticket->bytes = bytes;
                         ticket->image = std::move(image);
                         ticket->stage = LoadStage::Ready;
                         readyBytes_ += ticket->bytes;
@@ -132,13 +151,24 @@ void TextureManagerImpl::decode(const std::shared_ptr<DecodeTicket>& ticket) {
                         statistics_.peakReadyBytes =
                             std::max(statistics_.peakReadyBytes, readyBytes_);
                     } catch (...) {
-                        ticket->failure = std::current_exception();
-                        ticket->stage = LoadStage::Failed;
-                        ++statistics_.failedCount;
+                        failure = std::current_exception();
                     }
                 }
+                if (failure) {
+                    ticket->failure = failure;
+                    ticket->stage = LoadStage::Failed;
+                }
+            }
+            if (failure) {
+                ++statistics_.failedCount;
+            } else {
+                ++statistics_.decodedCount;
             }
         }
+        moreWork = canDecodeLocked();
+    }
+    if (moreWork) {
+        decodeReady_.notify_one();
     }
     changed_.notify_all();
 }
@@ -172,15 +202,20 @@ std::shared_ptr<sf::Texture> TextureManagerImpl::resolve(RequestState& state) {
                     !state.resolving) {
                     state.resolving = true;
                     ticket.resolveRequested = true;
-                    changed_.notify_all();
+                    decodeReady_.notify_one();
                 }
-                ludork::standard::BackgroundTask::wait(
-                    changed_, lock, [this, &state, &ticket, waitingFor] {
-                        return state.cancelled || ticket.stage != waitingFor ||
-                               (waitingFor == LoadStage::Queued &&
-                                !ticket.autoTile &&
-                                activeDecodes_ < workerLimit_);
-                    });
+                lock.unlock();
+                ludork::standard::BatchWorkerPool::withoutCpuSlot([&] {
+                    std::unique_lock waitLock(mutex_);
+                    ludork::standard::BackgroundTask::wait(
+                        changed_, waitLock, [&] {
+                            return state.cancelled || state.entry == nullptr ||
+                                   state.entry->ticket->stage != waitingFor ||
+                                   (waitingFor == LoadStage::Queued &&
+                                    !state.entry->ticket->autoTile &&
+                                    activeDecodes_ < workerLimit_);
+                        });
+                });
             }
         }
         if (decodeTicket != nullptr) {
@@ -200,12 +235,15 @@ std::unique_ptr<sf::Image> TextureManagerImpl::claimUploadLocked(
                     image->getSize().y * 4
               : entry.preparingAtlas->nextPageBytes();
     ticket.bytes -= claimedBytes;
+    const auto previousBytes = readyBytes_;
     readyBytes_ -= claimedBytes;
     std::erase(ready_, entry.ticket);
     hasReadyUploads_.store(!ready_.empty(), std::memory_order_relaxed);
     ticket.stage = LoadStage::Uploading;
     ++activeUploads_;
-    changed_.notify_all();
+    if (previousBytes >= ReadyByteLimit && readyBytes_ < ReadyByteLimit) {
+        decodeReady_.notify_all();
+    }
     return image;
 }
 
@@ -269,7 +307,12 @@ void TextureManagerImpl::upload(const std::shared_ptr<TextureEntry>& entry,
                     }
                 }
                 if (failure != nullptr) {
+                    const auto previousBytes = readyBytes_;
                     removeReadyLocked(entry->ticket);
+                    if (previousBytes >= ReadyByteLimit &&
+                        readyBytes_ < ReadyByteLimit) {
+                        decodeReady_.notify_all();
+                    }
                     ticket.failure = failure;
                     ticket.stage = LoadStage::Failed;
                 } else if (ticket.stage == LoadStage::Uploading) {

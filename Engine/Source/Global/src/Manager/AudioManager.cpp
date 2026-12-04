@@ -1,4 +1,4 @@
-#include <AudioConfigImpl.hpp>
+#include <AudioConfig.hpp>
 #include <Manager/AudioManager.hpp>
 #include <Filters/MusicFilter.hpp>
 #include <Manager/AudioEffectControl.hpp>
@@ -172,6 +172,16 @@ std::shared_ptr<sf::SoundBuffer> AudioManager::loadSound(
         creation.activate();
     }
     return soundResources->loadWritable(filePath);
+}
+
+std::shared_ptr<SoundLoadRequest> AudioManager::requestSound(
+    const std::string& filePath) {
+    static_cast<void>(ludork::runtime::AssetPath::parse(filePath));
+    const std::lock_guard lock(audioMutex);
+    if (shuttingDown) {
+        throw std::runtime_error("Audio manager is shutting down");
+    }
+    return soundResources->request(filePath);
 }
 
 std::shared_ptr<sf::Sound> AudioManager::playSound(
@@ -669,7 +679,7 @@ void AudioManager::initialize(lua_State* state) {
         audioDeviceLease = std::make_unique<AudioDeviceLease>();
     }
     if (!soundResources) {
-        soundResources = std::make_unique<
+        soundResources = std::make_shared<
             ludork::global::audio_manager_impl::ResourceImpl>();
     }
     shuttingDown = false;
@@ -773,7 +783,7 @@ void AudioManager::stopAll() {
 
 void AudioManager::shutdown() noexcept {
     std::unique_ptr<AudioDeviceLease> stoppedAudioDeviceLease;
-    std::unique_ptr<ludork::global::audio_manager_impl::ResourceImpl>
+    std::shared_ptr<ludork::global::audio_manager_impl::ResourceImpl>
         stoppedResources;
     std::vector<SoundRecord> stoppedSounds;
     VoiceRecord stoppedVoice;
@@ -821,77 +831,80 @@ void AudioManager::shutdown() noexcept {
         musicGenerations.clear();
         stoppedAudioDeviceLease = std::move(audioDeviceLease);
     }
+    if (stoppedResources) {
+        stoppedResources->finishRequests();
+    }
     ludork::global::audio::shutdownAudioEffectLuaRuntime();
 }
 
 bool AudioManager::getMusicOn() {
-    return ludork::global::system_impl::AudioConfigImpl::getMusicOn();
+    return ludork::global::AudioConfig::getMusicOn();
 }
 
 void AudioManager::setMusicOn(bool value) {
-    ludork::global::system_impl::AudioConfigImpl::setMusicOn(value);
+    ludork::global::AudioConfig::setMusicOn(value);
 }
 
 void AudioManager::saveMusicOn(bool value) {
-    ludork::global::system_impl::AudioConfigImpl::saveMusicOn(value);
+    ludork::global::AudioConfig::saveMusicOn(value);
 }
 
 bool AudioManager::getSoundOn() {
-    return ludork::global::system_impl::AudioConfigImpl::getSoundOn();
+    return ludork::global::AudioConfig::getSoundOn();
 }
 
 void AudioManager::setSoundOn(bool value) {
-    ludork::global::system_impl::AudioConfigImpl::setSoundOn(value);
+    ludork::global::AudioConfig::setSoundOn(value);
 }
 
 void AudioManager::saveSoundOn(bool value) {
-    ludork::global::system_impl::AudioConfigImpl::saveSoundOn(value);
+    ludork::global::AudioConfig::saveSoundOn(value);
 }
 
 bool AudioManager::getVoiceOn() {
-    return ludork::global::system_impl::AudioConfigImpl::getVoiceOn();
+    return ludork::global::AudioConfig::getVoiceOn();
 }
 
 void AudioManager::setVoiceOn(bool value) {
-    ludork::global::system_impl::AudioConfigImpl::setVoiceOn(value);
+    ludork::global::AudioConfig::setVoiceOn(value);
 }
 
 void AudioManager::saveVoiceOn(bool value) {
-    ludork::global::system_impl::AudioConfigImpl::saveVoiceOn(value);
+    ludork::global::AudioConfig::saveVoiceOn(value);
 }
 
 float AudioManager::getMusicVolume() {
-    return ludork::global::system_impl::AudioConfigImpl::getMusicVolume();
+    return ludork::global::AudioConfig::getMusicVolume();
 }
 
 void AudioManager::setMusicVolume(float value) {
-    ludork::global::system_impl::AudioConfigImpl::setMusicVolume(value);
+    ludork::global::AudioConfig::setMusicVolume(value);
 }
 
 void AudioManager::saveMusicVolume(float value) {
-    ludork::global::system_impl::AudioConfigImpl::saveMusicVolume(value);
+    ludork::global::AudioConfig::saveMusicVolume(value);
 }
 
 float AudioManager::getSoundVolume() {
-    return ludork::global::system_impl::AudioConfigImpl::getSoundVolume();
+    return ludork::global::AudioConfig::getSoundVolume();
 }
 
 void AudioManager::setSoundVolume(float value) {
-    ludork::global::system_impl::AudioConfigImpl::setSoundVolume(value);
+    ludork::global::AudioConfig::setSoundVolume(value);
 }
 
 void AudioManager::saveSoundVolume(float value) {
-    ludork::global::system_impl::AudioConfigImpl::saveSoundVolume(value);
+    ludork::global::AudioConfig::saveSoundVolume(value);
 }
 
 float AudioManager::getVoiceVolume() {
-    return ludork::global::system_impl::AudioConfigImpl::getVoiceVolume();
+    return ludork::global::AudioConfig::getVoiceVolume();
 }
 
 void AudioManager::setVoiceVolume(float value) {
-    ludork::global::system_impl::AudioConfigImpl::setVoiceVolume(value);
+    ludork::global::AudioConfig::setVoiceVolume(value);
 }
 
 void AudioManager::saveVoiceVolume(float value) {
-    ludork::global::system_impl::AudioConfigImpl::saveVoiceVolume(value);
+    ludork::global::AudioConfig::saveVoiceVolume(value);
 }

@@ -6,13 +6,22 @@
 --- instead of being referenced directly, so the same UI can serve the in-game
 --- menu, the title screen, or any other entry point.
 ---@class Source.Windows.WindowSaveLoad.Controller: Internal.UIBase.UiController
----@field host          Source.Windows.WindowSaveLoad
----@field _mode         Enums.SaveLoadMode
----@field _tabWindow    Source.Windows.WindowSaveTabs | nil
----@field ui            Internal.UI.WindowSaveLoad
----@field _openClock    sf.Clock
----@field _openedBefore boolean
----@field _saveWrite    Engine.SaveWriteRequest | nil
+---@field host            Source.Windows.WindowSaveLoad
+---@field _mode           Enums.SaveLoadMode
+---@field _tabWindow      Source.Windows.WindowSaveTabs | nil
+---@field ui              Internal.UI.WindowSaveLoad
+---@field _slotWindow     Source.Windows.WindowSaveSlot | nil
+---@field _detailWindow   Source.Windows.WindowSaveDetail | nil
+---@field _slotPosition   sf.Vector2f | nil
+---@field _detailPosition sf.Vector2f | nil
+---@field _showFrameFirst boolean
+---@field _openClock      sf.Clock
+---@field _openedBefore   boolean
+---@field _scan           Engine.SavePreviewReader | nil
+---@field _loadRead       Engine.SaveReadRequest | nil
+---@field _loadPath       string
+---@field _openReady      boolean
+---@field _saveWrite      Engine.SaveWriteRequest | nil
 local Controller = {}
 
 ---@brief Construct the save/load UI coordinator and child windows.
@@ -60,7 +69,7 @@ function Controller:setVisible(visible) end
 ---@brief Open the save/load UI with the slot list focused.
 ---
 --- Defaults to Load. Pass `"save"` to open the Save tab when tabs are present.
---- Selects the latest existing save before showing the window, or the first slot when none exists.
+--- Selects the latest existing save after the background slot scan, or the first slot when none exists.
 ---@param transitionProfile Enums.WindowTransitionProfile | nil
 ---@param initialMode       Enums.SaveLoadMode | nil
 ---@param dockPosition      sf.Vector2f | nil
@@ -93,7 +102,11 @@ function Controller:notifySlotIndexMaybeChanged(index) end
 ---@param slot integer
 function Controller:onSlotConfirm(slot) end
 
---- Resolve a submitted slot write while the window is open.
+--- Whether the current save or load must finish before switching menu panels.
+---@return boolean
+function Controller:hasPendingOperation() end
+
+--- Poll the initial scan, write and read requests while the window is open.
 ---@param deltaTime number
 function Controller:onTick(deltaTime) end
 

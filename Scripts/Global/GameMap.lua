@@ -213,6 +213,7 @@ end
 
 function GameMap:disposeStreaming()
     if self._particleSystem ~= nil then
+        DamageTextParticle.Clear(self._particleSystem)
         self._particleSystem:clear()
     end
     self._pendingProjectiles = {}

@@ -1,4 +1,5 @@
 #include "TransitionImpl.hpp"
+#include "LifecycleImpl.hpp"
 #include <Manager/ShaderManager.hpp>
 #include <Utils/Inner.hpp>
 #include <Utils/Render.hpp>
@@ -7,6 +8,22 @@
 #include <utility>
 
 namespace ludork::global::system_impl {
+
+namespace {
+
+void cancelOperation(const std::shared_ptr<AsyncOperation>& operation) {
+    if (operation != nullptr) {
+        operation->cancel();
+    }
+}
+
+std::shared_ptr<AsyncOperation> cancelledOperation() {
+    const auto operation = AsyncOperation::create();
+    operation->cancel();
+    return operation;
+}
+
+}  // namespace
 
 float TransitionImpl::advanceElapsed(float elapsed, float duration,
                                      float deltaTime) {
@@ -22,14 +39,15 @@ void TransitionImpl::setFallbackBackgroundProvider(
     fallbackBackgroundProvider_ = std::move(provider);
 }
 
-void TransitionImpl::ensureBackgroundTarget() {
+void TransitionImpl::ensureBackgroundTarget(
+    std::unique_ptr<sf::RenderTexture>& target) {
     if (targetSize_.x == 0 || targetSize_.y == 0) {
         return;
     }
-    if (transition_ == nullptr || transition_->getSize() != targetSize_) {
-        transition_ = std::make_unique<sf::RenderTexture>(targetSize_);
-        transition_->clear(sf::Color::Transparent);
-        transition_->display();
+    if (target == nullptr || target->getSize() != targetSize_) {
+        target = std::make_unique<sf::RenderTexture>(targetSize_);
+        target->clear(sf::Color::Transparent);
+        target->display();
     }
 }
 
@@ -37,7 +55,7 @@ void TransitionImpl::ensureTransitionTargets() {
     if (targetSize_.x == 0 || targetSize_.y == 0) {
         return;
     }
-    ensureBackgroundTarget();
+    ensureBackgroundTarget(transition_);
     if (transitionTempTexture_ == nullptr ||
         transitionTempTexture_->getSize() != targetSize_) {
         transitionTempTexture_ =
@@ -63,58 +81,104 @@ void TransitionImpl::ensureTransitionTargets() {
     }
 }
 
-void TransitionImpl::captureBackground(const sf::Sprite& source) {
-    ensureBackgroundTarget();
-    if (transition_ == nullptr) {
-        return;
+bool TransitionImpl::captureBackground(
+    std::unique_ptr<sf::RenderTexture>& target, const sf::Sprite& source) {
+    ensureBackgroundTarget(target);
+    if (!target) {
+        return false;
     }
-    transition_->clear(sf::Color::Transparent);
-    transition_->draw(source, sf::BlendNone);
-    transition_->display();
+    target->clear(sf::Color::Transparent);
+    target->draw(source, sf::BlendNone);
+    target->display();
+    return true;
 }
 
-void TransitionImpl::capturePendingBackground() {
+bool TransitionImpl::capturePendingBackground(const sf::Sprite* current) {
+    const std::lock_guard lock(transitionMutex_);
+    if (!pendingTransition_ && !transitionFreezePending_) {
+        return false;
+    }
+    const bool alreadyHeld =
+        pendingTransition_ && frozenBackground_ &&
+        (transitionFrozen_ || pendingTransition_->backgroundCaptured);
+    if (!alreadyHeld &&
+        !cacheTransitionBackground(frozenBackground_, current)) {
+        return false;
+    }
+    if (pendingTransition_) {
+        pendingTransition_->backgroundCaptured = true;
+    }
     if (transitionFreezePending_) {
-        cacheTransitionBackground();
         transitionFreezePending_ = false;
         transitionFrozen_ = true;
         freezeCompleted_ = true;
-    } else if (isTransitionPending() && !transitionFrozen_) {
-        cacheTransitionBackground();
-        transitionFrozen_ = true;
     }
+    return pendingTransition_.has_value();
 }
 
-void TransitionImpl::cacheTransitionBackground() {
-    if (lastOutputValid_ && transitionOutputSprite_.has_value()) {
-        captureBackground(*transitionOutputSprite_);
-        return;
+bool TransitionImpl::cacheTransitionBackground(
+    std::unique_ptr<sf::RenderTexture>& target, const sf::Sprite* current) {
+    if (lastOutputValid_ && transitionOutputSprite_) {
+        return captureBackground(target, *transitionOutputSprite_);
     }
     if (fallbackBackgroundProvider_) {
-        if (const std::optional<sf::Sprite> fallback =
-                fallbackBackgroundProvider_();
-            fallback.has_value()) {
-            captureBackground(*fallback);
-            return;
+        if (const auto fallback = fallbackBackgroundProvider_()) {
+            return captureBackground(target, *fallback);
         }
     }
-    ensureBackgroundTarget();
+    return current && captureBackground(target, *current);
+}
+
+void TransitionImpl::completeStartingFreeze() {
+    if (freezeOnStart_ && freezeOnStart_ == freezeOperation_) {
+        freezeCompleted_ = true;
+    }
+    freezeOnStart_.reset();
+}
+
+std::shared_ptr<AsyncOperation> TransitionImpl::createTransitionOperation() {
+    return AsyncOperation::create([this](AsyncOperation& operation) {
+        if (!isTransitionPending() && !isInTransition()) {
+            operation.complete(RuntimeValue(true));
+        }
+    });
+}
+
+bool TransitionImpl::isShuttingDown() const noexcept {
+    return shuttingDown_ || lifecycleImpl().isShuttingDown();
+}
+
+std::shared_ptr<AsyncOperation> TransitionImpl::exchangeTransition(
+    std::optional<PendingTransition> pending,
+    std::shared_ptr<AsyncOperation> operation) {
+    const std::lock_guard lock(transitionMutex_);
+    if (pendingTransition_ && pendingTransition_->backgroundCaptured) {
+        if (pending) {
+            pending->backgroundCaptured = true;
+        } else if (operation) {
+            transitionFrozen_ = true;
+        }
+    }
+    pendingTransition_ = std::move(pending);
+    return std::exchange(transitionOperation_, std::move(operation));
 }
 
 std::shared_ptr<AsyncOperation> TransitionImpl::setTransition(
     const std::shared_ptr<sf::Texture>& resource, float duration) {
-    cancelPendingTransition();
-    if (transitionOperation_ != nullptr) {
-        transitionOperation_->cancel();
+    if (isShuttingDown()) {
+        return cancelledOperation();
     }
-    transitionOperation_ =
-        AsyncOperation::create([this](AsyncOperation& operation) {
-            if (!isTransitionPending() && !isInTransition()) {
-                operation.complete(RuntimeValue(true));
-            }
-        });
-    startTransition(resource, duration);
-    return transitionOperation_;
+    const auto operation = createTransitionOperation();
+    const auto previous = exchangeTransition(std::nullopt, operation);
+    try {
+        startTransition(resource, duration);
+    } catch (...) {
+        operation->cancel();
+        cancelOperation(previous);
+        throw;
+    }
+    cancelOperation(previous);
+    return operation;
 }
 
 void TransitionImpl::startTransition(
@@ -126,8 +190,7 @@ void TransitionImpl::startTransition(
     inTransition_ = shadersAvailable_;
     // Keep superseded masks alive until the render thread can release them.
     pendingMasks_.push_back(transitionResource);
-    captureBackgroundOnStart_ = captureBackgroundOnStart_ ||
-                                transitionFreezePending_ || !transitionFrozen_;
+    useFrozenOnStart_ = useFrozenOnStart_ || transitionFrozen_;
     if (transitionFreezePending_) {
         freezeOnStart_ = freezeOperation_;
     }
@@ -145,14 +208,16 @@ void TransitionImpl::prepareTransition() {
     }
     transitionResource_ = std::move(pendingMasks_.back());
     pendingMasks_.clear();
+    if (std::exchange(useFrozenOnStart_, false) && frozenBackground_) {
+        transition_.swap(frozenBackground_);
+        captureOnCompose_ = false;
+    } else {
+        captureOnCompose_ = !cacheTransitionBackground(transition_);
+    }
+    if (!captureOnCompose_) {
+        completeStartingFreeze();
+    }
     ensureTransitionTargets();
-    if (std::exchange(captureBackgroundOnStart_, false)) {
-        cacheTransitionBackground();
-    }
-    if (freezeOnStart_ != nullptr && freezeOnStart_ == freezeOperation_) {
-        freezeCompleted_ = true;
-    }
-    freezeOnStart_.reset();
     if (transitionResource_ != nullptr && transitionMaskTexture_ != nullptr) {
         const sf::Vector2u sourceSize = transitionResource_->getSize();
         const sf::Vector2u targetSize = transitionMaskTexture_->getSize();
@@ -182,22 +247,26 @@ void TransitionImpl::prepareTransition() {
 }
 
 std::shared_ptr<AsyncOperation> TransitionImpl::freezeTransitionBackground() {
-    if (freezeOperation_ != nullptr) {
-        freezeOperation_->cancel();
+    if (isShuttingDown()) {
+        return cancelledOperation();
     }
-    transitionFreezePending_ = true;
-    freezeCompleted_ = false;
-    freezeOperation_ =
-        AsyncOperation::create([this](AsyncOperation& operation) {
-            if (freezeCompleted_) {
-                operation.complete(RuntimeValue(true));
+    const auto operation =
+        AsyncOperation::create([this](AsyncOperation& freeze) {
+            if (freezeOperation_.get() == &freeze && freezeCompleted_) {
+                freeze.complete(RuntimeValue(true));
             }
         });
-    return freezeOperation_;
+    const auto previous = std::exchange(freezeOperation_, operation);
+    transitionFreezePending_ = true;
+    freezeCompleted_ = false;
+    cancelOperation(previous);
+    return operation;
 }
 
 bool TransitionImpl::isTransitionBackgroundFrozen() {
-    return transitionFrozen_;
+    const std::lock_guard lock(transitionMutex_);
+    return transitionFrozen_ ||
+           (pendingTransition_ && pendingTransition_->backgroundCaptured);
 }
 
 bool TransitionImpl::isTransitionBackgroundFreezePending() {
@@ -205,36 +274,38 @@ bool TransitionImpl::isTransitionBackgroundFreezePending() {
 }
 
 void TransitionImpl::cancelTransitionBackgroundFreeze() {
-    if (freezeOperation_ != nullptr) {
-        freezeOperation_->cancel();
-    }
+    const auto previous = std::exchange(freezeOperation_, nullptr);
     transitionFreezePending_ = false;
     transitionFrozen_ = false;
+    cancelOperation(previous);
 }
 
 std::shared_ptr<AsyncOperation> TransitionImpl::requestTransition(
     std::optional<std::string> transitionName, float transitionTime) {
-    const std::lock_guard<std::mutex> lock(transitionMutex_);
-    if (transitionOperation_ != nullptr) {
-        transitionOperation_->cancel();
+    if (isShuttingDown()) {
+        return cancelledOperation();
     }
-    pendingTransition_ =
-        PendingTransition{std::move(transitionName), transitionTime};
-    transitionOperation_ =
-        AsyncOperation::create([this](AsyncOperation& operation) {
-            if (!isTransitionPending() && !isInTransition()) {
-                operation.complete(RuntimeValue(true));
-            }
-        });
-    return transitionOperation_;
+    const auto mask = transitionName && !transitionName->empty()
+                          ? TextureManager::request(*transitionName, false,
+                                                    std::nullopt, false, 1)
+                          : nullptr;
+    const auto operation = createTransitionOperation();
+    const auto previous =
+        exchangeTransition(PendingTransition{mask, transitionTime}, operation);
+    cancelOperation(previous);
+    return operation;
 }
 
 void TransitionImpl::cancelPendingTransition() {
-    const std::lock_guard<std::mutex> lock(transitionMutex_);
-    if (pendingTransition_.has_value() && transitionOperation_ != nullptr) {
-        transitionOperation_->cancel();
+    std::shared_ptr<AsyncOperation> previous;
+    {
+        const std::lock_guard lock(transitionMutex_);
+        if (pendingTransition_) {
+            pendingTransition_.reset();
+            previous = std::move(transitionOperation_);
+        }
     }
-    pendingTransition_.reset();
+    cancelOperation(previous);
 }
 
 bool TransitionImpl::isTransitionPending() {
@@ -248,18 +319,25 @@ bool TransitionImpl::isInTransition() {
 
 void TransitionImpl::applyPendingTransition() {
     std::optional<PendingTransition> pending;
+    std::shared_ptr<AsyncOperation> operation;
     {
-        const std::lock_guard<std::mutex> lock(transitionMutex_);
+        const std::lock_guard lock(transitionMutex_);
+        if (!pendingTransition_ || (pendingTransition_->mask &&
+                                    pendingTransition_->mask->getStatus() ==
+                                        TextureLoadRequest::PENDING)) {
+            return;
+        }
         pending.swap(pendingTransition_);
+        operation = transitionOperation_;
     }
-    if (!pending.has_value()) {
-        return;
+    try {
+        const auto mask = pending->mask ? pending->mask->getTexture() : nullptr;
+        transitionFrozen_ = transitionFrozen_ || pending->backgroundCaptured;
+        startTransition(mask, pending->time);
+    } catch (...) {
+        cancelOperation(operation);
+        throw;
     }
-    std::shared_ptr<sf::Texture> resource;
-    if (pending->name.has_value() && !pending->name->empty()) {
-        resource = TextureManager::load(*pending->name);
-    }
-    startTransition(resource, pending->time);
 }
 
 void TransitionImpl::initializeTargets(const sf::Vector2u& size) {
@@ -270,6 +348,7 @@ void TransitionImpl::initializeTargets(const sf::Vector2u& size) {
     transitionSprite_.reset();
     transitionOutputSprite_.reset();
     transition_.reset();
+    frozenBackground_.reset();
     transitionTempTexture_.reset();
     transitionOutputTexture_.reset();
     transitionMaskTexture_.reset();
@@ -280,7 +359,7 @@ void TransitionImpl::beginFrame() {
 }
 
 void TransitionImpl::advance(float deltaTime) {
-    if (inTransition_) {
+    if (inTransition_ && !isTransitionPending()) {
         transitionTimeCount_ =
             advanceElapsed(transitionTimeCount_, transitionTime_, deltaTime);
     }
@@ -288,6 +367,16 @@ void TransitionImpl::advance(float deltaTime) {
 
 void TransitionImpl::compose(const sf::Sprite& source,
                              sf::RenderTarget& target) {
+    if (isTransitionPending() && capturePendingBackground(&source) &&
+        frozenBackground_) {
+        target.draw(sf::Sprite(frozenBackground_->getTexture()),
+                    premultipliedRenderStates());
+        return;
+    }
+    if (captureOnCompose_ && captureBackground(transition_, source)) {
+        captureOnCompose_ = false;
+        completeStartingFreeze();
+    }
     if (inTransition_ && transitionShader_ != nullptr) {
         ensureTransitionTargets();
         if (transition_ != nullptr && transitionTempTexture_ != nullptr &&
@@ -317,36 +406,21 @@ void TransitionImpl::compose(const sf::Sprite& source,
             transitionOutputTexture_->display();
             lastOutputValid_ = true;
             if (transitionFreezePending_) {
-                captureBackground(*transitionOutputSprite_);
-                transitionFreezePending_ = false;
-                transitionFrozen_ = true;
-                freezeCompleted_ = true;
+                capturePendingBackground(&*transitionOutputSprite_);
             }
             target.draw(*transitionOutputSprite_, premultipliedRenderStates());
+            if (isComplete(transitionTimeCount_, transitionTime_)) {
+                composedTransitionRevision_ = transitionRevision_;
+                finalFrame_ = FinalFrame::Composed;
+            }
             return;
         }
     }
     lastOutputValid_ = false;
     if (transitionFreezePending_) {
-        captureBackground(source);
-        transitionFreezePending_ = false;
-        transitionFrozen_ = true;
-        freezeCompleted_ = true;
+        capturePendingBackground(&source);
     }
     target.draw(source, premultipliedRenderStates());
-}
-
-void TransitionImpl::finishComposition() {
-    if (transitionFreezePending_) {
-        cacheTransitionBackground();
-        transitionFreezePending_ = false;
-        transitionFrozen_ = true;
-        freezeCompleted_ = true;
-    }
-    composedTransitionRevision_ = transitionRevision_;
-    if (inTransition_ && isComplete(transitionTimeCount_, transitionTime_)) {
-        finalFrame_ = FinalFrame::Composed;
-    }
 }
 
 void TransitionImpl::recordPresentation(bool submitted) {
@@ -376,29 +450,23 @@ void TransitionImpl::initializeGraphics() {
 }
 
 void TransitionImpl::rebuildTargets(const sf::Vector2u& size) {
-    std::optional<sf::Image> transitionImage;
-    if (transition_ != nullptr) {
-        transition_->display();
-        transitionImage = transition_->getTexture().copyToImage();
-    }
+    auto previous = std::move(transition_);
+    auto frozen = std::move(frozenBackground_);
     initializeTargets(size);
-    if (transitionImage.has_value()) {
-        ensureBackgroundTarget();
-        if (transition_ != nullptr) {
-            const sf::Texture texture(*transitionImage);
-            sf::Sprite sprite(texture);
-            const sf::Vector2u sourceSize = texture.getSize();
-            if (sourceSize.x > 0 && sourceSize.y > 0) {
-                sprite.setScale({static_cast<float>(size.x) /
-                                     static_cast<float>(sourceSize.x),
-                                 static_cast<float>(size.y) /
-                                     static_cast<float>(sourceSize.y)});
-                transition_->clear(sf::Color::Transparent);
-                transition_->draw(sprite, sf::BlendNone);
-                transition_->display();
-            }
+    const auto restore = [&](std::unique_ptr<sf::RenderTexture>& target,
+                             const std::unique_ptr<sf::RenderTexture>& old) {
+        if (!old || size.x == 0 || size.y == 0) {
+            return;
         }
-    }
+        const sf::Vector2u oldSize = old->getSize();
+        sf::Sprite sprite(old->getTexture());
+        sprite.setScale(
+            {static_cast<float>(size.x) / static_cast<float>(oldSize.x),
+             static_cast<float>(size.y) / static_cast<float>(oldSize.y)});
+        captureBackground(target, sprite);
+    };
+    restore(transition_, previous);
+    restore(frozenBackground_, frozen);
     if (transitionResource_ != nullptr && inTransition_) {
         ensureTransitionTargets();
         if (transitionMaskTexture_ != nullptr) {
@@ -418,26 +486,18 @@ void TransitionImpl::rebuildTargets(const sf::Vector2u& size) {
 }
 
 void TransitionImpl::reset() {
-    if (transitionOperation_ != nullptr) {
-        transitionOperation_->cancel();
-        transitionOperation_.reset();
-    }
-    if (freezeOperation_ != nullptr) {
-        freezeOperation_->cancel();
-        freezeOperation_.reset();
-    }
-    {
-        const std::lock_guard<std::mutex> lock(transitionMutex_);
-        pendingTransition_.reset();
-    }
+    const auto previousTransition = exchangeTransition(std::nullopt, nullptr);
+    const auto previousFreeze = std::exchange(freezeOperation_, nullptr);
     transitionResource_.reset();
     pendingMasks_.clear();
-    captureBackgroundOnStart_ = false;
+    useFrozenOnStart_ = false;
+    captureOnCompose_ = false;
     freezeOnStart_.reset();
     renderThread_ = {};
     shadersAvailable_ = false;
     transitionFrozen_ = false;
     transitionFreezePending_ = false;
+    freezeCompleted_ = false;
     inTransition_ = false;
     transitionTimeCount_ = 0.0f;
     transitionTime_ = 0.0f;
@@ -446,17 +506,22 @@ void TransitionImpl::reset() {
     finalFrame_ = FinalFrame::None;
     lastOutputValid_ = false;
     transitionShader_.reset();
+    cancelOperation(previousTransition);
+    cancelOperation(previousFreeze);
 }
 
 void TransitionImpl::shutdown() noexcept {
+    shuttingDown_ = true;
     reset();
     transitionSprite_.reset();
     transitionOutputSprite_.reset();
     transition_.reset();
+    frozenBackground_.reset();
     transitionTempTexture_.reset();
     transitionOutputTexture_.reset();
     transitionMaskTexture_.reset();
     targetSize_ = {};
+    shuttingDown_ = false;
 }
 
 }  // namespace ludork::global::system_impl
