@@ -32,38 +32,118 @@
     const restart = document.getElementById('restart');
     restart.textContent = text('Restart', '重新开始');
     restart.onclick = () => location.reload();
+    const startupDownloads = new AbortController();
+    const assets = /*LUDORK_WEB_ASSETS*/{ 'Main.js': 'Main.js', 'Main.wasm': 'Main.wasm', 'Main.data': 'Main.data' }/*LUDORK_WEB_ASSETS*/;
+    const assetPath = path => assets[path] || path;
+    let dataReady;
+    function fileError(url, error) {
+      return text(`Unable to load ${url}. `, `无法加载 ${url}。`) + (error?.message || String(error));
+    }
+    async function fetchResource(url, read) {
+      try {
+        const response = await fetch(url, { signal: startupDownloads.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+        return await read(response);
+      } catch (error) {
+        throw new Error(fileError(url, error), { cause: error });
+      }
+    }
+    async function fillDataPackage(response, data) {
+      let received = 0;
+      let lastPercent = -1;
+      const showProgress = () => {
+        const percent = data.length ? Math.floor(100 * received / data.length) : 100;
+        if (percent === lastPercent || Module.ludorkFailed) return;
+        lastPercent = percent;
+        status.textContent = text('Loading game data… ', '正在加载游戏资源… ') + percent + '%';
+        progress.max = 100;
+        progress.value = percent;
+      };
+      const wrongSize = count => new Error(text(
+        `Expected ${data.length} decoded bytes and received ${count}.`,
+        `资源解码后应有 ${data.length} 字节，实际收到 ${count} 字节。`
+      ));
+      showProgress();
+      if (response.body) {
+        for await (const chunk of response.body) {
+          const end = received + chunk.byteLength;
+          if (end > data.length) throw wrongSize(end);
+          data.set(chunk, received);
+          received = end;
+          showProgress();
+        }
+      }
+      if (received !== data.length) throw wrongSize(received);
+    }
     var Module = {
       canvas,
       print: line => console.log(line),
       printErr: line => console.error(line),
-      setStatus(message) { status.textContent = message; },
+      locateFile(path, prefix = '') {
+        return prefix + assetPath(path);
+      },
+      getPreloadedPackage(url, size) {
+        try {
+          const data = new Uint8Array(size);
+          dataReady = fetchResource(url, response => fillDataPackage(response, data));
+          return data.buffer;
+        } catch (error) {
+          Module.ludorkError(fileError(url, error));
+          throw error;
+        }
+      },
+      instantiateWasm(imports, receive) {
+        const wasmReady = fetchResource(assetPath('Main.wasm'), async response => {
+          const mime = response.headers.get('Content-Type')?.trim().toLowerCase();
+          if (mime === 'application/wasm' && typeof WebAssembly.instantiateStreaming === 'function') {
+            return WebAssembly.instantiateStreaming(response, imports);
+          }
+          return WebAssembly.instantiate(await response.arrayBuffer(), imports);
+        });
+        // The SDK mounts the returned data buffer in preRun, after receive.
+        Promise.all([wasmReady, dataReady]).then(([wasm]) => receive(wasm.instance, wasm.module))
+          .catch(error => Module.ludorkError(error.message));
+        return {};
+      },
+      setStatus(message) {
+        if (!Module.ludorkFailed && !overlay.hidden) status.textContent = message;
+      },
       monitorRunDependencies(remaining) {
+        if (this.ludorkFailed) return;
         this.totalDependencies = Math.max(this.totalDependencies || 0, remaining);
         status.textContent = text('Loading game…', '正在加载游戏…');
         progress.max = this.totalDependencies || 1;
         progress.value = this.totalDependencies - remaining;
       },
-      ludorkStarted() { overlay.hidden = true; this.canvas.focus(); },
+      ludorkStarted() {
+        if (this.ludorkFailed) return;
+        overlay.hidden = true;
+        this.canvas.focus();
+      },
       ludorkError(message) {
+        if (this.ludorkFailed) return;
         this.ludorkFailed = true;
+        startupDownloads.abort();
         overlay.hidden = false;
         progress.hidden = true;
         restart.hidden = false;
         status.textContent = message;
       },
-      onAbort(reason) { this.ludorkError(text('Unable to run the game: ', '游戏运行失败：') + reason); },
+      onAbort(reason) { Module.ludorkError(text('Unable to run the game: ', '游戏运行失败：') + reason); },
       onExit(code) {
-        if (this.ludorkFailed) return;
-        this.ludorkError(code === 0 ? text('Game ended', '游戏已结束') : text('Game exited with an error: ', '游戏异常退出：') + code);
+        Module.ludorkError(code === 0 ? text('Game ended', '游戏已结束') : text('Game exited with an error: ', '游戏异常退出：') + code);
       }
     };
     if (location.protocol === 'file:') {
       Module.ludorkError(text('Serve this folder through HTTP or HTTPS to play.', '请通过 HTTP 或 HTTPS 访问此目录。'));
-    } else if (!window.WebAssembly) {
-      Module.ludorkError(text('This browser does not support WebAssembly.', '此浏览器不支持 WebAssembly。'));
+    } else if (typeof window.WebAssembly?.Suspending !== 'function' ||
+               typeof window.WebAssembly?.promising !== 'function') {
+      Module.ludorkError(text(
+        'This game needs WebAssembly JSPI. Use Chrome or Edge 137+, Firefox 153+, or Safari 27+.',
+        '此游戏需要 WebAssembly JSPI。请使用 Chrome 或 Edge 137 及以上、Firefox 153 及以上，或 Safari 27 及以上版本。'));
     } else {
       const script = document.createElement('script');
-      script.src = 'Main.js';
+      script.src = assetPath('Main.js');
       script.onerror = () => Module.ludorkError(text('Unable to load the game.', '无法加载游戏文件。'));
       document.body.appendChild(script);
     }
