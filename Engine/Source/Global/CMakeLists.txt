@@ -4,6 +4,11 @@ project(LudorkGlobal LANGUAGES CXX)
 
 file(GLOB_RECURSE LUDORK_GLOBAL_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+if(EMSCRIPTEN)
+    # Emscripten 7.0.0 ThinLTO loses the SoundStream::setEffectProcessor
+    # signature in this object, leaving an empty slot in the Web audio vtable.
+    set_property(SOURCE src/Manager/ManagedMusic.cpp APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
+endif()
 if(APPLE)
     enable_language(OBJCXX)
 endif()
@@ -57,7 +62,9 @@ target_include_directories(GlobalCore PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/S
 if(WIN32)
     target_link_libraries(GlobalCore PRIVATE Imm32 User32)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "OHOS")
-    target_link_libraries(GlobalCore PRIVATE hilog_ndk.z)
+    target_link_libraries(GlobalCore PRIVATE hilog_ndk.z native_display_manager)
+elseif(ANDROID)
+    target_link_libraries(GlobalCore PRIVATE android)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     find_library(UIKIT_FRAMEWORK UIKit REQUIRED)
     target_link_libraries(GlobalCore PRIVATE "${UIKIT_FRAMEWORK}")

@@ -50,11 +50,19 @@ target_compile_definitions(LudorkStandard
     PRIVATE
         LUDORK_STANDARD_EXPORTS=1
         LUDORK_PLATFORM="${LUDORK_PLATFORM}"
-        LUDORK_SAVE_AS_LDC=$<BOOL:${LUDORK_SAVE_AS_LDC}>)
+        LUDORK_SAVE_AS_LDC=$<BOOL:${LUDORK_SAVE_AS_LDC}>
+        LUDORK_ENABLE_VIRTUAL_JOYSTICK=$<BOOL:${LUDORK_ENABLE_VIRTUAL_JOYSTICK}>)
 target_include_directories(LudorkStandard
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(LudorkStandard PRIVATE Threads::Threads zlibstatic utf8proc)
+if(EMSCRIPTEN)
+    set(ludork_task_js "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/WebBackgroundTask.js")
+    target_link_options(LudorkStandard INTERFACE
+        "SHELL:--js-library \"${ludork_task_js}\""
+        "-sJSPI_EXPORTS=ludorkBackgroundTaskEntry")
+    set_property(TARGET LudorkStandard APPEND PROPERTY INTERFACE_LINK_DEPENDS "${ludork_task_js}")
+endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "OHOS")
     target_link_libraries(LudorkStandard PUBLIC deviceinfo_ndk.z)
 endif()
