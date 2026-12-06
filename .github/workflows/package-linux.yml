@@ -66,10 +66,11 @@ jobs:
           path: ${{ runner.temp }}/ludork
           skip-decompress: true
           merge-multiple: true
-      - name: Set up x86_64 Ubuntu on WSL2
+      # Build on Ubuntu 22.04 (glibc 2.35) so the AppImage supports Ubuntu 22.04 and newer.
+      - name: Set up x86_64 Ubuntu 22.04 on WSL2
         uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
         with:
-          distribution: Ubuntu-24.04
+          distribution: Ubuntu-22.04
           additional-packages: pkg-config
           wsl-version: 2
           set-as-default: true
