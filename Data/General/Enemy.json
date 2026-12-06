@@ -786,7 +786,7 @@
       "drops": {},
       "special": {
         "Weaken": 1,
-        "Reborn": "Data.Blueprints.Enemies.BP_Enemy_E46_kuangbaojinweibing"
+        "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E46_kuangbaojinweibing"
       },
       "ANIMATION_KEY": "41_daji",
       "CritAnimationKey": "42_daji2"
@@ -1081,7 +1081,7 @@
       "drops": {},
       "special": {
         "Weaken": 3,
-        "Reborn": "Data.Blueprints.Enemies.BP_Enemy_E64_tiejiajinweibing"
+        "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E64_tiejiajinweibing"
       },
       "ANIMATION_KEY": "41_daji",
       "CritAnimationKey": "42_daji2"

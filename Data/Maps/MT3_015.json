@@ -625,6 +625,14 @@
           1,
           4
         ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Left",
+        "tag": "Actors_BP_Fire_Left_default_4_1",
+        "position": [
+          4,
+          1
+        ]
       }
     ],
     "default": [
@@ -1050,6 +1058,38 @@
         "position": [
           2,
           5
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Up",
+        "tag": "Actors_BP_Fire_Up_default_6_4",
+        "position": [
+          6,
+          4
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Up",
+        "tag": "Actors_BP_Fire_Up_default_4_4",
+        "position": [
+          4,
+          4
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_4_1",
+        "position": [
+          4,
+          1
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_7_0",
+        "position": [
+          7,
+          0
         ]
       }
     ]

@@ -775,6 +775,14 @@
           0,
           10
         ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Up",
+        "tag": "Actors_BP_Fire_Up_default_3_1",
+        "position": [
+          3,
+          1
+        ]
       }
     ]
   },
