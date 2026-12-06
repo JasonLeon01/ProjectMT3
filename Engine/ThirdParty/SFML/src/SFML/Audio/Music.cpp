@@ -62,6 +62,9 @@ struct Music::Impl
 ////////////////////////////////////////////////////////////
 Music::Music() : m_impl(std::make_unique<Impl>())
 {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    enableMusicScheduling();
+#endif
 }
 
 

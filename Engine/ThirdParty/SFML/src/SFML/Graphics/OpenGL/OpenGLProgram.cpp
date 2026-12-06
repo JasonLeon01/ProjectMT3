@@ -96,6 +96,60 @@ std::string builtIn(std::string_view body)
     return source;
 }
 
+class ShaderStage
+{
+public:
+    ShaderStage() = default;
+    ~ShaderStage()
+    {
+        if (m_shader)
+            glCheck(glDeleteShader(m_shader));
+    }
+    ShaderStage(const ShaderStage&)            = delete;
+    ShaderStage& operator=(const ShaderStage&) = delete;
+
+    bool attach(GLuint program, GLenum stage, std::string_view source)
+    {
+        if (source.empty())
+            return true;
+        if (source.size() > static_cast<std::size_t>(std::numeric_limits<GLint>::max()))
+            return false;
+
+        m_shader = glCheck(glCreateShader(stage));
+        if (!m_shader)
+            return false;
+        const auto* data = source.data();
+        const auto  size = static_cast<GLint>(source.size());
+        glCheck(glShaderSource(m_shader, 1, &data, &size));
+        glCheck(glCompileShader(m_shader));
+#ifndef SFML_SYSTEM_EMSCRIPTEN
+        GLint compiled{};
+        glCheck(glGetShaderiv(m_shader, GL_COMPILE_STATUS, &compiled));
+        if (!compiled)
+        {
+            writeLog("Failed to compile OpenGL shader");
+            return false;
+        }
+#endif
+        glCheck(glAttachShader(program, m_shader));
+        return true;
+    }
+
+    void writeLog(std::string_view heading) const
+    {
+        if (!m_shader)
+            return;
+        GLint length{};
+        glCheck(glGetShaderiv(m_shader, GL_INFO_LOG_LENGTH, &length));
+        std::vector<char> log(static_cast<std::size_t>(std::max(length, 1)));
+        glCheck(glGetShaderInfoLog(m_shader, length, nullptr, log.data()));
+        err() << heading << '\n' << log.data() << std::endl;
+    }
+
+private:
+    GLuint m_shader{};
+};
+
 } // namespace OpenGLProgramImpl
 } // namespace
 using namespace OpenGLProgramImpl;
@@ -229,40 +283,12 @@ bool OpenGLProgram::compile(std::string_view          vertex,
     if (!program)
         return false;
 
-    const auto attach = [program](GLenum stage, std::string_view source)
-    {
-        if (source.empty())
-            return true;
-        if (source.size() > static_cast<std::size_t>(std::numeric_limits<GLint>::max()))
-            return false;
-
-        const auto shader = glCheck(glCreateShader(stage));
-        if (!shader)
-            return false;
-        const auto* data = source.data();
-        const auto  size = static_cast<GLint>(source.size());
-        glCheck(glShaderSource(shader, 1, &data, &size));
-        glCheck(glCompileShader(shader));
-
-        GLint compiled{};
-        glCheck(glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled));
-        if (compiled)
-        {
-            glCheck(glAttachShader(program, shader));
-        }
-        else
-        {
-            GLint length{};
-            glCheck(glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &length));
-            std::vector<char> log(static_cast<std::size_t>(std::max(length, 1)));
-            glCheck(glGetShaderInfoLog(shader, length, nullptr, log.data()));
-            err() << "Failed to compile OpenGL shader\n" << log.data() << std::endl;
-        }
-        glCheck(glDeleteShader(shader));
-        return compiled != GL_FALSE;
-    };
-
-    if (!attach(GL_VERTEX_SHADER, vertex) || !attach(GL_GEOMETRY_SHADER, geometry) || !attach(GL_FRAGMENT_SHADER, fragment))
+    ShaderStage vertexStage;
+    ShaderStage geometryStage;
+    ShaderStage fragmentStage;
+    if (!vertexStage.attach(program, GL_VERTEX_SHADER, vertex) ||
+        !geometryStage.attach(program, GL_GEOMETRY_SHADER, geometry) ||
+        !fragmentStage.attach(program, GL_FRAGMENT_SHADER, fragment))
     {
         glCheck(glDeleteProgram(program));
         return false;
@@ -303,6 +329,11 @@ bool OpenGLProgram::compile(std::string_view          vertex,
     glCheck(glGetProgramiv(program, GL_LINK_STATUS, &linked));
     if (!linked)
     {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+        // Link status covers all stages. Query their logs only when WebGL reports a failure.
+        vertexStage.writeLog("OpenGL vertex shader log");
+        fragmentStage.writeLog("OpenGL fragment shader log");
+#endif
         GLint length{};
         glCheck(glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length));
         std::vector<char> log(static_cast<std::size_t>(std::max(length, 1)));

@@ -29,6 +29,10 @@
 #include <SFML/Audio/MiniaudioUtils.hpp>
 #include <SFML/Audio/SoundStream.hpp>
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+#include <SFML/Audio/Emscripten/WebMusic.hpp>
+#endif
+
 #include <SFML/System/Err.hpp>
 #include <SFML/System/Sleep.hpp>
 
@@ -79,7 +83,14 @@ struct SoundStream::Impl : priv::MiniaudioUtils::SoundBase
     static void onEnd(void* userData, ma_sound* soundPtr)
     {
         // Seek back to the start of the sound when it finishes playing
-        auto& impl     = *static_cast<Impl*>(userData);
+        auto& impl = *static_cast<Impl*>(userData);
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+        if (impl.webMusic && impl.webMusic->active())
+        {
+            impl.webMusic->recordEnd();
+            return;
+        }
+#endif
         impl.streaming = true;
         impl.status    = Status::Stopped;
 
@@ -121,6 +132,10 @@ struct SoundStream::Impl : priv::MiniaudioUtils::SoundBase
                         static_cast<std::size_t>(sampleCount) * sizeof(impl.sampleBuffer[0]));
 
             impl.sampleBufferCursor += static_cast<std::size_t>(sampleCount);
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+            if (impl.webMusic)
+                impl.webMusic->recordRead(impl.samplesProcessed / impl.channelCount, *framesRead);
+#endif
             impl.samplesProcessed += sampleCount;
 
             if (impl.sampleBufferCursor >= impl.sampleBuffer.size())
@@ -231,6 +246,20 @@ SoundStream::SoundStream() : m_impl(std::make_unique<Impl>(this))
 
 
 ////////////////////////////////////////////////////////////
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+void SoundStream::enableMusicScheduling()
+{
+    m_impl->webMusic = std::make_unique<priv::WebMusic>(*m_impl);
+}
+
+priv::WebMusic* SoundStream::getScheduledMusic() const
+{
+    return m_impl->webMusic && m_impl->webMusic->active() ? m_impl->webMusic.get() : nullptr;
+}
+#endif
+
+
+////////////////////////////////////////////////////////////
 SoundStream::~SoundStream() = default;
 
 
@@ -275,7 +304,18 @@ void SoundStream::play()
 {
     const auto previousStatus = m_impl->status.exchange(Status::Playing);
     if (previousStatus == Status::Playing)
-        setPlayingOffset(Time::Zero);
+    {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+        if (auto* music = getScheduledMusic())
+        {
+            // The last buffer may have finished before the timer observes its audible EOF.
+            music->clear();
+            ma_sound_seek_to_pcm_frame(&m_impl->sound, 0);
+        }
+        else
+#endif
+            setPlayingOffset(Time::Zero);
+    }
 
     if (const ma_result result = ma_sound_start(&m_impl->sound); result != MA_SUCCESS)
     {
@@ -285,6 +325,10 @@ void SoundStream::play()
     else
     {
         ma_node_set_state(&m_impl->effectNode, ma_node_state_started);
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+        if (auto* music = getScheduledMusic())
+            music->start();
+#endif
     }
 }
 
@@ -302,6 +346,15 @@ void SoundStream::pause()
     }
     else
     {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+        if (auto* music = getScheduledMusic())
+        {
+            const auto frame = music->cursor();
+            m_impl->status   = music->status();
+            music->clear();
+            ma_sound_seek_to_pcm_frame(&m_impl->sound, frame);
+        }
+#endif
         auto previousStatus = Status::Playing;
         m_impl->status.compare_exchange_strong(previousStatus, Status::Paused);
     }
@@ -322,8 +375,8 @@ void SoundStream::stop()
     else
     {
         priv::AudioDevice::waitForReadingComplete();
-        setPlayingOffset(Time::Zero);
         m_impl->status = Status::Stopped;
+        setPlayingOffset(Time::Zero);
     }
 }
 
@@ -352,6 +405,10 @@ const std::vector<SoundChannel>& SoundStream::getChannelMap() const
 ////////////////////////////////////////////////////////////
 SoundStream::Status SoundStream::getStatus() const
 {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (const auto* music = getScheduledMusic())
+        return music->status();
+#endif
     return m_impl->status;
 }
 
@@ -365,6 +422,20 @@ void SoundStream::setPlayingOffset(Time timeOffset)
     if (m_impl->sound.pDataSource == nullptr || m_impl->sound.engineNode.pEngine == nullptr)
         return;
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (auto* music = getScheduledMusic())
+    {
+        m_impl->status = music->status();
+        music->clear();
+        priv::MiniaudioUtils::seekToTime(m_impl->sound, timeOffset);
+        if (m_impl->status == Status::Playing)
+        {
+            ma_sound_start(&m_impl->sound); // May already have rendered EOF ahead of the audible cursor.
+            music->start();
+        }
+        return;
+    }
+#endif
     priv::MiniaudioUtils::seekToTime(m_impl->sound, timeOffset);
 }
 
@@ -375,6 +446,10 @@ Time SoundStream::getPlayingOffset() const
     if (m_impl->channelCount == 0 || m_impl->sampleRate == 0)
         return {};
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (const auto* music = getScheduledMusic())
+        return microseconds(static_cast<std::int64_t>(music->cursor() * 1'000'000 / m_impl->sampleRate));
+#endif
     return priv::MiniaudioUtils::getPlayingOffset(m_impl->sound);
 }
 
@@ -382,6 +457,18 @@ Time SoundStream::getPlayingOffset() const
 ////////////////////////////////////////////////////////////
 void SoundStream::setLooping(bool loop)
 {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (auto* music = getScheduledMusic(); music && isLooping() != loop && music->status() == Status::Playing)
+    {
+        const auto frame = music->cursor();
+        music->clear();
+        ma_sound_set_looping(&m_impl->sound, loop ? MA_TRUE : MA_FALSE);
+        ma_sound_seek_to_pcm_frame(&m_impl->sound, frame);
+        ma_sound_start(&m_impl->sound);
+        music->start();
+        return;
+    }
+#endif
     ma_sound_set_looping(&m_impl->sound, loop ? MA_TRUE : MA_FALSE);
 }
 

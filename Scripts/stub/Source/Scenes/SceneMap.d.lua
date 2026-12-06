@@ -342,6 +342,10 @@ function Scene:_cancelPendingRequests() end
 ---@return boolean
 function Scene:isMapClickMoveBlocked() end
 
+---@private
+---@param mapInputEnabled boolean
+function Scene:_updateVirtualJoystickMovement(mapInputEnabled) end
+
 ---@param name       string
 ---@param message    string
 ---@param refActor   Engine.Actor | nil

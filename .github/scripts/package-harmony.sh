@@ -19,6 +19,7 @@ decode_secret HOS_SIGNING_KEY "$keystore"
 decode_secret HOS_SIGNING_CERTIFICATE "$certificate"
 decode_secret HOS_PROVISIONING_PROFILE "$profile"
 harmony_arguments=(--dev --encrypt-data --compile-lua --use-ldpak
+    --enable-virtual-joystick
     --sign --keystore "$keystore" --certificate "$certificate" --profile "$profile"
     --key-alias "$HOS_ALIAS")
 run_harmony_pack() {

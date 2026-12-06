@@ -12,6 +12,7 @@ keystore="$work/signing.jks"
 decode_secret AOS_SIGNING_KEY "$keystore"
 printf '%s\n%s\n' "$AOS_KEY_STORE_PASSWORD" "$AOS_KEY_PASSWORD" | \
     "$ludork_pack" android-pack --dev --encrypt-data --compile-lua --use-ldpak \
+        --enable-virtual-joystick \
         --sign --keystore "$keystore" --key-alias "$AOS_ALIAS" "$project" "$output"
 
 apks=("$output"/*.apk)

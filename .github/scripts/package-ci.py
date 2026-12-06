@@ -166,6 +166,9 @@ def validate_webgl(root):
                 with entry.open("rb") as stream:
                     require(stream.read(4) == b"\x1bLua", f"Invalid compiled Lua in WebGL: {relative}")
             files.add(relative)
+        if group == "Assets":
+            for name in ("System/VirtualJoystickBase.png", "System/VirtualJoystickThumb.png"):
+                require(name in files, f"WebGL virtual joystick asset is missing: Assets/{name}")
         if group == "Scripts":
             require("Entry.luac" in files, "Compiled WebGL Lua entry is missing")
         if group == "Data":
@@ -175,6 +178,20 @@ def validate_webgl(root):
             require(settings.get("encryptShaders") is False and settings.get("encryptData") is False,
                     "WebGL RuntimeSettings.json must disable shader and data encryption")
         print(f"Validated WebGL {group}: {len(files)} files")
+    inputs_path = root / "WebAnimationInputs.json"
+    require(inputs_path.is_file() and not inputs_path.is_symlink(),
+            f"WebGL animation input manifest missing: {inputs_path}")
+    inputs = json.loads(inputs_path.read_text(encoding="utf-8"))
+    require(
+        isinstance(inputs, dict)
+        and all(
+            isinstance(k, str) and k.startswith("/Game/")
+            and isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) is not None
+            for k, v in inputs.items()
+        ),
+        "WebGL WebAnimationInputs.json must map /Game/ paths to SHA-256 hex digests",
+    )
+    print(f"Validated WebGL WebAnimationInputs.json: {len(inputs)} entries")
 
 
 def validate_apk(apk):
@@ -368,12 +385,13 @@ def metadata(project, output, platform, artifact=None, signed=False, notarized=F
         "clean_build": True, "tools_cache_hit": False, "build_cache_hit": False,
         "encrypt_data": True, "compile_lua": True, "use_ldpak": True,
         "encrypt_shaders": False, "encrypt_saves": False,
+        "virtual_joystick": platform in ("android-arm64-v8a", "ios-arm64", "harmony-arm64-v8a", "webgl"),
         "signed": signed, "notarized": notarized,
         "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
         "workflow_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
     }
     if standalone:
-        data.update(type="standalone", channel=None, encrypt_data=False, compile_lua=False, use_ldpak=False)
+        data.update(type="standalone", channel=None, encrypt_data=False, compile_lua=False, use_ldpak=False, virtual_joystick=False)
     elif platform == "webgl":
         data.update(encrypt_data=False, use_ldpak=False)
     if platform == "windows-x64":

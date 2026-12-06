@@ -60,6 +60,10 @@ function Window:openShortcut(action) end
 
 function Window:playBreathAnimation() end
 
+---@param logicalSize sf.Vector2u | nil
+---@return Engine.Canvas
+function Window:prepare(logicalSize) end
+
 function Window:refresh() end
 
 function Window:refreshAvatars() end
@@ -84,5 +88,9 @@ function Window:refreshStates(language) end
 --- Rebind the party and its primary player, including after loading a save.
 ---@param inst Source.GameInstance.GameInstance
 function Window:setInstance(inst) end
+
+--- Keep the HUD clear of the screen joystick where it overlaps the stat column or shortcut bar.
+---@param bounds sf.FloatRect | nil Joystick base in logical game coordinates.
+function Window:setVirtualJoystickBounds(bounds) end
 
 return Window

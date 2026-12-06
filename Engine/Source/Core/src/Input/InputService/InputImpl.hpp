@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ModalInputImpl.hpp"
+#include "VirtualJoystickImpl.hpp"
 #include <LudorkPlatform.hpp>
 
 #include <Input/InputAction.hpp>
@@ -122,7 +123,7 @@ private:
     std::optional<sf::Vector2i> mouseWheelPosition_;
     bool mouseButtonPressed_ = false;
     bool mouseButtonReleased_ = false;
-    std::unordered_map<int, bool> mousePressedEvents_;
+    std::unordered_map<int, std::optional<sf::Vector2i>> mousePressedEvents_;
     std::unordered_map<int, bool> mouseReleasedEvents_;
     std::unordered_map<int, InputTriggerEntry> mouseTriggers_;
     std::unordered_set<int> pendingMouseTriggerReleases_;
@@ -213,6 +214,7 @@ private:
 
 class InputImpl {
 public:
+    VirtualJoystickImpl& virtualJoystick();
     void initializeNativePolling();
     void update(sf::RenderWindow& window, bool dispatchGameplay);
     bool consumeModalConfirm();
@@ -249,6 +251,8 @@ public:
     bool isMouseButtonPressed() const;
     bool isMouseButtonReleased() const;
     bool getMouseButtonPressed(sf::Mouse::Button button, bool handled);
+    std::optional<sf::Vector2i> getMouseButtonPressedPosition(
+        sf::Mouse::Button button) const;
     bool getMouseButtonReleased(sf::Mouse::Button button, bool handled);
     bool isMouseMoved() const;
     sf::Vector2i getMousePosition() const;
@@ -429,6 +433,7 @@ private:
     bool isKeyboardScanDown(sf::Keyboard::Scancode scan) const;
 
     ModalInputImpl modal_;
+    VirtualJoystickImpl virtualJoystick_;
     InputEventPumpImpl eventPump_;
     KeyboardInputImpl keyboard_;
     PointerInputImpl pointer_;

@@ -36,6 +36,14 @@ set(SRC
     ${INCROOT}/SoundStream.hpp
 )
 
+if(SFML_OS_EMSCRIPTEN)
+    list(APPEND SRC
+        ${SRCROOT}/Emscripten/MusicQueue.inl
+        ${SRCROOT}/Emscripten/WebMusic.cpp
+        ${SRCROOT}/Emscripten/WebMusic.hpp
+    )
+endif()
+
 if(SFML_OS_HARMONY)
     list(REMOVE_ITEM SRC ${SRCROOT}/SoundRecorder.cpp)
     list(APPEND SRC

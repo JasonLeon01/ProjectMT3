@@ -103,8 +103,8 @@ endif()
 
 # Web requirements must also reach applications linking an installed static SFML.
 if(SFML_OS_EMSCRIPTEN)
-    target_compile_options(sfml-system PUBLIC -fexceptions)
-    target_link_options(sfml-system PUBLIC -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 -sALLOW_MEMORY_GROWTH=1 -sDISABLE_EXCEPTION_CATCHING=0)
+    target_compile_options(sfml-system PUBLIC ${SFML_WEB_COMPILE_OPTIONS})
+    target_link_options(sfml-system PUBLIC ${SFML_WEB_LINK_OPTIONS} -sALLOW_MEMORY_GROWTH=1)
 else()
     target_link_libraries(sfml-system PRIVATE Threads::Threads)
 endif()
