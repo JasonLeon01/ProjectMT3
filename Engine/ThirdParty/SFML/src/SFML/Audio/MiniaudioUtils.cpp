@@ -29,6 +29,10 @@
 #include <SFML/Audio/MiniaudioUtils.hpp>
 #include <SFML/Audio/SoundChannel.hpp>
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+#include <SFML/Audio/Emscripten/WebMusic.hpp>
+#endif
+
 #include <SFML/System/Err.hpp>
 #include <SFML/System/Time.hpp>
 
@@ -144,6 +148,10 @@ void MiniaudioUtils::SoundBase::initialize(ma_sound_end_proc endCallback)
 {
     // Initialize the sound
     auto* engine = AudioDevice::getEngine();
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (webMusic)
+        engine = webMusic->open(engine);
+#endif
 
     if (engine == nullptr)
     {
@@ -197,6 +205,10 @@ void MiniaudioUtils::SoundBase::initialize(ma_sound_end_proc endCallback)
 
     if (savedSettings.playing)
         ma_node_set_state(&effectNode, ma_node_state_started);
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (webMusic)
+        webMusic->restoreCursor();
+#endif
 }
 
 
@@ -204,8 +216,16 @@ void MiniaudioUtils::SoundBase::initialize(ma_sound_end_proc endCallback)
 void MiniaudioUtils::SoundBase::deinitialize()
 {
     savedSettings = saveSettings(sound);
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (webMusic)
+        webMusic->saveCursor();
+#endif
     ma_sound_uninit(&sound);
     ma_node_uninit(&effectNode, nullptr);
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (webMusic)
+        webMusic->close();
+#endif
 }
 
 
@@ -236,6 +256,10 @@ void MiniaudioUtils::SoundBase::processEffect(const float**  framesIn,
             frameCountIn = 0;
 
         effectProcessor(framesIn ? framesIn[0] : nullptr, frameCountIn, framesOut[0], frameCountOut, effectNode.channelCount);
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+        if (webMusic)
+            webMusic->recordEffectOutput(frameCountOut);
+#endif
         return;
     }
 
@@ -257,7 +281,7 @@ void MiniaudioUtils::SoundBase::processEffect(const float**  framesIn,
 ////////////////////////////////////////////////////////////
 void MiniaudioUtils::SoundBase::connectEffect(bool connect)
 {
-    auto* engine = AudioDevice::getEngine();
+    auto* engine = ma_sound_get_engine(&sound);
 
     if (engine == nullptr)
     {

@@ -39,6 +39,12 @@
 
 namespace sf
 {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+namespace priv
+{
+class WebMusic;
+}
+#endif
 // NOLINTBEGIN(readability-make-member-function-const)
 ////////////////////////////////////////////////////////////
 /// \brief Base class defining a sound's properties
@@ -669,6 +675,12 @@ private:
     ///
     ////////////////////////////////////////////////////////////
     [[nodiscard]] virtual void* getSound() const = 0;
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    [[nodiscard]] virtual priv::WebMusic* getScheduledMusic() const
+    {
+        return nullptr;
+    }
+#endif
 };
 
 // NOLINTEND(readability-make-member-function-const)

@@ -114,6 +114,18 @@ if(SFML_OS_EMSCRIPTEN)
        (NOT SFML_BUILD_OPENGL_BACKEND OR NOT SFML_OPENGL_ES))
         message(FATAL_ERROR "Web requires the OpenGL ES backend (WebGL 2)")
     endif()
+
+    sfml_set_option(SFML_WEB_USE_JSPI OFF BOOL "Use WebAssembly JavaScript Promise Integration and native exception handling")
+    if(SFML_WEB_USE_JSPI)
+        set(SFML_WEB_COMPILE_OPTIONS "$<$<COMPILE_LANGUAGE:C>:-sSUPPORT_LONGJMP=wasm>"
+                                     "$<$<COMPILE_LANGUAGE:CXX>:-fwasm-exceptions>")
+        set(SFML_WEB_LINK_OPTIONS -sJSPI -fwasm-exceptions)
+        # Dependencies such as FreeType call setjmp in their own translation units.
+        add_compile_options(${SFML_WEB_COMPILE_OPTIONS})
+    else()
+        set(SFML_WEB_COMPILE_OPTIONS -fexceptions)
+        set(SFML_WEB_LINK_OPTIONS -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 -sDISABLE_EXCEPTION_CATCHING=0)
+    endif()
 endif()
 
 # macOS specific options

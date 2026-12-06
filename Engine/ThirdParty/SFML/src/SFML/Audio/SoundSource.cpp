@@ -27,6 +27,10 @@
 ////////////////////////////////////////////////////////////
 #include <SFML/Audio/SoundSource.hpp>
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+#include <SFML/Audio/Emscripten/WebMusic.hpp>
+#endif
+
 #include <miniaudio.h>
 
 #include <algorithm>
@@ -54,6 +58,13 @@ void SoundSource::setPan(float pan)
 ////////////////////////////////////////////////////////////
 void SoundSource::setVolume(float volume)
 {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (auto* music = getScheduledMusic())
+    {
+        music->setGain(volume * 0.01f);
+        return;
+    }
+#endif
     if (auto* sound = static_cast<ma_sound*>(getSound()))
         ma_sound_set_volume(sound, volume * 0.01f);
 }
@@ -196,6 +207,10 @@ float SoundSource::getPan() const
 ////////////////////////////////////////////////////////////
 float SoundSource::getVolume() const
 {
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    if (const auto* music = getScheduledMusic())
+        return music->getGain() * 100.f;
+#endif
     if (const auto* sound = static_cast<const ma_sound*>(getSound()))
         return ma_sound_get_volume(sound) * 100.f;
 

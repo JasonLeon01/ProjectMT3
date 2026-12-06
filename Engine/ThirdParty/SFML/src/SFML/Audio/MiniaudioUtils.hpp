@@ -47,6 +47,13 @@ namespace sf
 {
 class Time;
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+namespace priv
+{
+class WebMusic;
+}
+#endif
+
 namespace priv::MiniaudioUtils
 {
 struct SavedSettings
@@ -102,6 +109,9 @@ struct SoundBase
     SoundSource::EffectProcessor     effectProcessor;                      //!< The effect processor
     AudioDevice::ResourceEntryIter resourceEntryIter; //!< Iterator to the resource entry registered with the AudioDevice
     MiniaudioUtils::SavedSettings savedSettings; //!< Saved settings used to restore ma_sound state in case we need to recreate it
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    std::unique_ptr<WebMusic> webMusic; //!< Only sf::Music opts in; graph must outlive sound and effect node teardown
+#endif
 };
 
 [[nodiscard]] ma_channel   soundChannelToMiniaudioChannel(SoundChannel soundChannel);

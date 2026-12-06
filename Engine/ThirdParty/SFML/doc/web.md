@@ -38,8 +38,15 @@ included. The existing all-module Catch2 suite remains a native test suite.
 Compile the application with the same Emscripten SDK. For an installed SFML, set
 `SFML_STATIC_LIBRARIES=ON` and `SFML_DIR` to the installation's `lib/cmake/SFML`
 directory, then link the usual `SFML::Graphics` and `SFML::Audio` targets.
-The targets propagate WebGL 2, Asyncify, exception handling and memory-growth
-requirements. Do not override these with incompatible application linker flags.
+The targets propagate WebGL 2, the selected suspension and exception handling
+mode, and memory growth. The default build uses Asyncify. Configure SFML with
+`-DSFML_WEB_USE_JSPI=ON` to keep the synchronous C++ APIs while using JavaScript
+Promise Integration (JSPI) and native Wasm exceptions. This mode requires
+Chrome or Edge 137+, Firefox 153+, Safari 27+, or Node.js 25+. A browser host
+can check for both `WebAssembly.Suspending` and `WebAssembly.promising` before
+loading its game. Compile separately built C dependencies that use `setjmp`
+with `-sSUPPORT_LONGJMP=wasm` and C++ dependencies that use exceptions with
+`-fwasm-exceptions` for this mode.
 
 The host page supplies `Module.canvas`, defaulting to an element with ID `canvas`.
 See `examples/web/shell.html` for a minimal host. `sf::WindowHandle` is the CSS
@@ -63,7 +70,7 @@ origin rules still apply. Host resource downloads are independent of SFML Networ
 ## Runtime behavior
 
 - Keep the normal `while (window.isOpen())` loop. `display()`, `waitEvent()` and
-  `sf::sleep()` yield through Asyncify so the browser can render and dispatch
+  `sf::sleep()` yield to the browser so it can render and dispatch
   events. A loop that never reaches any yielding operation will still block the
   page. This build runs on the browser main thread and does not require pthreads,
   SharedArrayBuffer, or cross-origin isolation headers.
@@ -71,7 +78,7 @@ origin rules still apply. Host resource downloads are independent of SFML Networ
   it cannot make the browser present faster than its own compositor. Frame limits
   account for time already spent waiting. Background tabs are subject to browser
   throttling. Do not invoke a yielding SFML operation from an audio callback or
-  reenter it from a JavaScript callback while an Asyncify wait is pending.
+  reenter it from a JavaScript callback while a wait is pending.
 - Window sizes and mouse coordinates use drawing-buffer pixels. CSS size and
   device-pixel ratio changes update the buffer and produce resize events.
   Keyboard/scancode mappings cover common desktop keys; layout discovery and IME
@@ -109,9 +116,15 @@ origin rules still apply. Host resource downloads are independent of SFML Networ
   resources; transparent context restoration is not implemented.
 - Audio is unlocked by user interaction. Sound, Music, SoundStream, Listener,
   effects and the existing audio codecs use the existing mixer and codecs.
-  This main-thread implementation uses miniaudio's ScriptProcessorNode path;
-  browsers may report a deprecation warning. Long uninterrupted C++ work can
-  interrupt playback, so continue yielding regularly.
+  `sf::Music` schedules a bounded amount of mixed PCM ahead on the browser's
+  audio clock. Each track has its own queue: a busy game thread need not interrupt
+  already queued music, and a new sound effect does not wait behind it. Music is
+  still streamed, not preloaded in full. Stalls longer than the queued audio can
+  still cause a gap. Track volume and listener volume are applied after music
+  effects and affect queued samples immediately; changes to effects and other
+  mix parameters apply as new samples are rendered. `sf::Sound` and other
+  `sf::SoundStream` subclasses use the low-latency ScriptProcessorNode output;
+  browsers may warn that it is deprecated.
 - Recording uses the default microphone and requires localhost or HTTPS plus
   browser permission. `SoundRecorder::start()` waits for the permission decision
   while allowing browser events to run, and returns false on denial/failure.
@@ -125,7 +138,7 @@ Public headers stay the same. Platform code lives in two sibling directories und
 
 The web build uses one implementation in
 the browser and under Node, so a local Node test exercises the page's path.
-Blocking calls wait through Asyncify. Non-blocking calls still return
+Blocking calls yield while waiting. Non-blocking calls still return
 `sf::Socket::Status::NotReady`. `SocketSelector::wait` waits the same way.
 `Time::Zero` keeps its existing meaning: a blocking connect or selector wait
 does not time out. `SocketHandle` remains an `int`, but it identifies an

@@ -127,6 +127,7 @@ function Scene:onEnter()
 end
 
 function Scene:_cancelInteractions()
+    self:_updateVirtualJoystickMovement(false)
     self._messageGesture:cancel()
     self._mapMessages:cancel()
     self._windows:closeShortcuts()
@@ -220,10 +221,15 @@ function Scene:onTick(deltaTime)
     self._messageGesture:update()
     self._environment:updateAudio(deltaTime)
     self._dialogue:update()
+    if LUDORK_ENABLE_VIRTUAL_JOYSTICK then
+        self._playerHUD:setVirtualJoystickBounds(Input.getVirtualJoystickBounds())
+    end
     if self._maps:isTransferInProgress() then
+        self:_updateVirtualJoystickMovement(false)
         return super(Scene, self).onTick(deltaTime)
     end
     self._mapClickMoveBlockedUntilLateTick = self:isMapClickMoveBlocked()
+    self:_updateVirtualJoystickMovement(not self._mapClickMoveBlockedUntilLateTick)
     local gameMap = self:getGameMap()
     gameMap:onTick(deltaTime)
     gameMap:updateAutoTileAnimation(deltaTime)
@@ -320,6 +326,16 @@ end
 function Scene:isMapClickMoveBlocked()
     return self:isTutorialBlocking() or self:isDialogueBlocking()
         or self._windows:isBlocking() or self._mapInputBlockFrames > 0
+end
+
+function Scene:_updateVirtualJoystickMovement(mapInputEnabled)
+    if LUDORK_ENABLE_VIRTUAL_JOYSTICK then
+        Input.setVirtualJoystickMovementEnabled(mapInputEnabled and not self:isInputBlocked()
+                and not self._battleActive and self._gameOverRequest == nil
+                and self.player:getMoveEnabled() and not self.player:getForbiddenMoving()
+                and not Transition.isTransitionPending() and not Transition.isInTransition())
+        self.player:setVirtualJoystickMoveOffset(Input.getVirtualJoystickMoveOffset())
+    end
 end
 
 function Scene:blockMapInput(frames)

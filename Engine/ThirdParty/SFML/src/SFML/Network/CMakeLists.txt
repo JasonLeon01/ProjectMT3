@@ -177,6 +177,8 @@ if(SFML_OS_LINUX OR SFML_OS_ANDROID OR SFML_OS_HARMONY OR SFML_OS_FREEBSD OR SFM
 endif()
 
 if(SFML_OS_EMSCRIPTEN)
+    # The browser transport allocates response bytes and strings for the caller.
+    target_link_options(sfml-network PUBLIC "LINKER:--export=malloc")
     try_compile(SFML_WEB_TCP_LISTENER_VISIBLE
                 SOURCE_FROM_CONTENT TcpListenerProbe.cpp
                 "#include <SFML/Network/TcpListener.hpp>\nint main()\n{\n    return sizeof(sf::TcpListener) > 0 ? 0 : 1;\n}\n"

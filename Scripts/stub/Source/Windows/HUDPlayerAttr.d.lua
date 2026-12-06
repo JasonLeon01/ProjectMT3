@@ -14,9 +14,13 @@
 ---@field _player                Source.MapActors.Player.Player
 ---@field _inputDevice           Engine.InputHintDevice | nil
 ---@field _openControlsCallback  fun() | nil
----@field _shortcutCallbacks     table<Source.Windows.PlayerAttrHUD.ShortcutKey, fun(): boolean>
----@field _shortcutSignature     string | nil
----@field _openMenuCallback      function | nil
+---@field _shortcutCallbacks                  table<Source.Windows.PlayerAttrHUD.ShortcutKey, fun(): boolean>
+---@field _shortcutSignature                  string | nil
+---@field private _virtualJoystickBounds          sf.FloatRect | nil
+---@field private _virtualJoystickBoundsSignature tuple<any> | nil
+---@field private _shortcutsBasePosition          sf.Vector2f | nil
+---@field private _shortcutsBaseSize              sf.Vector2f | nil
+---@field _openMenuCallback                   function | nil
 ---@field ui                     Internal.UI.PlayerAttrHUD
 ---@field refreshEvents          string[]
 ---@field _stateSignature        tuple<string> | nil
@@ -101,6 +105,20 @@ function Controller:bind() end
 function Controller:refreshStates(language) end
 
 function Controller:refresh() end
+
+---@private
+function Controller:_applyShortcutsJoystickLayout() end
+
+---@private
+function Controller:_applyContentLayout() end
+
+--- Keep the HUD clear of the screen joystick where it overlaps the stat column or shortcut bar.
+---@param bounds sf.FloatRect | nil Joystick base in logical game coordinates.
+function Controller:setVirtualJoystickBounds(bounds) end
+
+---@param logicalSize sf.Vector2u | nil
+---@return Engine.Canvas
+function Controller:prepare(logicalSize) end
 
 ---@param kind "Lit" | "Dim"
 ---@return Engine.WrapBox

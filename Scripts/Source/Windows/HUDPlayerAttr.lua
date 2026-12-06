@@ -40,6 +40,67 @@ local SHORTCUTS = {
     { action = "bottle", items = { Item.Bottle150, Item.Bottle400 }, icon = "/Game/Assets/Icons/mting-1265.png" }
 }
 
+local SHORTCUT_SIZE = 32
+local SHORTCUT_TOUCH_PADDING = 4
+local JOYSTICK_COMPACT_OFFSETS = {
+    BackgroundFloorHUD2 = 12,
+    HpBar = 12,
+    HpLabel = 12,
+    HpValue = 12,
+    HpPoison = 12,
+    AtkLabel = 12,
+    AtkValue = 12,
+    AtkDebuff = 12,
+    DefLabel = 12,
+    DefValue = 12,
+    DefDebuff = 12,
+    MagicLabel = 12,
+    MagicValue = 12,
+    BreathLabel = 12,
+    BreathBar = 12,
+    BreathLit = 12,
+    BreathDim = 12,
+    BackgroundFloorHUD3 = 32,
+    ExpLabel = 32,
+    ExpValue = 32,
+    GoldLabel = 32,
+    GoldValue = 32,
+    BackgroundFloorHUD4 = 60,
+    KeyIcon = 60,
+    ItemCounts = 60
+}
+
+---@param controls Internal.UIBase.GeneratedControls.PlayerAttrHUD
+---@param origin   sf.Vector2f
+---@param bounds   sf.FloatRect
+local function reserveJoystickSpace(controls, origin, bounds)
+    local content = controls.Canvas
+    local left = origin.x + content:getPosition().x
+    if bounds.position.x + bounds.size.x <= left - SHORTCUT_TOUCH_PADDING
+        or bounds.position.x >= left + content:getSize().x + SHORTCUT_TOUCH_PADDING then
+        return
+    end
+    local joystickTop = bounds.position.y - origin.y
+    local availableHeight = joystickTop - content:getPosition().y - SHORTCUT_TOUCH_PADDING
+    local bottomPanel = controls.BackgroundFloorHUD4
+    local contentBottom = bottomPanel:getPosition().y + bottomPanel:getSize().y
+    local overflow = contentBottom - availableHeight
+    if overflow <= 0 then
+        return
+    end
+    local maxShift = JOYSTICK_COMPACT_OFFSETS.BackgroundFloorHUD4
+    local fraction = math.min(1, overflow / maxShift)
+    for name, offset in pairs(JOYSTICK_COMPACT_OFFSETS) do
+        local control = controls[name]
+        local position = control:getPosition()
+        control:setPosition(sf.Vector2f.new(position.x, position.y - offset * fraction))
+    end
+    if overflow > maxShift then
+        local scale = math.max(0, availableHeight) / (contentBottom - maxShift)
+        content:setScale(content:getScale() * scale)
+    end
+end
+
 local function getStateSignature(states)
     ---@type string[]
     local stateIDs = {}
@@ -76,6 +137,10 @@ function Controller:init(inst, openMenuCallback, switchPlayerCallback, openContr
     self._openMenuCallback = openMenuCallback
     self._shortcutCallbacks = shortcutCallbacks or {}
     self._shortcutSignature = nil
+    self._virtualJoystickBounds = nil
+    self._virtualJoystickBoundsSignature = nil
+    self._shortcutsBasePosition = nil
+    self._shortcutsBaseSize = nil
     self._switchPlayerCallback = switchPlayerCallback
     self._openControlsCallback = openControlsCallback
     self._inputDevice = nil
@@ -204,9 +269,13 @@ function Controller:refreshShortcuts()
         button:setCanReceiveFocus(false)
         if LUDORK_MOBILE or PLATFORM == "web" then
             -- Template reflow fits each source texture to the authored 32px cell.
-            local touchScale = button:getLocalBounds().size / 32
+            local touchScale = button:getLocalBounds().size / SHORTCUT_SIZE
+            local touchSize = SHORTCUT_SIZE + 2 * SHORTCUT_TOUCH_PADDING
             button:setTouchHitBounds(
-                Engine.ToFloatRect(-4 * touchScale.x, -4 * touchScale.y, 40 * touchScale.x, 40 * touchScale.y)
+                Engine.ToFloatRect(
+                    -SHORTCUT_TOUCH_PADDING * touchScale.x, -SHORTCUT_TOUCH_PADDING * touchScale.y,
+                    touchSize * touchScale.x, touchSize * touchScale.y
+                )
             )
         end
         ---@param controller Source.Windows.PlayerAttrHUD.Controller
@@ -216,6 +285,7 @@ function Controller:refreshShortcuts()
         button:addClickCallback(self:bindCallback(openShortcut))
     end
     self.view:reflowControl("Shortcuts", Engine.ToVector2u(box:getSize()))
+    self:_applyShortcutsJoystickLayout()
 end
 
 function Controller:openMenu()
@@ -240,6 +310,7 @@ function Controller:refreshInputHints()
         )
     end
     self.view:reflow()
+    self:_applyContentLayout()
 end
 
 function Controller:refreshAvatars()
@@ -541,8 +612,67 @@ function Controller:refresh()
     end
     if layoutDirty then
         self.view:reflow()
-        self:_layoutAvatars()
+        self:_applyContentLayout()
     end
+end
+
+function Controller:_applyShortcutsJoystickLayout()
+    local bounds = self._virtualJoystickBounds
+    if bounds == nil or self._shortcutsBasePosition == nil or self._shortcutsBaseSize == nil then
+        return
+    end
+    local origin = self.host:getPosition()
+    local basePosition = self._shortcutsBasePosition
+    local baseSize = self._shortcutsBaseSize
+    local localLeft = bounds.position.x - origin.x
+    local localTop = bounds.position.y - origin.y
+    local localRight = localLeft + bounds.size.x
+    local localBottom = localTop + bounds.size.y
+    if localBottom <= basePosition.y - SHORTCUT_TOUCH_PADDING
+        or localTop >= basePosition.y + SHORTCUT_SIZE + SHORTCUT_TOUCH_PADDING
+        or localRight <= basePosition.x - SHORTCUT_TOUCH_PADDING
+        or localLeft >= basePosition.x + baseSize.x + SHORTCUT_TOUCH_PADDING then
+        return
+    end
+    local rightEdge = basePosition.x + baseSize.x
+    local shiftedLeft = math.min(rightEdge, math.max(basePosition.x, localRight + SHORTCUT_TOUCH_PADDING))
+    local shortcuts = self.ui.controls.Shortcuts
+    shortcuts:setPosition(sf.Vector2f.new(shiftedLeft, basePosition.y))
+    self.view:reflowControl(
+        "Shortcuts", Engine.ToVector2u(sf.Vector2f.new(math.max(0, rightEdge - shiftedLeft), baseSize.y))
+    )
+end
+
+function Controller:_applyContentLayout()
+    local shortcuts = self.ui.controls.Shortcuts
+    self._shortcutsBasePosition = shortcuts:getPosition():copy()
+    self._shortcutsBaseSize = shortcuts:getSize():copy()
+    self:_layoutAvatars()
+    if self._virtualJoystickBounds ~= nil then
+        reserveJoystickSpace(self.ui.controls, self.host:getPosition(), self._virtualJoystickBounds)
+        self:_applyShortcutsJoystickLayout()
+    end
+end
+
+function Controller:setVirtualJoystickBounds(bounds)
+    local signature = bounds ~= nil
+        and createSignature(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y)
+        or nil
+    if signature == self._virtualJoystickBoundsSignature then
+        return
+    end
+    self._virtualJoystickBoundsSignature = signature
+    self._virtualJoystickBounds = bounds ~= nil
+        and Engine.ToFloatRect(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y)
+        or nil
+    self.view:reflow()
+    self:_applyContentLayout()
+end
+
+function Controller:prepare(logicalSize)
+    local root = super(Controller, self).prepare(logicalSize)
+    self:_applyContentLayout()
+    return root
 end
 
 function Controller:refreshBreath()

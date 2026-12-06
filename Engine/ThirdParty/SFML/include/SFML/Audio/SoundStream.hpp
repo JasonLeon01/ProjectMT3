@@ -288,6 +288,12 @@ protected:
     virtual std::optional<std::uint64_t> onLoop();
 
 private:
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    friend class Music;
+    void                          enableMusicScheduling();
+    [[nodiscard]] priv::WebMusic* getScheduledMusic() const override;
+#endif
+
     ////////////////////////////////////////////////////////////
     /// \brief Get the sound object
     ///

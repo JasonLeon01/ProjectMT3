@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "generator": "extract_sfml_api.py",
-  "platform": "macOS-15.8.2-arm64-arm-64bit",
-  "libclang": "/opt/homebrew/opt/llvm@18/lib/libclang.dylib",
-  "include_dir": "third_party/SFML/include",
+  "platform": "Darwin",
+  "libclang": "libclang.dylib",
+  "include_dir": ".",
   "standard": "c++20",
   "modules": [
     "Audio",
@@ -48,7 +48,7 @@
   "header_count": 79,
   "files": [
     {
-      "path": "third_party/SFML/include/SFML/Audio/InputSoundFile.hpp",
+      "path": "SFML/Audio/InputSoundFile.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -497,7 +497,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/Listener.hpp",
+      "path": "SFML/Audio/Listener.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -841,7 +841,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/Music.hpp",
+      "path": "SFML/Audio/Music.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -1258,7 +1258,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/OutputSoundFile.hpp",
+      "path": "SFML/Audio/OutputSoundFile.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -1468,7 +1468,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/PlaybackDevice.hpp",
+      "path": "SFML/Audio/PlaybackDevice.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -1752,7 +1752,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/Sound.hpp",
+      "path": "SFML/Audio/Sound.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -2165,7 +2165,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundBuffer.hpp",
+      "path": "SFML/Audio/SoundBuffer.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -2714,7 +2714,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundBufferRecorder.hpp",
+      "path": "SFML/Audio/SoundBufferRecorder.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -2783,7 +2783,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundChannel.hpp",
+      "path": "SFML/Audio/SoundChannel.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -2997,7 +2997,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundFileReader.hpp",
+      "path": "SFML/Audio/SoundFileReader.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -3210,7 +3210,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundFileWriter.hpp",
+      "path": "SFML/Audio/SoundFileWriter.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -3352,7 +3352,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundRecorder.hpp",
+      "path": "SFML/Audio/SoundRecorder.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -3618,7 +3618,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundSource.hpp",
+      "path": "SFML/Audio/SoundSource.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -3636,13 +3636,13 @@
               "displayname": "SoundSource",
               "qualified_name": "sf::SoundSource",
               "access": null,
-              "line": 47,
+              "line": 53,
               "doc": "\\brief Base class defining a sound's properties",
               "base_classes": [
                 {
                   "name": "AudioResource",
                   "access": "protected",
-                  "line": 47
+                  "line": 53
                 }
               ],
               "abstract": true,
@@ -3653,7 +3653,7 @@
                   "displayname": "Status",
                   "qualified_name": "sf::SoundSource::Status",
                   "access": "public",
-                  "line": 54,
+                  "line": 60,
                   "doc": "\\brief Enumeration of the sound source states",
                   "scoped": true,
                   "type": {
@@ -3668,7 +3668,7 @@
                       "displayname": "Stopped",
                       "qualified_name": "sf::SoundSource::Status::Stopped",
                       "access": "public",
-                      "line": 56,
+                      "line": 62,
                       "doc": "Sound is not playing",
                       "value": 0
                     },
@@ -3678,7 +3678,7 @@
                       "displayname": "Paused",
                       "qualified_name": "sf::SoundSource::Status::Paused",
                       "access": "public",
-                      "line": 57,
+                      "line": 63,
                       "doc": "Sound is paused",
                       "value": 1
                     },
@@ -3688,7 +3688,7 @@
                       "displayname": "Playing",
                       "qualified_name": "sf::SoundSource::Status::Playing",
                       "access": "public",
-                      "line": 58,
+                      "line": 64,
                       "doc": "Sound is playing",
                       "value": 2
                     }
@@ -3700,7 +3700,7 @@
                   "displayname": "Cone",
                   "qualified_name": "sf::SoundSource::Cone",
                   "access": "public",
-                  "line": 72,
+                  "line": 78,
                   "doc": "\\brief Structure defining the properties of a directional cone\n\nSounds will play at gain 1 when the listener\nis positioned within the inner angle of the cone.\nSounds will play at `outerGain` when the listener is\npositioned outside the outer angle of the cone.\nThe gain declines linearly from 1 to `outerGain` as the\nlistener moves from the inner angle to the outer angle.",
                   "base_classes": [],
                   "abstract": false,
@@ -3711,7 +3711,7 @@
                       "displayname": "innerAngle",
                       "qualified_name": "sf::SoundSource::Cone::innerAngle",
                       "access": "public",
-                      "line": 74,
+                      "line": 80,
                       "doc": "Inner angle",
                       "type": {
                         "spelling": "Angle",
@@ -3726,7 +3726,7 @@
                       "displayname": "outerAngle",
                       "qualified_name": "sf::SoundSource::Cone::outerAngle",
                       "access": "public",
-                      "line": 75,
+                      "line": 81,
                       "doc": "Outer angle",
                       "type": {
                         "spelling": "Angle",
@@ -3741,7 +3741,7 @@
                       "displayname": "outerGain",
                       "qualified_name": "sf::SoundSource::Cone::outerGain",
                       "access": "public",
-                      "line": 76,
+                      "line": 82,
                       "doc": "Outer gain",
                       "type": {
                         "spelling": "float",
@@ -3758,7 +3758,7 @@
                   "displayname": "EffectProcessor",
                   "qualified_name": "sf::SoundSource::EffectProcessor",
                   "access": "public",
-                  "line": 160,
+                  "line": 166,
                   "doc": "\\brief Callable that is provided with sound data for processing\n\nWhen the audio engine sources sound data from sound\nsources it will pass the data through an effects\nprocessor if one is set. The sound data will already be\nconverted to the internal floating point format and have\nthe same sample rate as the audio device and engine. The\ndevice sample rate can differ from the sample rate of\nthe source data so keep this in mind when setting up\nprocessing that is dependent on the sample rate. The\nsample rate of the current playback device can be\nretrieved using `sf::PlaybackDevice::getDeviceSampleRate()`.\n\nSound data that is processed this way is provided in\nframes. Each frame contains 1 floating point sample per\nchannel. If e.g. the data source provides stereo data,\neach frame will contain 2 floats.\n\nThe effects processor function takes 4 parameters:\n- The input data frames, channels interleaved\n- The number of input data frames available\n- The buffer to write output data frames to, channels interleaved\n- The number of output data frames that the output buffer can hold\n- The channel count\n\nThe input and output frame counts are in/out parameters.\n\nWhen this function is called, the input count will\ncontain the number of frames available in the input\nbuffer. The output count will contain the size of the\noutput buffer i.e. the maximum number of frames that\ncan be written to the output buffer.\n\nAttempting to read more frames than the input frame\ncount or write more frames than the output frame count\nwill result in undefined behaviour.\n\nIt is important to note that the channel count of the\naudio engine currently sourcing data from this sound\nwill always be provided in `frameChannelCount`. This can\nbe different from the channel count of the sound source\nso make sure to size necessary processing buffers\naccording to the engine channel count and not the sound\nsource channel count.\n\nWhen done processing the frames, the input and output\nframe counts must be updated to reflect the actual\nnumber of frames that were read from the input and\nwritten to the output.\n\nThe processing function should always try to process as\nmuch sound data as possible i.e. always try to fill the\noutput buffer to the maximum. In certain situations for\nspecific effects it can be possible that the input frame\ncount and output frame count aren't equal. As long as\nthe frame counts are updated accordingly this is\nperfectly valid.\n\nIf the audio engine determines that no audio data is\navailable from the data source, the input data frames\npointer is set to `nullptr` and the input frame count is\nset to 0. In this case it is up to the function to\ndecide how to handle the situation. For specific effects\ne.g. Echo/Delay buffered data might still be able to be\nwritten to the output buffer even if there is no longer\nany input data.\n\nAn important thing to remember is that this function is\ndirectly called by the audio engine. Because the audio\nengine runs on an internal thread of its own, make sure\naccess to shared data is synchronized appropriately.\n\nBecause this function is stored by the `SoundSource`\nobject it will be able to be called as long as the\n`SoundSource` object hasn't yet been destroyed. Make sure\nthat any data this function references outlives the\nSoundSource object otherwise use-after-free errors will\noccur.",
                   "type": {
                     "spelling": "std::function<void (const float *, unsigned int &, float *, unsigned int &, unsigned int)>",
@@ -3772,7 +3772,7 @@
                   "displayname": "SoundSource(const SoundSource &)",
                   "qualified_name": "sf::SoundSource::SoundSource",
                   "access": "public",
-                  "line": 167,
+                  "line": 173,
                   "doc": "\\brief Copy constructor",
                   "parameters": [
                     {
@@ -3783,7 +3783,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 167
+                      "line": 173
                     }
                   ],
                   "static": false,
@@ -3796,7 +3796,7 @@
                   "displayname": "SoundSource(SoundSource &&)",
                   "qualified_name": "sf::SoundSource::SoundSource",
                   "access": "public",
-                  "line": 173,
+                  "line": 179,
                   "doc": "\\brief Move constructor",
                   "parameters": [
                     {
@@ -3807,7 +3807,7 @@
                         "kind": "RVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 173
+                      "line": 179
                     }
                   ],
                   "static": false,
@@ -3820,7 +3820,7 @@
                   "displayname": "operator=(SoundSource &&)",
                   "qualified_name": "sf::SoundSource::operator=",
                   "access": "public",
-                  "line": 179,
+                  "line": 185,
                   "doc": "\\brief Move assignment",
                   "parameters": [
                     {
@@ -3831,7 +3831,7 @@
                         "kind": "RVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 179
+                      "line": 185
                     }
                   ],
                   "return_type": {
@@ -3848,7 +3848,7 @@
                   "displayname": "~SoundSource()",
                   "qualified_name": "sf::SoundSource::~SoundSource",
                   "access": "public",
-                  "line": 185,
+                  "line": 191,
                   "doc": "\\brief Destructor",
                   "parameters": [],
                   "return_type": {
@@ -3864,7 +3864,7 @@
                   "displayname": "setPitch(float)",
                   "qualified_name": "sf::SoundSource::setPitch",
                   "access": "public",
-                  "line": 201,
+                  "line": 207,
                   "doc": "\\brief Set the pitch of the sound\n\nThe pitch represents the perceived fundamental frequency\nof a sound; thus you can make a sound more acute or grave\nby changing its pitch. A side effect of changing the pitch\nis to modify the playing speed of the sound as well.\nThe default value for the pitch is 1.\n\n\\param pitch New pitch to apply to the sound\n\n\\see `getPitch`",
                   "parameters": [
                     {
@@ -3875,7 +3875,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 201
+                      "line": 207
                     }
                   ],
                   "return_type": {
@@ -3892,7 +3892,7 @@
                   "displayname": "setPan(float)",
                   "qualified_name": "sf::SoundSource::setPan",
                   "access": "public",
-                  "line": 216,
+                  "line": 222,
                   "doc": "\\brief Set the pan of the sound\n\nUsing panning, a mono sound can be panned between\nstereo channels. When the pan is set to -1, the sound\nis played only on the left channel, when the pan is set\nto +1, the sound is played only on the right channel.\n\n\\param pan New pan to apply to the sound [-1, +1]\n\n\\see `getPan`",
                   "parameters": [
                     {
@@ -3903,7 +3903,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 216
+                      "line": 222
                     }
                   ],
                   "return_type": {
@@ -3920,7 +3920,7 @@
                   "displayname": "setVolume(float)",
                   "qualified_name": "sf::SoundSource::setVolume",
                   "access": "public",
-                  "line": 229,
+                  "line": 235,
                   "doc": "\\brief Set the volume of the sound\n\nThe volume is a value between 0 (mute) and 100 (full volume).\nThe default value for the volume is 100.\n\n\\param volume Volume of the sound\n\n\\see `getVolume`",
                   "parameters": [
                     {
@@ -3931,7 +3931,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 229
+                      "line": 235
                     }
                   ],
                   "return_type": {
@@ -3948,7 +3948,7 @@
                   "displayname": "setSpatializationEnabled(bool)",
                   "qualified_name": "sf::SoundSource::setSpatializationEnabled",
                   "access": "public",
-                  "line": 244,
+                  "line": 250,
                   "doc": "\\brief Set whether spatialization of the sound is enabled\n\nSpatialization is the application of various effects to\nsimulate a sound being emitted at a virtual position in\n3D space and exhibiting various physical phenomena such as\ndirectional attenuation and doppler shift.\n\n\\param enabled `true` to enable spatialization, `false` to disable\n\n\\see `isSpatializationEnabled`",
                   "parameters": [
                     {
@@ -3959,7 +3959,7 @@
                         "kind": "BOOL"
                       },
                       "default": null,
-                      "line": 244
+                      "line": 250
                     }
                   ],
                   "return_type": {
@@ -3976,7 +3976,7 @@
                   "displayname": "setPosition(const Vector3f &)",
                   "qualified_name": "sf::SoundSource::setPosition",
                   "access": "public",
-                  "line": 258,
+                  "line": 264,
                   "doc": "\\brief Set the 3D position of the sound in the audio scene\n\nOnly sounds with one channel (mono sounds) can be\nspatialized.\nThe default position of a sound is (0, 0, 0).\n\n\\param position Position of the sound in the scene\n\n\\see `getPosition`",
                   "parameters": [
                     {
@@ -3987,7 +3987,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 258
+                      "line": 264
                     }
                   ],
                   "return_type": {
@@ -4004,7 +4004,7 @@
                   "displayname": "setDirection(const Vector3f &)",
                   "qualified_name": "sf::SoundSource::setDirection",
                   "access": "public",
-                  "line": 273,
+                  "line": 279,
                   "doc": "\\brief Set the 3D direction of the sound in the audio scene\n\nThe direction defines where the sound source is facing\nin 3D space. It will affect how the sound is attenuated\nif facing away from the listener.\nThe default direction of a sound is (0, 0, -1).\n\n\\param direction Direction of the sound in the scene\n\n\\see `getDirection`",
                   "parameters": [
                     {
@@ -4015,7 +4015,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 273
+                      "line": 279
                     }
                   ],
                   "return_type": {
@@ -4032,7 +4032,7 @@
                   "displayname": "setCone(const Cone &)",
                   "qualified_name": "sf::SoundSource::setCone",
                   "access": "public",
-                  "line": 286,
+                  "line": 292,
                   "doc": "\\brief Set the cone properties of the sound in the audio scene\n\nThe cone defines how directional attenuation is applied.\nThe default cone of a sound is (2 * PI, 2 * PI, 1).\n\n\\param cone Cone properties of the sound in the scene\n\n\\see `getCone`",
                   "parameters": [
                     {
@@ -4043,7 +4043,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 286
+                      "line": 292
                     }
                   ],
                   "return_type": {
@@ -4060,7 +4060,7 @@
                   "displayname": "setVelocity(const Vector3f &)",
                   "qualified_name": "sf::SoundSource::setVelocity",
                   "access": "public",
-                  "line": 301,
+                  "line": 307,
                   "doc": "\\brief Set the 3D velocity of the sound in the audio scene\n\nThe velocity is used to determine how to doppler shift\nthe sound. Sounds moving towards the listener will be\nperceived to have a higher pitch and sounds moving away\nfrom the listener will be perceived to have a lower pitch.\n\n\\param velocity Velocity of the sound in the scene\n\n\\see `getVelocity`",
                   "parameters": [
                     {
@@ -4071,7 +4071,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 301
+                      "line": 307
                     }
                   ],
                   "return_type": {
@@ -4088,7 +4088,7 @@
                   "displayname": "setDopplerFactor(float)",
                   "qualified_name": "sf::SoundSource::setDopplerFactor",
                   "access": "public",
-                  "line": 314,
+                  "line": 320,
                   "doc": "\\brief Set the doppler factor of the sound\n\nThe doppler factor determines how strong the doppler\nshift will be.\n\n\\param factor New doppler factor to apply to the sound\n\n\\see `getDopplerFactor`",
                   "parameters": [
                     {
@@ -4099,7 +4099,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 314
+                      "line": 320
                     }
                   ],
                   "return_type": {
@@ -4116,7 +4116,7 @@
                   "displayname": "setDirectionalAttenuationFactor(float)",
                   "qualified_name": "sf::SoundSource::setDirectionalAttenuationFactor",
                   "access": "public",
-                  "line": 331,
+                  "line": 337,
                   "doc": "\\brief Set the directional attenuation factor of the sound\n\nDepending on the virtual position of an output channel\nrelative to the listener (such as in surround sound\nsetups), sounds will be attenuated when emitting them\nfrom certain channels. This factor determines how strong\nthe attenuation based on output channel position\nrelative to the listener is.\n\n\\param factor New directional attenuation factor to apply to the sound\n\n\\see `getDirectionalAttenuationFactor`",
                   "parameters": [
                     {
@@ -4127,7 +4127,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 331
+                      "line": 337
                     }
                   ],
                   "return_type": {
@@ -4144,7 +4144,7 @@
                   "displayname": "setRelativeToListener(bool)",
                   "qualified_name": "sf::SoundSource::setRelativeToListener",
                   "access": "public",
-                  "line": 347,
+                  "line": 353,
                   "doc": "\\brief Make the sound's position relative to the listener or absolute\n\nMaking a sound relative to the listener will ensure that it will always\nbe played the same way regardless of the position of the listener.\nThis can be useful for non-spatialized sounds, sounds that are\nproduced by the listener, or sounds attached to it.\nThe default value is `false` (position is absolute).\n\n\\param relative `true` to set the position relative, `false` to set it absolute\n\n\\see `isRelativeToListener`",
                   "parameters": [
                     {
@@ -4155,7 +4155,7 @@
                         "kind": "BOOL"
                       },
                       "default": null,
-                      "line": 347
+                      "line": 353
                     }
                   ],
                   "return_type": {
@@ -4172,7 +4172,7 @@
                   "displayname": "setMinDistance(float)",
                   "qualified_name": "sf::SoundSource::setMinDistance",
                   "access": "public",
-                  "line": 364,
+                  "line": 370,
                   "doc": "\\brief Set the minimum distance of the sound\n\nThe \"minimum distance\" of a sound is the maximum\ndistance at which it is heard at its maximum volume. Further\nthan the minimum distance, it will start to fade out according\nto its attenuation factor. A value of 0 (\"inside the head\nof the listener\") is an invalid value and is forbidden.\nThe default value of the minimum distance is 1.\n\n\\param distance New minimum distance of the sound\n\n\\see `getMinDistance`, `setAttenuation`",
                   "parameters": [
                     {
@@ -4183,7 +4183,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 364
+                      "line": 370
                     }
                   ],
                   "return_type": {
@@ -4200,7 +4200,7 @@
                   "displayname": "setMaxDistance(float)",
                   "qualified_name": "sf::SoundSource::setMaxDistance",
                   "access": "public",
-                  "line": 381,
+                  "line": 387,
                   "doc": "\\brief Set the maximum distance of the sound\n\nThe \"maximum distance\" of a sound is the minimum\ndistance at which it is heard at its minimum volume. Closer\nthan the maximum distance, it will start to fade in according\nto its attenuation factor.\nThe default value of the maximum distance is the maximum\nvalue a float can represent.\n\n\\param distance New maximum distance of the sound\n\n\\see `getMaxDistance`, `setAttenuation`",
                   "parameters": [
                     {
@@ -4211,7 +4211,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 381
+                      "line": 387
                     }
                   ],
                   "return_type": {
@@ -4228,7 +4228,7 @@
                   "displayname": "setMinGain(float)",
                   "qualified_name": "sf::SoundSource::setMinGain",
                   "access": "public",
-                  "line": 395,
+                  "line": 401,
                   "doc": "\\brief Set the minimum gain of the sound\n\nWhen the sound is further away from the listener than\nthe \"maximum distance\" the attenuated gain is clamped\nso it cannot go below the minimum gain value.\n\n\\param gain New minimum gain of the sound\n\n\\see `getMinGain`, `setAttenuation`",
                   "parameters": [
                     {
@@ -4239,7 +4239,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 395
+                      "line": 401
                     }
                   ],
                   "return_type": {
@@ -4256,7 +4256,7 @@
                   "displayname": "setMaxGain(float)",
                   "qualified_name": "sf::SoundSource::setMaxGain",
                   "access": "public",
-                  "line": 409,
+                  "line": 415,
                   "doc": "\\brief Set the maximum gain of the sound\n\nWhen the sound is closer from the listener than\nthe \"minimum distance\" the attenuated gain is clamped\nso it cannot go above the maximum gain value.\n\n\\param gain New maximum gain of the sound\n\n\\see `getMaxGain`, `setAttenuation`",
                   "parameters": [
                     {
@@ -4267,7 +4267,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 409
+                      "line": 415
                     }
                   ],
                   "return_type": {
@@ -4284,7 +4284,7 @@
                   "displayname": "setAttenuation(float)",
                   "qualified_name": "sf::SoundSource::setAttenuation",
                   "access": "public",
-                  "line": 428,
+                  "line": 434,
                   "doc": "\\brief Set the attenuation factor of the sound\n\nThe attenuation is a multiplicative factor which makes\nthe sound more or less loud according to its distance\nfrom the listener. An attenuation of 0 will produce a\nnon-attenuated sound, i.e. its volume will always be the same\nwhether it is heard from near or from far. On the other hand,\nan attenuation value such as 100 will make the sound fade out\nvery quickly as it gets further from the listener.\nThe default value of the attenuation is 1.\n\n\\param attenuation New attenuation factor of the sound\n\n\\see `getAttenuation`, `setMinDistance`",
                   "parameters": [
                     {
@@ -4295,7 +4295,7 @@
                         "kind": "FLOAT"
                       },
                       "default": null,
-                      "line": 428
+                      "line": 434
                     }
                   ],
                   "return_type": {
@@ -4312,7 +4312,7 @@
                   "displayname": "setEffectProcessor(EffectProcessor)",
                   "qualified_name": "sf::SoundSource::setEffectProcessor",
                   "access": "public",
-                  "line": 439,
+                  "line": 445,
                   "doc": "\\brief Set the effect processor to be applied to the sound\n\nThe effect processor is a callable that will be called\nwith sound data to be processed.\n\n\\param effectProcessor The effect processor to attach to this sound, attach an empty processor to disable processing",
                   "parameters": [
                     {
@@ -4323,7 +4323,7 @@
                         "kind": "ELABORATED"
                       },
                       "default": null,
-                      "line": 439
+                      "line": 445
                     }
                   ],
                   "return_type": {
@@ -4340,7 +4340,7 @@
                   "displayname": "getPitch()",
                   "qualified_name": "sf::SoundSource::getPitch",
                   "access": "public",
-                  "line": 449,
+                  "line": 455,
                   "doc": "\\brief Get the pitch of the sound\n\n\\return Pitch of the sound\n\n\\see `setPitch`",
                   "parameters": [],
                   "return_type": {
@@ -4357,7 +4357,7 @@
                   "displayname": "getPan()",
                   "qualified_name": "sf::SoundSource::getPan",
                   "access": "public",
-                  "line": 459,
+                  "line": 465,
                   "doc": "\\brief Get the pan of the sound\n\n\\return Pan of the sound\n\n\\see `setPan`",
                   "parameters": [],
                   "return_type": {
@@ -4374,7 +4374,7 @@
                   "displayname": "getVolume()",
                   "qualified_name": "sf::SoundSource::getVolume",
                   "access": "public",
-                  "line": 469,
+                  "line": 475,
                   "doc": "\\brief Get the volume of the sound\n\n\\return Volume of the sound, in the range [0, 100]\n\n\\see `setVolume`",
                   "parameters": [],
                   "return_type": {
@@ -4391,7 +4391,7 @@
                   "displayname": "isSpatializationEnabled()",
                   "qualified_name": "sf::SoundSource::isSpatializationEnabled",
                   "access": "public",
-                  "line": 479,
+                  "line": 485,
                   "doc": "\\brief Tell whether spatialization of the sound is enabled\n\n\\return `true` if spatialization is enabled, `false` if it's disabled\n\n\\see `setSpatializationEnabled`",
                   "parameters": [],
                   "return_type": {
@@ -4408,7 +4408,7 @@
                   "displayname": "getPosition()",
                   "qualified_name": "sf::SoundSource::getPosition",
                   "access": "public",
-                  "line": 489,
+                  "line": 495,
                   "doc": "\\brief Get the 3D position of the sound in the audio scene\n\n\\return Position of the sound\n\n\\see `setPosition`",
                   "parameters": [],
                   "return_type": {
@@ -4425,7 +4425,7 @@
                   "displayname": "getDirection()",
                   "qualified_name": "sf::SoundSource::getDirection",
                   "access": "public",
-                  "line": 499,
+                  "line": 505,
                   "doc": "\\brief Get the 3D direction of the sound in the audio scene\n\n\\return Direction of the sound\n\n\\see `setDirection`",
                   "parameters": [],
                   "return_type": {
@@ -4442,7 +4442,7 @@
                   "displayname": "getCone()",
                   "qualified_name": "sf::SoundSource::getCone",
                   "access": "public",
-                  "line": 509,
+                  "line": 515,
                   "doc": "\\brief Get the cone properties of the sound in the audio scene\n\n\\return Cone properties of the sound\n\n\\see `setCone`",
                   "parameters": [],
                   "return_type": {
@@ -4459,7 +4459,7 @@
                   "displayname": "getVelocity()",
                   "qualified_name": "sf::SoundSource::getVelocity",
                   "access": "public",
-                  "line": 519,
+                  "line": 525,
                   "doc": "\\brief Get the 3D velocity of the sound in the audio scene\n\n\\return Velocity of the sound\n\n\\see `setVelocity`",
                   "parameters": [],
                   "return_type": {
@@ -4476,7 +4476,7 @@
                   "displayname": "getDopplerFactor()",
                   "qualified_name": "sf::SoundSource::getDopplerFactor",
                   "access": "public",
-                  "line": 529,
+                  "line": 535,
                   "doc": "\\brief Get the doppler factor of the sound\n\n\\return Doppler factor of the sound\n\n\\see `setDopplerFactor`",
                   "parameters": [],
                   "return_type": {
@@ -4493,7 +4493,7 @@
                   "displayname": "getDirectionalAttenuationFactor()",
                   "qualified_name": "sf::SoundSource::getDirectionalAttenuationFactor",
                   "access": "public",
-                  "line": 539,
+                  "line": 545,
                   "doc": "\\brief Get the directional attenuation factor of the sound\n\n\\return Directional attenuation factor of the sound\n\n\\see `setDirectionalAttenuationFactor`",
                   "parameters": [],
                   "return_type": {
@@ -4510,7 +4510,7 @@
                   "displayname": "isRelativeToListener()",
                   "qualified_name": "sf::SoundSource::isRelativeToListener",
                   "access": "public",
-                  "line": 550,
+                  "line": 556,
                   "doc": "\\brief Tell whether the sound's position is relative to the\nlistener or is absolute\n\n\\return `true` if the position is relative, `false` if it's absolute\n\n\\see `setRelativeToListener`",
                   "parameters": [],
                   "return_type": {
@@ -4527,7 +4527,7 @@
                   "displayname": "getMinDistance()",
                   "qualified_name": "sf::SoundSource::getMinDistance",
                   "access": "public",
-                  "line": 560,
+                  "line": 566,
                   "doc": "\\brief Get the minimum distance of the sound\n\n\\return Minimum distance of the sound\n\n\\see `setMinDistance`, `getAttenuation`",
                   "parameters": [],
                   "return_type": {
@@ -4544,7 +4544,7 @@
                   "displayname": "getMaxDistance()",
                   "qualified_name": "sf::SoundSource::getMaxDistance",
                   "access": "public",
-                  "line": 570,
+                  "line": 576,
                   "doc": "\\brief Get the maximum distance of the sound\n\n\\return Maximum distance of the sound\n\n\\see `setMaxDistance`, `getAttenuation`",
                   "parameters": [],
                   "return_type": {
@@ -4561,7 +4561,7 @@
                   "displayname": "getMinGain()",
                   "qualified_name": "sf::SoundSource::getMinGain",
                   "access": "public",
-                  "line": 580,
+                  "line": 586,
                   "doc": "\\brief Get the minimum gain of the sound\n\n\\return Minimum gain of the sound\n\n\\see `setMinGain`, `getAttenuation`",
                   "parameters": [],
                   "return_type": {
@@ -4578,7 +4578,7 @@
                   "displayname": "getMaxGain()",
                   "qualified_name": "sf::SoundSource::getMaxGain",
                   "access": "public",
-                  "line": 590,
+                  "line": 596,
                   "doc": "\\brief Get the maximum gain of the sound\n\n\\return Maximum gain of the sound\n\n\\see `setMaxGain`, `getAttenuation`",
                   "parameters": [],
                   "return_type": {
@@ -4595,7 +4595,7 @@
                   "displayname": "getAttenuation()",
                   "qualified_name": "sf::SoundSource::getAttenuation",
                   "access": "public",
-                  "line": 600,
+                  "line": 606,
                   "doc": "\\brief Get the attenuation factor of the sound\n\n\\return Attenuation factor of the sound\n\n\\see `setAttenuation`, `getMinDistance`",
                   "parameters": [],
                   "return_type": {
@@ -4612,7 +4612,7 @@
                   "displayname": "operator=(const SoundSource &)",
                   "qualified_name": "sf::SoundSource::operator=",
                   "access": "public",
-                  "line": 610,
+                  "line": 616,
                   "doc": "\\brief Overload of assignment operator\n\n\\param right Instance to assign\n\n\\return Reference to self",
                   "parameters": [
                     {
@@ -4623,7 +4623,7 @@
                         "kind": "LVALUEREFERENCE"
                       },
                       "default": null,
-                      "line": 610
+                      "line": 616
                     }
                   ],
                   "return_type": {
@@ -4640,7 +4640,7 @@
                   "displayname": "play()",
                   "qualified_name": "sf::SoundSource::play",
                   "access": "public",
-                  "line": 622,
+                  "line": 628,
                   "doc": "\\brief Start or resume playing the sound source\n\nThis function starts the source if it was stopped, resumes\nit if it was paused, and restarts it from the beginning if\nit was already playing.\n\n\\see `pause`, `stop`",
                   "parameters": [],
                   "return_type": {
@@ -4657,7 +4657,7 @@
                   "displayname": "pause()",
                   "qualified_name": "sf::SoundSource::pause",
                   "access": "public",
-                  "line": 633,
+                  "line": 639,
                   "doc": "\\brief Pause the sound source\n\nThis function pauses the source if it was playing,\notherwise (source already paused or stopped) it has no effect.\n\n\\see `play`, `stop`",
                   "parameters": [],
                   "return_type": {
@@ -4674,7 +4674,7 @@
                   "displayname": "stop()",
                   "qualified_name": "sf::SoundSource::stop",
                   "access": "public",
-                  "line": 645,
+                  "line": 651,
                   "doc": "\\brief Stop playing the sound source\n\nThis function stops the source if it was playing or paused,\nand does nothing if it was already stopped.\nIt also resets the playing position (unlike `pause()`).\n\n\\see `play`, `pause`",
                   "parameters": [],
                   "return_type": {
@@ -4691,7 +4691,7 @@
                   "displayname": "getStatus()",
                   "qualified_name": "sf::SoundSource::getStatus",
                   "access": "public",
-                  "line": 653,
+                  "line": 659,
                   "doc": "\\brief Get the current status of the sound (stopped, paused, playing)\n\n\\return Current status of the sound",
                   "parameters": [],
                   "return_type": {
@@ -4709,7 +4709,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Audio/SoundStream.hpp",
+      "path": "SFML/Audio/SoundStream.hpp",
       "module": "Audio",
       "declarations": [
         {
@@ -5093,7 +5093,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/BlendMode.hpp",
+      "path": "SFML/Graphics/BlendMode.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -5692,7 +5692,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/CircleShape.hpp",
+      "path": "SFML/Graphics/CircleShape.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -5897,7 +5897,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Color.hpp",
+      "path": "SFML/Graphics/Color.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -6526,7 +6526,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/ConvexShape.hpp",
+      "path": "SFML/Graphics/ConvexShape.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -6697,7 +6697,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/CoordinateType.hpp",
+      "path": "SFML/Graphics/CoordinateType.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -6751,7 +6751,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Font.hpp",
+      "path": "SFML/Graphics/Font.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -7533,7 +7533,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Glsl.hpp",
+      "path": "SFML/Graphics/Glsl.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -8201,7 +8201,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Glyph.hpp",
+      "path": "SFML/Graphics/Glyph.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -8306,7 +8306,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/GraphicsBackend.hpp",
+      "path": "SFML/Graphics/GraphicsBackend.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -8499,7 +8499,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Image.hpp",
+      "path": "SFML/Graphics/Image.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -9148,7 +9148,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/PrimitiveType.hpp",
+      "path": "SFML/Graphics/PrimitiveType.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -9242,7 +9242,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Rect.hpp",
+      "path": "SFML/Graphics/Rect.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -9562,7 +9562,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/RectangleShape.hpp",
+      "path": "SFML/Graphics/RectangleShape.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -9729,7 +9729,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/RenderStates.hpp",
+      "path": "SFML/Graphics/RenderStates.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -10071,7 +10071,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/RenderTarget.hpp",
+      "path": "SFML/Graphics/RenderTarget.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -10880,7 +10880,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/RenderTexture.hpp",
+      "path": "SFML/Graphics/RenderTexture.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -11343,7 +11343,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/RenderWindow.hpp",
+      "path": "SFML/Graphics/RenderWindow.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -11759,7 +11759,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Shader.hpp",
+      "path": "SFML/Graphics/Shader.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -13750,7 +13750,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Shape.hpp",
+      "path": "SFML/Graphics/Shape.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -14167,7 +14167,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Sprite.hpp",
+      "path": "SFML/Graphics/Sprite.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -14544,7 +14544,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/StencilMode.hpp",
+      "path": "SFML/Graphics/StencilMode.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -15005,7 +15005,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Text.hpp",
+      "path": "SFML/Graphics/Text.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -16261,7 +16261,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Texture.hpp",
+      "path": "SFML/Graphics/Texture.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -17615,7 +17615,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Transform.hpp",
+      "path": "SFML/Graphics/Transform.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -18240,7 +18240,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Transformable.hpp",
+      "path": "SFML/Graphics/Transformable.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -18597,7 +18597,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/Vertex.hpp",
+      "path": "SFML/Graphics/Vertex.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -18672,7 +18672,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/VertexArray.hpp",
+      "path": "SFML/Graphics/VertexArray.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -19031,7 +19031,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/VertexBuffer.hpp",
+      "path": "SFML/Graphics/VertexBuffer.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -19659,7 +19659,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Graphics/View.hpp",
+      "path": "SFML/Graphics/View.hpp",
       "module": "Graphics",
       "declarations": [
         {
@@ -20103,7 +20103,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/Dns.hpp",
+      "path": "SFML/Network/Dns.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -20519,7 +20519,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/Ftp.hpp",
+      "path": "SFML/Network/Ftp.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -21847,7 +21847,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/Http.hpp",
+      "path": "SFML/Network/Http.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -22724,7 +22724,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/IpAddress.hpp",
+      "path": "SFML/Network/IpAddress.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -23543,7 +23543,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/Packet.hpp",
+      "path": "SFML/Network/Packet.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -24741,7 +24741,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/Sftp.hpp",
+      "path": "SFML/Network/Sftp.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -27066,7 +27066,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/Socket.hpp",
+      "path": "SFML/Network/Socket.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -27345,7 +27345,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/SocketSelector.hpp",
+      "path": "SFML/Network/SocketSelector.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -27385,7 +27385,7 @@
                   "kind": "VAR_DECL",
                   "name": "Receive",
                   "displayname": "Receive",
-                  "qualified_name": "sf::SocketSelector::(unnamed enum at /Users/runner/work/LuaSF-AutoGenerator/LuaSF-AutoGenerator/third_party/SFML/include/SFML/Network/SocketSelector.hpp:57:5)::Receive",
+                  "qualified_name": "sf::SocketSelector::(unnamed enum)::Receive",
                   "type": {
                     "spelling": "ReadinessType",
                     "canonical": "unsigned int",
@@ -27401,7 +27401,7 @@
                   "kind": "VAR_DECL",
                   "name": "Send",
                   "displayname": "Send",
-                  "qualified_name": "sf::SocketSelector::(unnamed enum at /Users/runner/work/LuaSF-AutoGenerator/LuaSF-AutoGenerator/third_party/SFML/include/SFML/Network/SocketSelector.hpp:57:5)::Send",
+                  "qualified_name": "sf::SocketSelector::(unnamed enum)::Send",
                   "type": {
                     "spelling": "ReadinessType",
                     "canonical": "unsigned int",
@@ -27729,7 +27729,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/TcpListener.hpp",
+      "path": "SFML/Network/TcpListener.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -27878,7 +27878,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/TcpSocket.hpp",
+      "path": "SFML/Network/TcpSocket.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -28717,7 +28717,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Network/UdpSocket.hpp",
+      "path": "SFML/Network/UdpSocket.hpp",
       "module": "Network",
       "declarations": [
         {
@@ -29075,7 +29075,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/Angle.hpp",
+      "path": "SFML/System/Angle.hpp",
       "module": "System",
       "declarations": [
         {
@@ -30066,7 +30066,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/Clock.hpp",
+      "path": "SFML/System/Clock.hpp",
       "module": "System",
       "declarations": [
         {
@@ -30221,7 +30221,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/FileInputStream.hpp",
+      "path": "SFML/System/FileInputStream.hpp",
       "module": "System",
       "declarations": [
         {
@@ -30544,7 +30544,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/InputStream.hpp",
+      "path": "SFML/System/InputStream.hpp",
       "module": "System",
       "declarations": [
         {
@@ -30690,7 +30690,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/MemoryInputStream.hpp",
+      "path": "SFML/System/MemoryInputStream.hpp",
       "module": "System",
       "declarations": [
         {
@@ -30860,7 +30860,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/Sleep.hpp",
+      "path": "SFML/System/Sleep.hpp",
       "module": "System",
       "declarations": [
         {
@@ -30904,7 +30904,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/Time.hpp",
+      "path": "SFML/System/Time.hpp",
       "module": "System",
       "declarations": [
         {
@@ -32052,7 +32052,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/TimeoutWithPredicate.hpp",
+      "path": "SFML/System/TimeoutWithPredicate.hpp",
       "module": "System",
       "declarations": [
         {
@@ -32174,7 +32174,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/Vector2.hpp",
+      "path": "SFML/System/Vector2.hpp",
       "module": "System",
       "declarations": [
         {
@@ -33169,7 +33169,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/Vector3.hpp",
+      "path": "SFML/System/Vector3.hpp",
       "module": "System",
       "declarations": [
         {
@@ -34037,7 +34037,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/System/Version.hpp",
+      "path": "SFML/System/Version.hpp",
       "module": "System",
       "declarations": [
         {
@@ -34157,7 +34157,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Clipboard.hpp",
+      "path": "SFML/Window/Clipboard.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -34228,7 +34228,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Context.hpp",
+      "path": "SFML/Window/Context.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -34583,7 +34583,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/ContextSettings.hpp",
+      "path": "SFML/Window/ContextSettings.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -34940,7 +34940,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Cursor.hpp",
+      "path": "SFML/Window/Cursor.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -35471,7 +35471,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Joystick.hpp",
+      "path": "SFML/Window/Joystick.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -35907,7 +35907,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Keyboard.hpp",
+      "path": "SFML/Window/Keyboard.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -38664,7 +38664,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Mouse.hpp",
+      "path": "SFML/Window/Mouse.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -38945,7 +38945,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Sensor.hpp",
+      "path": "SFML/Window/Sensor.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -39156,7 +39156,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Touch.hpp",
+      "path": "SFML/Window/Touch.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -39275,7 +39275,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/VideoMode.hpp",
+      "path": "SFML/Window/VideoMode.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -39655,7 +39655,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/Window.hpp",
+      "path": "SFML/Window/Window.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -40427,7 +40427,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/WindowBase.hpp",
+      "path": "SFML/Window/WindowBase.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -41441,7 +41441,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/WindowEnums.hpp",
+      "path": "SFML/Window/WindowEnums.hpp",
       "module": "Window",
       "declarations": [
         {
@@ -41465,7 +41465,7 @@
                   "kind": "VAR_DECL",
                   "name": "None",
                   "displayname": "None",
-                  "qualified_name": "sf::Style::(unnamed enum at /Users/runner/work/LuaSF-AutoGenerator/LuaSF-AutoGenerator/third_party/SFML/include/SFML/Window/WindowEnums.hpp:42:1)::None",
+                  "qualified_name": "sf::Style::(unnamed enum)::None",
                   "type": {
                     "spelling": "unsigned int",
                     "canonical": "unsigned int",
@@ -41481,7 +41481,7 @@
                   "kind": "VAR_DECL",
                   "name": "Titlebar",
                   "displayname": "Titlebar",
-                  "qualified_name": "sf::Style::(unnamed enum at /Users/runner/work/LuaSF-AutoGenerator/LuaSF-AutoGenerator/third_party/SFML/include/SFML/Window/WindowEnums.hpp:42:1)::Titlebar",
+                  "qualified_name": "sf::Style::(unnamed enum)::Titlebar",
                   "type": {
                     "spelling": "unsigned int",
                     "canonical": "unsigned int",
@@ -41497,7 +41497,7 @@
                   "kind": "VAR_DECL",
                   "name": "Resize",
                   "displayname": "Resize",
-                  "qualified_name": "sf::Style::(unnamed enum at /Users/runner/work/LuaSF-AutoGenerator/LuaSF-AutoGenerator/third_party/SFML/include/SFML/Window/WindowEnums.hpp:42:1)::Resize",
+                  "qualified_name": "sf::Style::(unnamed enum)::Resize",
                   "type": {
                     "spelling": "unsigned int",
                     "canonical": "unsigned int",
@@ -41513,7 +41513,7 @@
                   "kind": "VAR_DECL",
                   "name": "Close",
                   "displayname": "Close",
-                  "qualified_name": "sf::Style::(unnamed enum at /Users/runner/work/LuaSF-AutoGenerator/LuaSF-AutoGenerator/third_party/SFML/include/SFML/Window/WindowEnums.hpp:42:1)::Close",
+                  "qualified_name": "sf::Style::(unnamed enum)::Close",
                   "type": {
                     "spelling": "unsigned int",
                     "canonical": "unsigned int",
@@ -41529,7 +41529,7 @@
                   "kind": "VAR_DECL",
                   "name": "Default",
                   "displayname": "Default",
-                  "qualified_name": "sf::Style::(unnamed enum at /Users/runner/work/LuaSF-AutoGenerator/LuaSF-AutoGenerator/third_party/SFML/include/SFML/Window/WindowEnums.hpp:42:1)::Default",
+                  "qualified_name": "sf::Style::(unnamed enum)::Default",
                   "type": {
                     "spelling": "unsigned int",
                     "canonical": "unsigned int",
@@ -41585,7 +41585,7 @@
       ]
     },
     {
-      "path": "third_party/SFML/include/SFML/Window/WindowHandle.hpp",
+      "path": "SFML/Window/WindowHandle.hpp",
       "module": "Window",
       "declarations": [
         {

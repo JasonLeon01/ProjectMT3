@@ -372,7 +372,9 @@ if(SFML_OS_LINUX OR SFML_OS_FREEBSD OR SFML_OS_OPENBSD OR SFML_OS_NETBSD)
 endif()
 target_link_libraries(sfml-window PUBLIC SFML::System)
 if(SFML_OS_EMSCRIPTEN)
-    target_link_options(sfml-window PUBLIC -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_ENABLE_GET_PROC_ADDRESS=1)
+    # The canvas and clipboard imports allocate their returned strings in Wasm memory.
+    target_link_options(sfml-window PUBLIC -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_ENABLE_GET_PROC_ADDRESS=1
+                                           "LINKER:--export=malloc")
 endif()
 
 if(SFML_BUILD_OPENGL_BACKEND)

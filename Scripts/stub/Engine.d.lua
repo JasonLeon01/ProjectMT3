@@ -239,6 +239,7 @@
 ---@field getMainConfigPath fun(appNameOverride?: string|nil): string
 ---@field getAnimationSourceRoot fun(): string
 ---@field getAnimationCacheRoot fun(appNameOverride?: string|nil): string
+---@field getAnimationCacheFingerprint fun(sourcePath: string, frameAssets: string[]): string
 ---@field assetExists fun(assetPath: string): boolean
 ---@field assetModificationTime fun(assetPath: string): number
 ---@field filterDataClassParams fun(params: table<string, any>, type: any): table<string, any>
@@ -503,6 +504,13 @@ function Engine.getAnimationSourceRoot() end
 ---@param appNameOverride? string|nil
 ---@return string
 function Engine.getAnimationCacheRoot(appNameOverride) end
+
+--- Hash an animation definition and the contents of its referenced frame
+--- images.
+---@param sourcePath string
+---@param frameAssets string[]
+---@return string
+function Engine.getAnimationCacheFingerprint(sourcePath, frameAssets) end
 
 ---@param assetPath string
 ---@return boolean
@@ -2351,6 +2359,19 @@ function Service:injectEvent(event) end
 ---@param value boolean
 ---@return nil
 function Service:setUseInjectedMouseOnly(value) end
+--- Bottom-left stick base in logical game coordinates, including portions
+--- outside the game viewport.
+---@return sf.FloatRect|nil
+function Service:getVirtualJoystickBounds() end
+--- Arm movement for the current scene. A change of state requires a fresh
+--- press.
+---@param enabled boolean
+---@return nil
+function Service:setVirtualJoystickMovementEnabled(enabled) end
+--- Active cardinal movement as a unit cell offset, or nil while neutral or
+--- blocked.
+---@return sf.Vector2i|nil
+function Service:getVirtualJoystickMoveOffset() end
 ---@return Engine.InputHintDevice
 function Service:getInputHintDevice() end
 ---@return boolean
@@ -2413,6 +2434,10 @@ function Service:isMouseButtonReleased() end
 ---@param handled boolean
 ---@return boolean
 function Service:getMouseButtonPressed(button, handled) end
+--- Window-view position of the button's unhandled press this frame.
+---@param button sf.Mouse.Button
+---@return sf.Vector2i|nil
+function Service:getMouseButtonPressedPosition(button) end
 ---@param button sf.Mouse.Button
 ---@param handled boolean
 ---@return boolean
@@ -5397,6 +5422,19 @@ function Engine.Input.injectEvent(event) end
 ---@param value boolean
 ---@return nil
 function Engine.Input.setUseInjectedMouseOnly(value) end
+--- Bottom-left stick base in logical game coordinates, including portions
+--- outside the game viewport.
+---@return sf.FloatRect|nil
+function Engine.Input.getVirtualJoystickBounds() end
+--- Arm movement for the current scene. A change of state requires a fresh
+--- press.
+---@param enabled boolean
+---@return nil
+function Engine.Input.setVirtualJoystickMovementEnabled(enabled) end
+--- Active cardinal movement as a unit cell offset, or nil while neutral or
+--- blocked.
+---@return sf.Vector2i|nil
+function Engine.Input.getVirtualJoystickMoveOffset() end
 ---@return Engine.InputHintDevice
 function Engine.Input.getInputHintDevice() end
 ---@return boolean
@@ -5459,6 +5497,10 @@ function Engine.Input.isMouseButtonReleased() end
 ---@param handled boolean
 ---@return boolean
 function Engine.Input.getMouseButtonPressed(button, handled) end
+--- Window-view position of the button's unhandled press this frame.
+---@param button sf.Mouse.Button
+---@return sf.Vector2i|nil
+function Engine.Input.getMouseButtonPressedPosition(button) end
 ---@param button sf.Mouse.Button
 ---@param handled boolean
 ---@return boolean

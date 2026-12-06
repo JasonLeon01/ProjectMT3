@@ -28,6 +28,10 @@
 #include <SFML/Audio/AudioDevice.hpp>
 #include <SFML/Audio/PlaybackDevice.hpp>
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+#include <SFML/Audio/Emscripten/WebMusic.hpp>
+#endif
+
 #ifdef SFML_SYSTEM_HARMONY
 #include <SFML/Audio/OpenHarmonyAudio.hpp>
 #include <SFML/Audio/OpenHarmonyPlaybackDevice.hpp>
@@ -175,6 +179,20 @@ ma_engine* AudioDevice::getEngine()
 
 
 ////////////////////////////////////////////////////////////
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+std::optional<int> AudioDevice::getWebPlaybackDeviceIndex()
+{
+    auto* instance = getInstance();
+    if (!instance || !instance->m_engine || !instance->m_context || !instance->m_playbackDevice ||
+        getCurrentDeviceSelection().useNull || instance->m_context->backend != ma_backend_webaudio)
+        return std::nullopt;
+
+    return instance->m_playbackDevice->webaudio.deviceIndex;
+}
+#endif
+
+
+////////////////////////////////////////////////////////////
 bool AudioDevice::reinitialize()
 {
     auto* instance = getInstance();
@@ -189,7 +207,7 @@ bool AudioDevice::reinitialize()
     for (const auto& entry : instance->m_resources)
         entry.deinitializeFunc(entry.resource);
 
-    // Destroy the old engine
+        // Destroy the old engine
 #ifdef SFML_SYSTEM_HARMONY
     // Stop the renderer/null sink before invalidating its engine callback target.
     instance->m_playbackDevice.reset();
@@ -511,6 +529,9 @@ void AudioDevice::setGlobalVolume(float volume)
 {
     // Store the volume in case no audio device exists yet
     getListenerProperties().volume = volume;
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    WebMusic::setMasterGain(volume * 0.01f);
+#endif
 
     auto* instance = getInstance();
 
@@ -886,7 +907,7 @@ bool AudioDevice::initialize()
     // ScriptProcessorNode accepts powers of two from 256 through 16384.
     playbackDeviceConfig.periodSizeInFrames = 1024;
 #else
-    playbackDeviceConfig.periodSizeInFrames = 256; // Set to 256 frames to support playing short audio clips without issues
+    playbackDeviceConfig.periodSizeInFrames = 64;
 #endif
 
     if (const auto result = ma_device_init(&*m_context, &playbackDeviceConfig, &*m_playbackDevice); result != MA_SUCCESS)

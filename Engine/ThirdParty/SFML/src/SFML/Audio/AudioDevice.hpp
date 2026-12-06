@@ -81,6 +81,11 @@ public:
     ////////////////////////////////////////////////////////////
     static ma_engine* getEngine();
 
+#ifdef SFML_SYSTEM_EMSCRIPTEN
+    // No physical output (including the null device) means no Web Audio music queue.
+    static std::optional<int> getWebPlaybackDeviceIndex();
+#endif
+
     ////////////////////////////////////////////////////////////
     /// \brief Reinitialize the audio engine and device
     ///
