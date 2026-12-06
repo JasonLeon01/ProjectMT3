@@ -1,7 +1,7 @@
 {
   "parent": "Source.MapActors.Equip",
   "attrs": {
-    "ID": "HuiMu",
+    "ID": "JingMu",
     "material": "Data/Materials/Global/Standard.json",
     "materialParameters": {
       "lightBlock": 0.24

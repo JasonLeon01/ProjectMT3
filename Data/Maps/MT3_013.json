@@ -627,27 +627,11 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Actors.BP_Fire_Left",
-        "tag": "Actors_BP_Fire_Left_default_8_10",
-        "position": [
-          8,
-          10
-        ]
-      },
-      {
         "bp": "Data.Blueprints.Actors.BP_Fire_Right",
         "tag": "Actors_BP_Fire_Right_default_9_8",
         "position": [
           9,
           8
-        ]
-      },
-      {
-        "bp": "Data.Blueprints.Actors.BP_Fire",
-        "tag": "Actors_BP_Fire_default_0_10",
-        "position": [
-          0,
-          10
         ]
       },
       {
@@ -1027,6 +1011,46 @@
           1,
           8
         ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_9_4",
+        "position": [
+          9,
+          4
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_9_1",
+        "position": [
+          9,
+          1
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_5_9",
+        "position": [
+          5,
+          9
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Left",
+        "tag": "Actors_BP_Fire_Left_default_1_9",
+        "position": [
+          1,
+          9
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_7_3",
+        "position": [
+          7,
+          3
+        ]
       }
     ]
   },
@@ -1058,6 +1082,5 @@
     "seed": 0
   },
   "panorama": "",
-  "BPClassVarChanged": {},
   "type": "map"
 }
