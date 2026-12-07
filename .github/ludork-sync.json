@@ -1,6 +1,6 @@
 {
   "engine": {
-    "upstreamSha": "5ce674399c614ad0485f2cf6a58bae1b8f18e344"
+    "upstreamSha": "48b0ebcdef375e6744b3d8babc36102a54512663"
   },
   "application": {
     "upstreamSha": "62d7bddcb9f456cf464c0503b9ee3e311619f272"
@@ -19,8 +19,5 @@
   },
   "internalStub": {
     "upstreamSha": "62d7bddcb9f456cf464c0503b9ee3e311619f272"
-  },
-  "globalShaders": {
-    "upstreamSha": "e12dcf2cec87d1cc3617d78120a56ccd5ce4f903"
   }
 }

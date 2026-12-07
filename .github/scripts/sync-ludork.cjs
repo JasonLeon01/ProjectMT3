@@ -13,7 +13,6 @@ const projectEnums = {
 const targets = [
   { stateKey: 'engine', sourceRoot: 'Game/Engine', targetRoot: 'Engine', excludedDirectories: ['ThirdParty'] },
   { stateKey: 'application', sourceRoot: 'Game/Application', targetRoot: 'Application' },
-  { stateKey: 'globalShaders', sourceRoot: 'Game/Assets/Shaders/Global', targetRoot: 'Assets/Shaders/Global' },
   { stateKey: 'global', sourceRoot: 'Game/Scripts/Global', targetRoot: 'Scripts/Global' },
   { stateKey: 'internal', sourceRoot: 'Game/Scripts/Internal', targetRoot: 'Scripts/Internal' },
   // Enums may not exist yet in the merged baseline or the project's HEAD.
@@ -50,7 +49,7 @@ async function run({ core }) {
     upstream: process.env.LUDORK_SYNC_REPOSITORY,
   });
   core.setOutput('upstream_sha', result.upstreamSha);
-  core.summary.addHeading('Ludork Engine, Application, global shaders and shared Lua sync');
+  core.summary.addHeading('Ludork Engine, Application and shared Lua sync');
   for (const target of result.results) {
     core.setOutput(`${target.stateKey}_baseline_sha`, target.baseline);
     core.summary.addHeading(target.targetRoot, 3).addTable([

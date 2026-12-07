@@ -276,10 +276,13 @@ def validate_hap(hap, project):
 def validate_standalone(project, output):
     config = json.loads((project / "Main.proj").read_text(encoding="utf-8-sig"))
     config["Cpp"] = False
+    config["IncludeServer"] = False
+    config["RunLocalServer"] = False
     config.pop("compiler", None)
     config.setdefault("packaging", {})["dev"] = False
     actual = json.loads((output / "Main.proj").read_text(encoding="utf-8"))
-    require(actual == config, "Standalone Main.proj changed settings beyond Cpp, compiler and packaging.dev")
+    require(actual == config,
+            "Standalone Main.proj changed settings beyond Cpp, IncludeServer, RunLocalServer, compiler and packaging.dev")
     require((output / ".emmyrc.json").read_bytes() == (project / ".emmyrc.json").read_bytes(),
             "Standalone EmmyLua configuration does not match the source")
 
@@ -289,7 +292,7 @@ def validate_standalone(project, output):
     for name in ("Scripts/Entry.lua", "Data/Configs/System.json", "Main.exe", "Binaries/Main.exe"):
         require((output / name).is_file(), f"Standalone project is missing {name}")
     require((output / "Scripts/stub").is_dir(), "Standalone Lua stubs are missing")
-    for name in ("Engine", "Application", "build", "bin", "Intermediate", "Cache", "Save", ".git"):
+    for name in ("Engine", "Application", "Server", "build", "bin", "Intermediate", "Cache", "Save", ".git"):
         require(not (output / name).exists(), f"Development/local directory in standalone project: {name}")
     require(not (output / "EditorCache/ProjectExport.json").exists(), "Source export state remains in Standalone project")
     print("Validated editable Standalone project and preserved project settings")
