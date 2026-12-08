@@ -1,6 +1,8 @@
 ---@meta Source.Scenes.SceneMap.MapSession
 
 ---@class Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer
+---@field preparation?         AsyncioTask
+---@field prepared?            Source.SceneComponents.SceneMapBuilder.PreparedEntry
 ---@field player               Source.MapActors.Player.Player
 ---@field targetMap            string
 ---@field targetPosition       sf.Vector2i
@@ -113,8 +115,8 @@ function MapSession.NormaliseRegionMapName(mapPath) end
 ---@return boolean
 function MapSession:_canRequestTeleporterTransfer(teleporter) end
 
----@param teleporter Source.MapActors.Teleporter.Teleporter
----@param step       integer
+---@param teleporter      Source.MapActors.Teleporter.Teleporter
+---@param step            integer
 ---@param sameCoordinate? boolean
 ---@return boolean
 function MapSession:requestFloorStep(teleporter, step, sameCoordinate) end

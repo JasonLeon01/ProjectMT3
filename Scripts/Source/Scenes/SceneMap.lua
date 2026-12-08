@@ -54,12 +54,14 @@ function Scene:enterWhenReady(enter)
         enter()
         return nil
     end
-    return asyncio.create_required_task(function ()
+    ---@async
+    local function prepareEntry()
         asyncio.sleep(0.0)
         local startMap = self.inst:getCurrentMapPath() or GameSystem.GetStartMap()
         self._preparedEntry = MapBuilder.new():prepareInitialMap(startMap)
         enter()
-    end)
+    end
+    return asyncio.create_required_task(prepareEntry)
 end
 
 function Scene:onCreate()
@@ -187,13 +189,16 @@ function Scene:onFixedTick(fixedDelta)
 end
 
 function Scene:onInput()
-    if self:isInputBlocked() or self:areMapShortcutsBlocked() then
+    if self._maps:isTransferInProgress() or self:isInputBlocked() or self:areMapShortcutsBlocked() then
         return
     end
     if Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getY(), false) and self:showMessages() then
         Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getY(), true)
     elseif Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getX(), false) and self:showHotkeys() then
         Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getX(), true)
+    end
+    if not (Input.isKeyPressed() or Input.isKeyReleased()) then
+        return
     end
     local HotKey = require("Source.Configs.HotKey")
 
