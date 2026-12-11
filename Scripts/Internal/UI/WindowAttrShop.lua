@@ -21,7 +21,7 @@ function View:init(instance)
         Price = assert(self.instance:requireControl("Price")),
         Root = assert(self.instance:requireControl("Root")),
         ShopName = assert(self.instance:requireControl("ShopName")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowAttrShop
     self.controls = controls
@@ -32,7 +32,7 @@ function View:init(instance)
         AbilityItem4 = self:own(ChildView3.new(assert(self.instance:requireAsset("AbilityItem4")))),
         AbilityItem5 = self:own(ChildView3.new(assert(self.instance:requireAsset("AbilityItem5")))),
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowAttrShop
     self.assets = assets

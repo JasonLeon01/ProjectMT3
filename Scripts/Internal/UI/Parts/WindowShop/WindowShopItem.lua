@@ -17,7 +17,7 @@ function View:init(instance)
         ItemList = assert(self.instance:requireControl("ItemList")),
         ItemScrollBox = assert(self.instance:requireControl("ItemScrollBox")),
         Root = assert(self.instance:requireControl("Root")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowShop.WindowShopItem
     self.controls = controls
@@ -37,7 +37,7 @@ function View:init(instance)
         ShopItemPlaceholder8 = self:own(ChildView3.new(assert(self.instance:requireAsset("ShopItemPlaceholder8")))),
         ShopItemPlaceholder9 = self:own(ChildView3.new(assert(self.instance:requireAsset("ShopItemPlaceholder9")))),
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.Parts.WindowShop.WindowShopItem
     self.assets = assets

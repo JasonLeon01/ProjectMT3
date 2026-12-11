@@ -11,12 +11,14 @@ View.designSize = sf.Vector2f.new(416, 240)
 
 function View:init(instance)
     UiView.init(self, instance)
-    local controls = { Root = assert(self.instance:requireControl("Root")) }
+    local controls = {
+        Root = assert(self.instance:requireControl("Root")),
+    }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowFloorTeleporter
     self.controls = controls
     local assets = {
         CommandAsset = self:own(ChildView1.new(assert(self.instance:requireAsset("CommandAsset")))),
-        PreviewAsset = self:own(ChildView2.new(assert(self.instance:requireAsset("PreviewAsset"))))
+        PreviewAsset = self:own(ChildView2.new(assert(self.instance:requireAsset("PreviewAsset")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowFloorTeleporter
     self.assets = assets

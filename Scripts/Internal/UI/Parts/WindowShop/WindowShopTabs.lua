@@ -15,13 +15,13 @@ function View:init(instance)
         Content = assert(self.instance:requireControl("Content")),
         Root = assert(self.instance:requireControl("Root")),
         Tabs = assert(self.instance:requireControl("Tabs")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowShop.WindowShopTabs
     self.controls = controls
     local assets = {
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.Parts.WindowShop.WindowShopTabs
     self.assets = assets

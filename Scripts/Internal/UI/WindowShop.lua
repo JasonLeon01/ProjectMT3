@@ -12,13 +12,15 @@ View.designSize = sf.Vector2f.new(352, 416)
 
 function View:init(instance)
     UiView.init(self, instance)
-    local controls = { Root = assert(self.instance:requireControl("Root")) }
+    local controls = {
+        Root = assert(self.instance:requireControl("Root")),
+    }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowShop
     self.controls = controls
     local assets = {
         DetailAsset = self:own(ChildView1.new(assert(self.instance:requireAsset("DetailAsset")))),
         ItemAsset = self:own(ChildView2.new(assert(self.instance:requireAsset("ItemAsset")))),
-        TabsAsset = self:own(ChildView3.new(assert(self.instance:requireAsset("TabsAsset"))))
+        TabsAsset = self:own(ChildView3.new(assert(self.instance:requireAsset("TabsAsset")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowShop
     self.assets = assets

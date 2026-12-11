@@ -16,13 +16,13 @@ function View:init(instance)
         Icon = assert(self.instance:requireControl("Icon")),
         Multiply = assert(self.instance:requireControl("Multiply")),
         Root = assert(self.instance:requireControl("Root")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowMagicDoor
     self.controls = controls
     local assets = {
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowMagicDoor
     self.assets = assets

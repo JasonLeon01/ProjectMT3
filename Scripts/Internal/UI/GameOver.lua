@@ -12,7 +12,7 @@ function View:init(instance)
     local controls = {
         Background = assert(self.instance:requireControl("Background")),
         Message = assert(self.instance:requireControl("Message")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.GameOver
     self.controls = controls

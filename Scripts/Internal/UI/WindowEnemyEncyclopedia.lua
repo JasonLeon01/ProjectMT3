@@ -24,7 +24,7 @@ function View:init(instance)
         Root = assert(self.instance:requireControl("Root")),
         SpecialList = assert(self.instance:requireControl("SpecialList")),
         SpecialScrollBox = assert(self.instance:requireControl("SpecialScrollBox")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowEnemyEncyclopedia
     self.controls = controls
@@ -41,7 +41,7 @@ function View:init(instance)
         SpecialItem2 = self:own(ChildView4.new(assert(self.instance:requireAsset("SpecialItem2")))),
         SpecialItem3 = self:own(ChildView4.new(assert(self.instance:requireAsset("SpecialItem3")))),
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowEnemyEncyclopedia
     self.assets = assets

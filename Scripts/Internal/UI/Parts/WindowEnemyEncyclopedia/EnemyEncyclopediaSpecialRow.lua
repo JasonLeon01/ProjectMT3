@@ -14,7 +14,7 @@ function View:init(instance)
         DescriptionArea = assert(self.instance:requireControl("DescriptionArea")),
         Name = assert(self.instance:requireControl("Name")),
         NameArea = assert(self.instance:requireControl("NameArea")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowEnemyEncyclopedia.EnemyEncyclopediaSpecialRow
     self.controls = controls

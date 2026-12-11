@@ -9,7 +9,9 @@ View.designSize = sf.Vector2f.new(320, 24)
 
 function View:init(instance)
     UiView.init(self, instance)
-    local controls = { Text = assert(self.instance:requireControl("Text")) }
+    local controls = {
+        Text = assert(self.instance:requireControl("Text")),
+    }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowHotkeys.HotkeyText
     self.controls = controls
     local assets = {}

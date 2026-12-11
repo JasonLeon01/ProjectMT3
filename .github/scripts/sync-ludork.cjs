@@ -10,15 +10,54 @@ const projectEnums = {
   },
 };
 
+// Each upstream root is Game/<path> with GameTemplates/MOTA/<path> overlaid.
+// Revisions before GameTemplates existed read an empty overlay.
 const targets = [
-  { stateKey: 'engine', sourceRoot: 'Game/Engine', targetRoot: 'Engine', excludedDirectories: ['ThirdParty'] },
-  { stateKey: 'application', sourceRoot: 'Game/Application', targetRoot: 'Application' },
-  { stateKey: 'global', sourceRoot: 'Game/Scripts/Global', targetRoot: 'Scripts/Global' },
-  { stateKey: 'internal', sourceRoot: 'Game/Scripts/Internal', targetRoot: 'Scripts/Internal' },
+  {
+    stateKey: 'engine',
+    sourceRoot: 'Game/Engine',
+    overlayRoot: 'GameTemplates/MOTA/Engine',
+    targetRoot: 'Engine',
+    excludedDirectories: ['ThirdParty'],
+  },
+  {
+    stateKey: 'application',
+    sourceRoot: 'Game/Application',
+    overlayRoot: 'GameTemplates/MOTA/Application',
+    targetRoot: 'Application',
+  },
+  {
+    stateKey: 'global',
+    sourceRoot: 'Game/Scripts/Global',
+    overlayRoot: 'GameTemplates/MOTA/Scripts/Global',
+    targetRoot: 'Scripts/Global',
+  },
+  {
+    stateKey: 'internal',
+    sourceRoot: 'Game/Scripts/Internal',
+    overlayRoot: 'GameTemplates/MOTA/Scripts/Internal',
+    targetRoot: 'Scripts/Internal',
+  },
   // Enums may not exist yet in the merged baseline or the project's HEAD.
-  { stateKey: 'enums', sourceRoot: 'Game/Scripts/Enums', targetRoot: 'Scripts/Enums', allowMissingRoot: true },
-  { stateKey: 'globalStub', sourceRoot: 'Game/Scripts/stub/Global', targetRoot: 'Scripts/stub/Global' },
-  { stateKey: 'internalStub', sourceRoot: 'Game/Scripts/stub/Internal', targetRoot: 'Scripts/stub/Internal' },
+  {
+    stateKey: 'enums',
+    sourceRoot: 'Game/Scripts/Enums',
+    overlayRoot: 'GameTemplates/MOTA/Scripts/Enums',
+    targetRoot: 'Scripts/Enums',
+    allowMissingRoot: true,
+  },
+  {
+    stateKey: 'globalStub',
+    sourceRoot: 'Game/Scripts/stub/Global',
+    overlayRoot: 'GameTemplates/MOTA/Scripts/stub/Global',
+    targetRoot: 'Scripts/stub/Global',
+  },
+  {
+    stateKey: 'internalStub',
+    sourceRoot: 'Game/Scripts/stub/Internal',
+    overlayRoot: 'GameTemplates/MOTA/Scripts/stub/Internal',
+    targetRoot: 'Scripts/stub/Internal',
+  },
 ].map(config => {
   const localEnums = projectEnums[config.sourceRoot];
   return {

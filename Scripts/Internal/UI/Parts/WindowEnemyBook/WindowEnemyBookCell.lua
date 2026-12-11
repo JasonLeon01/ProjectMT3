@@ -26,14 +26,14 @@ function View:init(instance)
         HPValue = assert(self.instance:requireControl("HPValue")),
         Name = assert(self.instance:requireControl("Name")),
         NameArea = assert(self.instance:requireControl("NameArea")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowEnemyBook.WindowEnemyBookCell
     self.controls = controls
     local assets = {
         Special1 = self:own(ChildView1.new(assert(self.instance:requireAsset("Special1")))),
         Special2 = self:own(ChildView1.new(assert(self.instance:requireAsset("Special2")))),
-        Special3 = self:own(ChildView1.new(assert(self.instance:requireAsset("Special3"))))
+        Special3 = self:own(ChildView1.new(assert(self.instance:requireAsset("Special3")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.Parts.WindowEnemyBook.WindowEnemyBookCell
     self.assets = assets

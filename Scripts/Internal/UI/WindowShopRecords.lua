@@ -17,14 +17,14 @@ function View:init(instance)
         Root = assert(self.instance:requireControl("Root")),
         ShopList = assert(self.instance:requireControl("ShopList")),
         ShopScrollBox = assert(self.instance:requireControl("ShopScrollBox")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowShopRecords
     self.controls = controls
     local assets = {
         ShopPlaceholder = self:own(ChildView1.new(assert(self.instance:requireAsset("ShopPlaceholder")))),
         WindowChrome = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView3.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView3.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowShopRecords
     self.assets = assets

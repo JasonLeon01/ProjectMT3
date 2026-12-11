@@ -36,7 +36,8 @@ function GameInstance:init(skipDefaultPlayer)
 
     self._currentRegion = GameSystem.GetStartRegion()
     local firstPlayer = Player.InitPlayer(GameSystem.GetStartPlayerClassPath())
-    firstPlayer:setMapPosition(GameSystem.GetStartPos())
+    local startPos = GameSystem.GetStartPos()
+    firstPlayer:setMapPosition(sf.Vector2f.new(startPos.x, startPos.y))
     GameInstanceRecords.AppendPlayer(self._players, self._playerKeys, firstPlayer)
     self._cachedMaps[GameInstanceRecords.RequirePlayerKey(firstPlayer)] = MapPath.Normalise(GameSystem.GetStartMap())
 end
@@ -233,7 +234,7 @@ function GameInstance:addPlayerByClass(playerClass, mapPath, position)
     assert(position ~= nil, "Added player position is required")
     local Player = require("Source.MapActors.Player")
     local player = Player.InitPlayer(playerClass)
-    player:setMapPosition(position)
+    player:setMapPosition(sf.Vector2f.new(position.x, position.y))
     GameInstanceRecords.AppendPlayer(self._players, self._playerKeys, player)
     self._cachedMaps[GameInstanceRecords.RequirePlayerKey(player)] = MapPath.Normalise(mapPath)
     Engine.publish(EventKey.PartyChanged, { instance = self })
@@ -262,7 +263,7 @@ function GameInstance:applyMapInfo(mapPath, position)
         self._cachedMaps[self._playerKeys[1]] = MapPath.Normalise(mapPath)
     end
     if position ~= nil then
-        self:getPlayer():setMapPosition(position)
+        self:getPlayer():setMapPosition(sf.Vector2f.new(position.x, position.y))
     end
 end
 

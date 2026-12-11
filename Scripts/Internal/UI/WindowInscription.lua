@@ -26,13 +26,13 @@ function View:init(instance)
         Word = assert(self.instance:requireControl("Word")),
         WordNextLabel = assert(self.instance:requireControl("WordNextLabel")),
         WordPreviousLabel = assert(self.instance:requireControl("WordPreviousLabel")),
-        WordRow = assert(self.instance:requireControl("WordRow"))
+        WordRow = assert(self.instance:requireControl("WordRow")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowInscription
     self.controls = controls
     local assets = {
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowInscription
     self.assets = assets

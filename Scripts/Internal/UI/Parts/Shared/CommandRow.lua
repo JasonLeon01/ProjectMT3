@@ -11,7 +11,7 @@ function View:init(instance)
     UiView.init(self, instance)
     local controls = {
         Label = assert(self.instance:requireControl("Label")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.Shared.CommandRow
     self.controls = controls

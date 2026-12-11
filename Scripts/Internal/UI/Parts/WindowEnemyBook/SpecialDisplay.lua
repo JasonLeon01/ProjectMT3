@@ -14,7 +14,7 @@ function View:init(instance)
         Icon = assert(self.instance:requireControl("Icon")),
         IconArea = assert(self.instance:requireControl("IconArea")),
         Root = assert(self.instance:requireControl("Root")),
-        Text = assert(self.instance:requireControl("Text"))
+        Text = assert(self.instance:requireControl("Text")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowEnemyBook.SpecialDisplay
     self.controls = controls

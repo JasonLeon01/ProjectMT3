@@ -12,7 +12,7 @@ function View:init(instance)
     local controls = {
         Base = assert(self.instance:requireControl("Base")),
         Root = assert(self.instance:requireControl("Root")),
-        Thumb = assert(self.instance:requireControl("Thumb"))
+        Thumb = assert(self.instance:requireControl("Thumb")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.VirtualJoystick
     self.controls = controls

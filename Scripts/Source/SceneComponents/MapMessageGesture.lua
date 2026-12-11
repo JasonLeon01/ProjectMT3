@@ -32,7 +32,7 @@ function MapMessageGesture:update()
         self._map = nil
         self._position = nil
     elseif self._map ~= nil
-        and (self._map ~= gameMap or self._position ~= self._scene:getPlayer():getMapPosition()
+        and (self._map ~= gameMap or self._position ~= self._scene:getPlayer():getMapCell()
             or Input.isTouchDragged()) then
         self:cancel()
     end
@@ -40,7 +40,7 @@ function MapMessageGesture:update()
         local position = Input.getTouchBeganPosition()
         if position ~= nil then
             local mapPosition = MapInput.GetMapPosition(gameMap, position.x, position.y)
-            if mapPosition ~= nil and mapPosition == self._scene:getPlayer():getMapPosition() then
+            if mapPosition ~= nil and mapPosition == self._scene:getPlayer():getMapCell() then
                 self._map = gameMap
                 self._position = mapPosition
             end

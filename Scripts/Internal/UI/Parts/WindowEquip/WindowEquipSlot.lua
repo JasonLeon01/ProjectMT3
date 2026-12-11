@@ -17,7 +17,7 @@ function View:init(instance)
         Root = assert(self.instance:requireControl("Root")),
         SlotList = assert(self.instance:requireControl("SlotList")),
         SlotScrollBox = assert(self.instance:requireControl("SlotScrollBox")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowEquip.WindowEquipSlot
     self.controls = controls
@@ -27,7 +27,7 @@ function View:init(instance)
         SlotPlaceholder3 = self:own(ChildView3.new(assert(self.instance:requireAsset("SlotPlaceholder3")))),
         SlotPlaceholder4 = self:own(ChildView3.new(assert(self.instance:requireAsset("SlotPlaceholder4")))),
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.Parts.WindowEquip.WindowEquipSlot
     self.assets = assets

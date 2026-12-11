@@ -16,7 +16,7 @@ function View:init(instance)
         Root = assert(self.instance:requireControl("Root")),
         Splash = assert(self.instance:requireControl("Splash")),
         SplashBackground = assert(self.instance:requireControl("SplashBackground")),
-        SplashImage = assert(self.instance:requireControl("SplashImage"))
+        SplashImage = assert(self.instance:requireControl("SplashImage")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Init
     self.controls = controls

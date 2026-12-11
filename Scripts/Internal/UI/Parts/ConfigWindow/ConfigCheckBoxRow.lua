@@ -12,7 +12,7 @@ function View:init(instance)
     local controls = {
         CheckBox = assert(self.instance:requireControl("CheckBox")),
         Label = assert(self.instance:requireControl("Label")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.ConfigWindow.ConfigCheckBoxRow
     self.controls = controls

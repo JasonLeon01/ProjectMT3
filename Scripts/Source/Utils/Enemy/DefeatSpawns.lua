@@ -38,7 +38,7 @@ local function createContext(enemy, scene)
         gameMap = gameMap,
         layerName = layerName,
         originalTag = originalTag,
-        position = enemy:getMapPosition():copy(),
+        position = enemy:getMapCell():copy(),
         reservedTags = {}
     }
 end
@@ -73,7 +73,7 @@ local function prepareActor(context, blueprintPath, kind, tagSuffix, position)
         Data.GenActorFromClassPath(blueprintPath), "Enemy " .. kind .. " Blueprint class not found: " .. blueprintPath
     )
     actor:setMapTag(reserveTag(context, tagSuffix))
-    actor:setMapPosition(position:copy())
+    actor:setMapPosition(sf.Vector2f.new(position:unpack()))
     return actor
 end
 
@@ -114,7 +114,7 @@ local function prepareDrop(context, blueprintPath, offset)
     ---@cast actor Source.MapActors.Item
     context.reservedTags[mapTag] = true
     actor:setMapTag(mapTag)
-    actor:setMapPosition(position)
+    actor:setMapPosition(sf.Vector2f.new(position:unpack()))
     return actor
 end
 
@@ -146,7 +146,7 @@ local function isPlayerOn(player, position)
     if player == nil then
         return false
     end
-    local playerPosition = player:getMapPosition()
+    local playerPosition = player:getMapCell()
     return position.x == playerPosition.x and position.y == playerPosition.y
 end
 

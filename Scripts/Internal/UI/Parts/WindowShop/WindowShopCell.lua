@@ -12,7 +12,7 @@ function View:init(instance)
     local controls = {
         Icon = assert(self.instance:requireControl("Icon")),
         Root = assert(self.instance:requireControl("Root")),
-        ValueText = assert(self.instance:requireControl("ValueText"))
+        ValueText = assert(self.instance:requireControl("ValueText")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowShop.WindowShopCell
     self.controls = controls

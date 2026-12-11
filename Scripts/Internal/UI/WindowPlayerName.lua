@@ -19,13 +19,13 @@ function View:init(instance)
         NameInput = assert(self.instance:requireControl("NameInput")),
         Prompt = assert(self.instance:requireControl("Prompt")),
         Root = assert(self.instance:requireControl("Root")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowPlayerName
     self.controls = controls
     local assets = {
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowPlayerName
     self.assets = assets

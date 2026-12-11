@@ -17,7 +17,7 @@ function View:init(instance)
         CommandList = assert(self.instance:requireControl("CommandList")),
         CommandScrollBox = assert(self.instance:requireControl("CommandScrollBox")),
         CommandWindowFrame = assert(self.instance:requireControl("CommandWindowFrame")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.Title.CommandWindow
     self.controls = controls
@@ -27,7 +27,7 @@ function View:init(instance)
         TitleCommand3 = self:own(ChildView1.new(assert(self.instance:requireAsset("TitleCommand3")))),
         TitleCommand4 = self:own(ChildView1.new(assert(self.instance:requireAsset("TitleCommand4")))),
         WindowChrome = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView3.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView3.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.Parts.Title.CommandWindow
     self.assets = assets

@@ -12,7 +12,7 @@ function View:init(instance)
     local controls = {
         Icon = assert(self.instance:requireControl("Icon")),
         Label = assert(self.instance:requireControl("Label")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowEquip.EquipSlotRow
     self.controls = controls

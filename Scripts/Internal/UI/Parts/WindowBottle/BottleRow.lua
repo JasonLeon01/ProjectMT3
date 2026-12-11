@@ -13,7 +13,7 @@ function View:init(instance)
         Count = assert(self.instance:requireControl("Count")),
         Icon = assert(self.instance:requireControl("Icon")),
         Multiply = assert(self.instance:requireControl("Multiply")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowBottle.BottleRow
     self.controls = controls

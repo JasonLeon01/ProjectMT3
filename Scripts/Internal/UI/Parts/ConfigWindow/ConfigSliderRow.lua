@@ -13,7 +13,7 @@ function View:init(instance)
         Label = assert(self.instance:requireControl("Label")),
         Root = assert(self.instance:requireControl("Root")),
         Slider = assert(self.instance:requireControl("Slider")),
-        ValueText = assert(self.instance:requireControl("ValueText"))
+        ValueText = assert(self.instance:requireControl("ValueText")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.ConfigWindow.ConfigSliderRow
     self.controls = controls

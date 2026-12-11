@@ -3,9 +3,9 @@
 
 ---@class GlobalFunctionsModule
 ---@field Components table
----@field Manager table
----@field NodeGraph table
----@field UI table
+---@field Manager    table
+---@field NodeGraph  table
+---@field UI         table
 ---@type GlobalFunctionsModule
 GlobalFunctions = {}
 
@@ -14,15 +14,15 @@ GlobalFunctions.Manager = {}
 GlobalFunctions.NodeGraph = {}
 GlobalFunctions.UI = {}
 
----@param value any
----@param valueType? any
+---@param value            any
+---@param valueType?       any
 ---@param declaringModule? any
 ---@return any
 function GlobalFunctions.Components._cloneComponentValue(value, valueType, declaringModule) end
 
 ---@param componentType any
----@param fieldName string
----@param value any
+---@param fieldName     string
+---@param value         any
 ---@return any
 function GlobalFunctions.Components._cloneComponentFieldValue(componentType, fieldName, value) end
 
@@ -43,7 +43,7 @@ function GlobalFunctions.Components.getComponentFieldDefaults(componentType) end
 function GlobalFunctions.Components.getComponentFieldMap(classValue) end
 
 ---@param componentType any
----@param data any
+---@param data          any
 ---@return any
 function GlobalFunctions.Components.componentFromData(componentType, data) end
 
@@ -51,20 +51,20 @@ function GlobalFunctions.Components.componentFromData(componentType, data) end
 ---@return table<string, any>
 function GlobalFunctions.Components.componentToData(value) end
 
----@param object any
+---@param object    any
 ---@param fieldName string
----@return any, string|nil, any
+---@return any, string | nil, any
 function GlobalFunctions.Components._getComponentFieldTarget(object, fieldName) end
 
----@param object any
----@param fieldName string
+---@param object        any
+---@param fieldName     string
 ---@param defaultValue? any
 ---@return any
 function GlobalFunctions.Components.getComponentFieldValue(object, fieldName, defaultValue) end
 
----@param object any
+---@param object    any
 ---@param fieldName string
----@param value any
+---@param value     any
 ---@return boolean
 function GlobalFunctions.Components.setComponentFieldValue(object, fieldName, value) end
 
@@ -85,25 +85,25 @@ function GlobalFunctions.Components.normaliseInstanceComponents(object) end
 function GlobalFunctions.Components.attachInstanceComponents(object) end
 
 ---@param filePath string
----@return sf.SoundBuffer|nil
+---@return sf.SoundBuffer | nil
 function GlobalFunctions.Manager.getSoundBuffer(filePath) end
 
 ---@param filename string
----@param filter? Engine.SoundFilter
----@return sf.Sound|nil
+---@param filter?  Engine.SoundFilter
+---@return sf.Sound | nil
 function GlobalFunctions.Manager.playSE(filename, filter) end
 
----@param filename string
----@param filter? Engine.SoundFilter
----@param refActor? sf.Transformable|nil
+---@param filename     string
+---@param filter?      Engine.SoundFilter
+---@param refActor?    sf.Transformable | nil
 ---@param minDistance? number
----@return sf.Sound|nil
+---@return sf.Sound | nil
 function GlobalFunctions.Manager.playVoice(filename, filter, refActor, minDistance) end
 
 ---@param musicType string
----@param filename string
----@param filter? Engine.MusicFilter
----@return sf.Music|nil
+---@param filename  string
+---@param filter?   Engine.MusicFilter
+---@return sf.Music | nil
 function GlobalFunctions.Manager.playMusic(musicType, filename, filter) end
 
 ---@return nil
@@ -117,11 +117,11 @@ function GlobalFunctions.Manager.stopVoice() end
 function GlobalFunctions.Manager.stopMusic(musicType) end
 
 ---@param filename string
----@return sf.Font|nil
+---@return sf.Font | nil
 function GlobalFunctions.Manager.loadFont(filename) end
 
 ---@param fontName string
----@return sf.Font|nil
+---@return sf.Font | nil
 function GlobalFunctions.Manager.getFont(fontName) end
 
 ---@param fontName string
@@ -139,83 +139,83 @@ function GlobalFunctions.Manager.getFontFilenameList() end
 function GlobalFunctions.Manager.hasFont(fontName) end
 
 ---@param subFolder string
----@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param filename  string
+---@param sRGB?     boolean
+---@param area?     sf.IntRect | nil
+---@param smooth?   boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadTexture(subFolder, filename, sRGB, area, smooth) end
 
 ---@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param sRGB?    boolean
+---@param area?    sf.IntRect | nil
+---@param smooth?  boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadBlock(filename, sRGB, area, smooth) end
 
 ---@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param sRGB?    boolean
+---@param area?    sf.IntRect | nil
+---@param smooth?  boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadCharacter(filename, sRGB, area, smooth) end
 
 ---@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param sRGB?    boolean
+---@param area?    sf.IntRect | nil
+---@param smooth?  boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadSystem(filename, sRGB, area, smooth) end
 
 ---@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param sRGB?    boolean
+---@param area?    sf.IntRect | nil
+---@param smooth?  boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadTileset(filename, sRGB, area, smooth) end
 
 ---@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param sRGB?    boolean
+---@param area?    sf.IntRect | nil
+---@param smooth?  boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadAutotile(filename, sRGB, area, smooth) end
 
 ---@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param sRGB?    boolean
+---@param area?    sf.IntRect | nil
+---@param smooth?  boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadFog(filename, sRGB, area, smooth) end
 
 ---@param filename string
----@param sRGB? boolean
----@param area? sf.IntRect|nil
----@param smooth? boolean
----@return sf.Texture|nil
+---@param sRGB?    boolean
+---@param area?    sf.IntRect | nil
+---@param smooth?  boolean
+---@return sf.Texture | nil
 function GlobalFunctions.Manager.loadTransition(filename, sRGB, area, smooth) end
 
----@param shaderPath string
----@param shaderType? sf.Shader.Type|nil
----@return sf.Shader|nil
+---@param shaderPath  string
+---@param shaderType? sf.Shader.Type | nil
+---@return sf.Shader | nil
 function GlobalFunctions.Manager.loadShader(shaderPath, shaderType) end
 
 ---@param vertPath string
----@param geoPath string
+---@param geoPath  string
 ---@param fragPath string
----@return sf.Shader|nil
+---@return sf.Shader | nil
 function GlobalFunctions.Manager.loadFullShaderWithGeo(vertPath, geoPath, fragPath) end
 
 ---@param vertPath string
----@param geoPath string
+---@param geoPath  string
 ---@param fragPath string
----@return sf.Shader|nil
+---@return sf.Shader | nil
 function GlobalFunctions.Manager.loadGeoShader(vertPath, geoPath, fragPath) end
 
 ---@return nil
 function GlobalFunctions.NodeGraph.initLatent() end
 
---- @brief Convert a hexadecimal colour string to `sf::Color`
+---@brief Convert a hexadecimal colour string to `sf::Color`
 ---
 --- Supported input forms are `#RRGGBB`, `$RRGGBB`, `0xRRGGBB`
 --- and `RRGGBBAA`.
@@ -225,12 +225,12 @@ function GlobalFunctions.NodeGraph.initLatent() end
 ---
 --- - @return Parsed colour value
 ---
----@param value string
+---@param value  string
 ---@param alpha? integer
 ---@return sf.Color
 function GlobalFunctions.UI.HexColor(value, alpha) end
 
---- @brief Convert an integer colour value to `sf::Color`
+---@brief Convert an integer colour value to `sf::Color`
 ---
 --- The low 24 bits are interpreted as RGB. The high 8 bits
 --- are used as alpha when non-zero, otherwise `alpha` is used.
@@ -240,7 +240,7 @@ function GlobalFunctions.UI.HexColor(value, alpha) end
 ---
 --- - @return Parsed colour value
 ---
----@param value integer
+---@param value  integer
 ---@param alpha? integer
 ---@return sf.Color
 function GlobalFunctions.UI.HexColor(value, alpha) end

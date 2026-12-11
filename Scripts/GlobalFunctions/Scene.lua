@@ -91,7 +91,7 @@ function Scene.ShowEnemyBook()
 end
 
 function Scene.ShowTutorial(key)
-    local Tutorial = require("Global.Tutorial")
+    local Tutorial = require("Source.Tutorial")
 
     return Tutorial.Show(key)
 end
@@ -217,7 +217,7 @@ function Scene.CreateActorFromBPPath(bpPath, layerName, position, tag, emitCreat
         return nil
     end
     if position ~= nil then
-        actor:setMapPosition(position)
+        actor:setMapPosition(sf.Vector2f.new(position.x, position.y))
     end
     gameMap:spawnActor(actor, layerName, emitCreateEvent)
     return actor
@@ -240,7 +240,7 @@ function Scene.CreateActorFromBPPathWithDefaults(bpPath, defaults, layerName, po
         return nil
     end
     if position ~= nil then
-        actor:setMapPosition(position)
+        actor:setMapPosition(sf.Vector2f.new(position.x, position.y))
     end
     gameMap:spawnActor(actor, layerName, emitCreateEvent)
     return actor
@@ -287,7 +287,7 @@ function Scene.ConvertSWallToYellowDoor(position)
     local wallTag = wall:getMapTag()
     assert(bool(wallTag), "SWall requires a non-empty map-placement tag")
     ---@cast wallTag string
-    local doorPosition = wall:getMapPosition():copy()
+    local doorPosition = wall:getMapCell():copy()
     scene:recordDestroyedActor(wall)
     wall:destroy()
     local doorTag = reserveDoorTag(gameMap, wallTag .. "_DoorY")
@@ -441,7 +441,7 @@ function Scene.TransferToMap(mapPath, position)
     local moveEnabled = player:getMoveEnabled()
     local anchor = position
     if anchor == nil then
-        anchor = player:getMapPosition()
+        anchor = player:getMapCell()
     end
     player:setMoveEnabled(false)
     if not scene:requestTeleporterTransfer(mapPath, anchor, moveEnabled, true, true) then

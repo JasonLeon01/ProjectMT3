@@ -56,13 +56,13 @@ function View:init(instance)
         RetreatText = assert(self.instance:requireControl("RetreatText")),
         RetreatTouchArea = assert(self.instance:requireControl("RetreatTouchArea")),
         Root = assert(self.instance:requireControl("Root")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowBattle
     self.controls = controls
     local assets = {
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowBattle
     self.assets = assets

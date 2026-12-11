@@ -4,22 +4,23 @@ local _METADATA = {
         bases = { { "Engine", "AnimSprite" } },
         attrs = { "soundEntries", "soundIndex", "playingSounds" },
         soundEntries = {
-            type = {
-                list = { "Engine", "AnimationSoundEntry" },
-            },
+            type = { list = { "Engine", "AnimationSoundEntry" } },
         },
         soundIndex = {
             type = "int",
             default = 0,
         },
         playingSounds = {
-            type = {
-                list = { "GlobalCore", "AnimationPlayingSound" },
-            },
+            type = { list = { "GlobalCore", "AnimationPlayingSound" } },
         },
         setData = {
             type = "function",
-            parameters = { "self", "animationData", self = { "GlobalCore", "Animation" }, animationData = { "Engine", "AnimationData" } },
+            parameters = {
+                "self",
+                "animationData",
+                self = { "GlobalCore", "Animation" },
+                animationData = { "Engine", "AnimationData" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -65,20 +66,14 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "view",
-                view = "sf.View",
-            },
+            ["return"] = { "view", view = "sf.View" },
             Pure = true,
         },
         getViewPosition = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "position",
-                position = "sf.Vector2f",
-            },
+            ["return"] = { "position", position = "sf.Vector2f" },
             Pure = true,
         },
         setViewPosition = {
@@ -92,10 +87,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "size",
-                size = "sf.Vector2f",
-            },
+            ["return"] = { "size", size = "sf.Vector2f" },
             Pure = true,
         },
         setViewSize = {
@@ -109,10 +101,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "rotation",
-                rotation = "sf.Angle",
-            },
+            ["return"] = { "rotation", rotation = "sf.Angle" },
             Pure = true,
         },
         setViewRotation = {
@@ -147,10 +136,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "position",
-                position = "sf.Vector2f",
-            },
+            ["return"] = { "position", position = "sf.Vector2f" },
             Pure = true,
         },
         setPosition = {
@@ -171,10 +157,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "rotation",
-                rotation = "sf.Angle",
-            },
+            ["return"] = { "rotation", rotation = "sf.Angle" },
             Pure = true,
         },
         setRotation = {
@@ -195,10 +178,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "scale",
-                scale = "sf.Vector2f",
-            },
+            ["return"] = { "scale", scale = "sf.Vector2f" },
             Pure = true,
         },
         setScale = {
@@ -219,10 +199,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "parent",
-                parent = { "Engine", "Actor" },
-            },
+            ["return"] = { "parent", parent = { "Engine", "Actor" } },
             Pure = true,
         },
         setParent = {
@@ -243,38 +220,26 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "map",
-                map = { "GlobalCore", "GameMapBase" },
-            },
+            ["return"] = { "map", map = { "GlobalCore", "GameMapBase" } },
             Pure = true,
         },
         mapPixelToCoords = {
             type = "function",
             parameters = { "self", "point", self = { "GlobalCore", "Camera" }, point = "sf.Vector2i" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Vector2f",
-            },
+            ["return"] = { "return", ["return"] = "sf.Vector2f" },
         },
         mapCoordsToPixel = {
             type = "function",
             parameters = { "self", "point", self = { "GlobalCore", "Camera" }, point = "sf.Vector2f" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Vector2i",
-            },
+            ["return"] = { "return", ["return"] = "sf.Vector2i" },
         },
         getRenderTexture = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "Camera" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "renderTexture",
-                renderTexture = "sf.RenderTexture",
-            },
+            ["return"] = { "renderTexture", renderTexture = "sf.RenderTexture" },
             Pure = true,
         },
     },
@@ -298,26 +263,17 @@ local _METADATA = {
         getScale = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         getConfiguredScale = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         getMaximumWindowedScale = {
             type = "function",
             parameters = { "gameSize", gameSize = "sf.Vector2u" },
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
             Pure = true,
         },
         setScale = {
@@ -338,19 +294,13 @@ local _METADATA = {
         isDisplayScaleConfigurable = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         getFrameRate = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
         },
         setFrameRate = {
             type = "function",
@@ -365,10 +315,7 @@ local _METADATA = {
         getAntiAliasingLevel = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
         },
         setAntiAliasingLevel = {
             type = "function",
@@ -383,10 +330,7 @@ local _METADATA = {
         getVerticalSync = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         setVerticalSync = {
             type = "function",
@@ -401,10 +345,7 @@ local _METADATA = {
         getGameSize = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Vector2u",
-            },
+            ["return"] = { "return", ["return"] = "sf.Vector2u" },
             Pure = true,
         },
         setInputMethodDisabled = {
@@ -423,13 +364,23 @@ local _METADATA = {
         },
         addItem = {
             type = "function",
-            parameters = { "self", "item", self = { "GlobalCore", "FocusGroup" }, item = { "Engine", "FunctionalBase" } },
+            parameters = {
+                "self",
+                "item",
+                self = { "GlobalCore", "FocusGroup" },
+                item = { "Engine", "FunctionalBase" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
         removeItem = {
             type = "function",
-            parameters = { "self", "item", self = { "GlobalCore", "FocusGroup" }, item = { "Engine", "FunctionalBase" } },
+            parameters = {
+                "self",
+                "item",
+                self = { "GlobalCore", "FocusGroup" },
+                item = { "Engine", "FunctionalBase" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -437,16 +388,20 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "FocusGroup" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "Engine", "FunctionalBase" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "Engine", "FunctionalBase" } } },
         },
         setNeighbor = {
             type = "function",
-            parameters = { "self", "direction", "neighbor", "transition", self = { "GlobalCore", "FocusGroup" }, direction = "string", neighbor = { "GlobalCore", "FocusGroup" }, transition = "string" },
+            parameters = {
+                "self",
+                "direction",
+                "neighbor",
+                "transition",
+                self = { "GlobalCore", "FocusGroup" },
+                direction = "string",
+                neighbor = { "GlobalCore", "FocusGroup" },
+                transition = "string",
+            },
             default = { [1] = "self", [4] = "directional" },
             ["return"] = {},
         },
@@ -454,43 +409,43 @@ local _METADATA = {
             type = "function",
             parameters = { "self", "direction", self = { "GlobalCore", "FocusGroup" }, direction = "string" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "FocusNeighbor" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "FocusNeighbor" } },
         },
         canEnter = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "FocusGroup" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         findInitialFocus = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "FocusGroup" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "FunctionalBase" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "FunctionalBase" } },
         },
         rememberFocus = {
             type = "function",
-            parameters = { "self", "element", self = { "GlobalCore", "FocusGroup" }, element = { "Engine", "FunctionalBase" } },
+            parameters = {
+                "self",
+                "element",
+                self = { "GlobalCore", "FocusGroup" },
+                element = { "Engine", "FunctionalBase" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
         moveWithin = {
             type = "function",
-            parameters = { "self", "current", "direction", self = { "GlobalCore", "FocusGroup" }, current = { "Engine", "FunctionalBase" }, direction = "string" },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "FunctionalBase" },
+            parameters = {
+                "self",
+                "current",
+                "direction",
+                self = { "GlobalCore", "FocusGroup" },
+                current = { "Engine", "FunctionalBase" },
+                direction = "string",
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { "Engine", "FunctionalBase" } },
         },
     },
     FocusManager = {
@@ -505,41 +460,55 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "FocusManager" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         isRoutingKeyboard = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "FocusManager" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         registerElement = {
             type = "function",
-            parameters = { "self", "element", self = { "GlobalCore", "FocusManager" }, element = { "Engine", "FunctionalBase" } },
+            parameters = {
+                "self",
+                "element",
+                self = { "GlobalCore", "FocusManager" },
+                element = { "Engine", "FunctionalBase" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
         unregisterElement = {
             type = "function",
-            parameters = { "self", "element", self = { "GlobalCore", "FocusManager" }, element = { "Engine", "FunctionalBase" } },
+            parameters = {
+                "self",
+                "element",
+                self = { "GlobalCore", "FocusManager" },
+                element = { "Engine", "FunctionalBase" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
         registerFocusGroup = {
             type = "function",
-            parameters = { "self", "group", self = { "GlobalCore", "FocusManager" }, group = { "GlobalCore", "FocusGroup" } },
+            parameters = {
+                "self",
+                "group",
+                self = { "GlobalCore", "FocusManager" },
+                group = { "GlobalCore", "FocusGroup" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
         unregisterFocusGroup = {
             type = "function",
-            parameters = { "self", "group", self = { "GlobalCore", "FocusManager" }, group = { "GlobalCore", "FocusGroup" } },
+            parameters = {
+                "self",
+                "group",
+                self = { "GlobalCore", "FocusManager" },
+                group = { "GlobalCore", "FocusGroup" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -547,19 +516,18 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "FocusManager" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "FunctionalBase" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "FunctionalBase" } },
         },
         setFocus = {
             type = "function",
-            parameters = { "self", "element", self = { "GlobalCore", "FocusManager" }, element = { "Engine", "FunctionalBase" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
+            parameters = {
+                "self",
+                "element",
+                self = { "GlobalCore", "FocusManager" },
+                element = { "Engine", "FunctionalBase" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         clearFocus = {
             type = "function",
@@ -575,58 +543,74 @@ local _METADATA = {
         },
         shouldDispatchKeyboardTo = {
             type = "function",
-            parameters = { "self", "element", self = { "GlobalCore", "FocusManager" }, element = { "Engine", "FunctionalBase" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
+            parameters = {
+                "self",
+                "element",
+                self = { "GlobalCore", "FocusManager" },
+                element = { "Engine", "FunctionalBase" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         isFocused = {
             type = "function",
-            parameters = { "self", "element", self = { "GlobalCore", "FocusManager" }, element = { "Engine", "FunctionalBase" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
+            parameters = {
+                "self",
+                "element",
+                self = { "GlobalCore", "FocusManager" },
+                element = { "Engine", "FunctionalBase" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         isCursorFocusOwner = {
             type = "function",
-            parameters = { "self", "element", self = { "GlobalCore", "FocusManager" }, element = { "Engine", "FunctionalBase" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
+            parameters = {
+                "self",
+                "element",
+                self = { "GlobalCore", "FocusManager" },
+                element = { "Engine", "FunctionalBase" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         requestDirectionalMove = {
             type = "function",
-            parameters = { "self", "element", "direction", self = { "GlobalCore", "FocusManager" }, element = { "Engine", "FunctionalBase" }, direction = "string" },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
+            parameters = {
+                "self",
+                "element",
+                "direction",
+                self = { "GlobalCore", "FocusManager" },
+                element = { "Engine", "FunctionalBase" },
+                direction = "string",
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         moveFocus = {
             type = "function",
-            parameters = { "self", "direction", "source", self = { "GlobalCore", "FocusManager" }, direction = "string", source = { "Engine", "FunctionalBase" } },
+            parameters = {
+                "self",
+                "direction",
+                "source",
+                self = { "GlobalCore", "FocusManager" },
+                direction = "string",
+                source = { "Engine", "FunctionalBase" },
+            },
             default = { [1] = "self" },
             defaultUnset = { "source" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         activateGroup = {
             type = "function",
-            parameters = { "self", "group", self = { "GlobalCore", "FocusManager" }, group = { "GlobalCore", "FocusGroup" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
+            parameters = {
+                "self",
+                "group",
+                self = { "GlobalCore", "FocusManager" },
+                group = { "GlobalCore", "FocusGroup" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
         },
     },
     FocusNeighbor = {
@@ -642,7 +626,12 @@ local _METADATA = {
         attrs = {},
         applyFromMapData = {
             type = "function",
-            parameters = { "self", "settings", self = { "GlobalCore", "FogController" }, settings = { "Engine", "MapFogSettings" } },
+            parameters = {
+                "self",
+                "settings",
+                self = { "GlobalCore", "FogController" },
+                settings = { "Engine", "MapFogSettings" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -656,10 +645,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "FogController" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "MapFogSettings" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "MapFogSettings" } },
             Pure = true,
         },
     },
@@ -667,43 +653,24 @@ local _METADATA = {
         attrs = {},
         generateDataFromMap = {
             type = "function",
-            parameters = { "self", "size", "materialMap", "smooth", self = { "GlobalCore", "GameMapBase" }, size = "sf.Vector2u", materialMap = {
-                list = {
-                    list = {
-                        union = { "bool", "float" },
-                    },
-                },
-            }, smooth = "bool" },
+            parameters = {
+                "self",
+                "size",
+                "materialMap",
+                "smooth",
+                self = { "GlobalCore", "GameMapBase" },
+                size = "sf.Vector2u",
+                materialMap = { list = { list = { union = { "bool", "float" } } } },
+                smooth = "bool",
+            },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Texture",
-            },
-        },
-        findPathExt = {
-            type = "function",
-            parameters = { "self", "start", "goal", "size", "movingActor", "excludedAnchors", self = { "GlobalCore", "GameMapBase" }, start = "sf.Vector2i", goal = "sf.Vector2i", size = "sf.Vector2u", movingActor = { "Engine", "Actor" }, excludedAnchors = {
-                list = "sf.Vector2i",
-            } },
-            default = { [1] = "self", [6] = {} },
-            defaultUnset = { "start", "goal", "size", "movingActor" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "PathResult" },
-            },
+            ["return"] = { "return", ["return"] = "sf.Texture" },
         },
         rebuildPassabilityCache = {
             type = "function",
             parameters = { "self", "size", self = { "GlobalCore", "GameMapBase" }, size = "sf.Vector2u" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = {
-                    list = "bool",
-                },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { list = "bool" } } },
         },
         updateActorOccupancy = {
             type = "function",
@@ -715,59 +682,72 @@ local _METADATA = {
             type = "function",
             parameters = { "self", "x", "y", self = { "GlobalCore", "GameMapBase" }, x = "int", y = "int" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "Engine", "Actor" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "Engine", "Actor" } } },
         },
         getActorsInRange = {
             type = "function",
-            parameters = { "self", "x", "y", "radius", self = { "GlobalCore", "GameMapBase" }, x = "int", y = "int", radius = "int" },
+            parameters = {
+                "self",
+                "x",
+                "y",
+                "radius",
+                self = { "GlobalCore", "GameMapBase" },
+                x = "int",
+                y = "int",
+                radius = "int",
+            },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "Engine", "Actor" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "Engine", "Actor" } } },
         },
         getCollisionAt = {
             type = "function",
-            parameters = { "self", "x", "y", "selfActor", self = { "GlobalCore", "GameMapBase" }, x = "int", y = "int", selfActor = { "Engine", "Actor" } },
+            parameters = {
+                "self",
+                "x",
+                "y",
+                "selfActor",
+                self = { "GlobalCore", "GameMapBase" },
+                x = "int",
+                y = "int",
+                selfActor = { "Engine", "Actor" },
+            },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "Engine", "Actor" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "Engine", "Actor" } } },
         },
         getOverlapsAt = {
             type = "function",
-            parameters = { "self", "x", "y", "selfActor", self = { "GlobalCore", "GameMapBase" }, x = "int", y = "int", selfActor = { "Engine", "Actor" } },
+            parameters = {
+                "self",
+                "x",
+                "y",
+                "selfActor",
+                self = { "GlobalCore", "GameMapBase" },
+                x = "int",
+                y = "int",
+                selfActor = { "Engine", "Actor" },
+            },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "Engine", "Actor" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "Engine", "Actor" } } },
         },
         setTilemap = {
             type = "function",
-            parameters = { "self", "tilemap", self = { "GlobalCore", "GameMapBase" }, tilemap = { "Engine", "Tilemap" } },
+            parameters = {
+                "self",
+                "tilemap",
+                self = { "GlobalCore", "GameMapBase" },
+                tilemap = { "Engine", "Tilemap" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
         syncActorsRef = {
             type = "function",
-            parameters = { "self", "actors", self = { "GlobalCore", "GameMapBase" }, actors = {
-                dict = {
-                    list = { "Engine", "Actor" },
-                },
-            } },
+            parameters = {
+                "self",
+                "actors",
+                self = { "GlobalCore", "GameMapBase" },
+                actors = { dict = { list = { "Engine", "Actor" } } },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -788,49 +768,22 @@ local _METADATA = {
             type = "function",
             parameters = { "self", "position", self = { "GlobalCore", "GameMapBase" }, position = "sf.Vector2i" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         isActorVisibleOnMap = {
             type = "function",
             parameters = { "self", "actor", self = { "GlobalCore", "GameMapBase" }, actor = { "Engine", "Actor" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         getVisibilityRevision = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "GameMapBase" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
             Pure = true,
-        },
-    },
-    PathResult = {
-        attrs = { "offsets", "points", "route" },
-        offsets = {
-            type = {
-                list = "sf.Vector2i",
-            },
-        },
-        points = {
-            type = {
-                list = "sf.Vector2i",
-            },
-        },
-        route = {
-            type = {
-                list = "sf.Vector2i",
-            },
         },
     },
     AbilitySystemComponent = {
@@ -839,61 +792,51 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "AbilitySystemComponent" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "any",
-            },
+            ["return"] = { "return", ["return"] = "any" },
             Pure = true,
         },
         getAttributeSet = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "AbilitySystemComponent" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "AttributeSet" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "AttributeSet" } },
             Pure = true,
         },
         getNumericAttribute = {
             type = "function",
             parameters = { "self", "name", self = { "GlobalCore", "AbilitySystemComponent" }, name = "string" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                union = { "int", "float" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { union = { "int", "float" } } },
             Pure = true,
         },
         getNumericAttributeBase = {
             type = "function",
             parameters = { "self", "name", self = { "GlobalCore", "AbilitySystemComponent" }, name = "string" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                union = { "int", "float" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { union = { "int", "float" } } },
             Pure = true,
         },
         setNumericAttributeBase = {
             type = "function",
-            parameters = { "self", "name", "value", self = { "GlobalCore", "AbilitySystemComponent" }, name = "string", value = {
-                union = { "int", "float" },
-            } },
+            parameters = {
+                "self",
+                "name",
+                "value",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                name = "string",
+                value = { union = { "int", "float" } },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
         setNumericAttributeBases = {
             type = "function",
-            parameters = { "self", "values", self = { "GlobalCore", "AbilitySystemComponent" }, values = {
-                dict = {
-                    union = { "int", "float" },
-                },
-            } },
+            parameters = {
+                "self",
+                "values",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                values = { dict = { union = { "int", "float" } } },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -901,39 +844,52 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "AbilitySystemComponent" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                dict = {
-                    union = { "int", "float" },
-                },
-            },
-            },
+            ["return"] = { "return", ["return"] = { dict = { union = { "int", "float" } } } },
             Pure = true,
         },
         addAttributeChangeListener = {
             type = "function",
-            parameters = { "self", "name", "callback", "params", self = { "GlobalCore", "AbilitySystemComponent" }, name = "string", callback = "function", params = "any[]" },
+            parameters = {
+                "self",
+                "name",
+                "callback",
+                "params",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                name = "string",
+                callback = "function",
+                params = "any[]",
+            },
             default = { [1] = "self", [4] = {} },
             defaultUnset = { "name", "callback" },
             ["return"] = {},
         },
         setNumericAttributeConstraint = {
             type = "function",
-            parameters = { "self", "name", "callback", self = { "GlobalCore", "AbilitySystemComponent" }, name = "string", callback = "function" },
+            parameters = {
+                "self",
+                "name",
+                "callback",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                name = "string",
+                callback = "function",
+            },
             default = { [1] = "self" },
             defaultUnset = { "callback" },
             ["return"] = {},
         },
         giveAbility = {
             type = "function",
-            parameters = { "self", "ability", "sourceKey", self = { "GlobalCore", "AbilitySystemComponent" }, ability = { "GlobalCore", "GameplayAbility" }, sourceKey = "any" },
+            parameters = {
+                "self",
+                "ability",
+                "sourceKey",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                ability = { "GlobalCore", "GameplayAbility" },
+                sourceKey = "any",
+            },
             default = { [1] = "self" },
             defaultUnset = { "sourceKey" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "GameplayAbilitySpec" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "GameplayAbilitySpec" } },
         },
         removeAbilitiesBySource = {
             type = "function",
@@ -943,106 +899,99 @@ local _METADATA = {
         },
         tryActivateAbility = {
             type = "function",
-            parameters = { "self", "abilityID", "eventData", self = { "GlobalCore", "AbilitySystemComponent" }, abilityID = "string", eventData = { "GlobalCore", "GameplayEventData" } },
+            parameters = {
+                "self",
+                "abilityID",
+                "eventData",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                abilityID = "string",
+                eventData = { "GlobalCore", "GameplayEventData" },
+            },
             default = { [1] = "self" },
             defaultUnset = { "eventData" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "GameplayAbilityResult" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "GameplayAbilityResult" } },
         },
         getGameplayEventAbilities = {
             type = "function",
             parameters = { "self", "eventTag", self = { "GlobalCore", "AbilitySystemComponent" }, eventTag = "string" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "GlobalCore", "GameplayAbilitySpec" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "GlobalCore", "GameplayAbilitySpec" } } },
             Pure = true,
         },
         handleGameplayEvent = {
             type = "function",
-            parameters = { "self", "eventData", self = { "GlobalCore", "AbilitySystemComponent" }, eventData = { "GlobalCore", "GameplayEventData" } },
+            parameters = {
+                "self",
+                "eventData",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                eventData = { "GlobalCore", "GameplayEventData" },
+            },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "GlobalCore", "GameplayAbilityResult" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "GlobalCore", "GameplayAbilityResult" } } },
         },
         applyGameplayEffectSpec = {
             type = "function",
-            parameters = { "self", "spec", self = { "GlobalCore", "AbilitySystemComponent" }, spec = { "GlobalCore", "GameplayEffectSpec" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "int",
+            parameters = {
+                "self",
+                "spec",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                spec = { "GlobalCore", "GameplayEffectSpec" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "int" },
         },
         validateGameplayEffectSpec = {
             type = "function",
-            parameters = { "self", "spec", self = { "GlobalCore", "AbilitySystemComponent" }, spec = { "GlobalCore", "GameplayEffectSpec" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
+            parameters = {
+                "self",
+                "spec",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                spec = { "GlobalCore", "GameplayEffectSpec" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         removeActiveGameplayEffect = {
             type = "function",
-            parameters = { "self", "handle", "stacks", self = { "GlobalCore", "AbilitySystemComponent" }, handle = "int", stacks = "int" },
+            parameters = {
+                "self",
+                "handle",
+                "stacks",
+                self = { "GlobalCore", "AbilitySystemComponent" },
+                handle = "int",
+                stacks = "int",
+            },
             default = { [1] = "self" },
             defaultUnset = { "stacks" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         getActiveEffectStacks = {
             type = "function",
             parameters = { "self", "effectID", self = { "GlobalCore", "AbilitySystemComponent" }, effectID = "string" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
             Pure = true,
         },
         getActiveGameplayEffects = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "AbilitySystemComponent" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = { "GlobalCore", "ActiveGameplayEffect" },
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = { "GlobalCore", "ActiveGameplayEffect" } } },
             Pure = true,
         },
         hasMatchingGameplayTag = {
             type = "function",
             parameters = { "self", "tag", self = { "GlobalCore", "AbilitySystemComponent" }, tag = "string" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         getRevision = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "AbilitySystemComponent" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
             Pure = true,
         },
     },
@@ -1064,9 +1013,7 @@ local _METADATA = {
             default = 0,
         },
         grantedAbilitySpecs = {
-            type = {
-                list = { "GlobalCore", "GameplayAbilitySpec" },
-            },
+            type = { list = { "GlobalCore", "GameplayAbilitySpec" } },
         },
     },
     AttributeSet = {
@@ -1075,22 +1022,14 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "AttributeSet" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = "string",
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = "string" } },
             Pure = true,
         },
         getAttributeSchema = {
             type = "function",
             parameters = { "self", "name", self = { "GlobalCore", "AttributeSet" }, name = "string" },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "AttributeSchema" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "AttributeSchema" } },
             Pure = true,
         },
     },
@@ -1113,53 +1052,57 @@ local _METADATA = {
             default = 0.0,
         },
         abilityTags = {
-            type = {
-                list = "string",
-            },
+            type = { list = "string" },
         },
         requiredTags = {
-            type = {
-                list = "string",
-            },
+            type = { list = "string" },
         },
         blockedTags = {
-            type = {
-                list = "string",
-            },
+            type = { list = "string" },
         },
         triggerTags = {
-            type = {
-                list = "string",
-            },
+            type = { list = "string" },
         },
         canActivate = {
             type = "function",
-            parameters = { "self", "abilitySystem", "eventData", self = { "GlobalCore", "GameplayAbility" }, abilitySystem = { "GlobalCore", "AbilitySystemComponent" }, eventData = { "GlobalCore", "GameplayEventData" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "GameplayAbilityResult" },
+            parameters = {
+                "self",
+                "abilitySystem",
+                "eventData",
+                self = { "GlobalCore", "GameplayAbility" },
+                abilitySystem = { "GlobalCore", "AbilitySystemComponent" },
+                eventData = { "GlobalCore", "GameplayEventData" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "GameplayAbilityResult" } },
             Pure = true,
         },
         calculate = {
             type = "function",
-            parameters = { "self", "abilitySystem", "eventData", self = { "GlobalCore", "GameplayAbility" }, abilitySystem = { "GlobalCore", "AbilitySystemComponent" }, eventData = { "GlobalCore", "GameplayEventData" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "GameplayAbilityResult" },
+            parameters = {
+                "self",
+                "abilitySystem",
+                "eventData",
+                self = { "GlobalCore", "GameplayAbility" },
+                abilitySystem = { "GlobalCore", "AbilitySystemComponent" },
+                eventData = { "GlobalCore", "GameplayEventData" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "GameplayAbilityResult" } },
             Pure = true,
         },
         activate = {
             type = "function",
-            parameters = { "self", "abilitySystem", "eventData", self = { "GlobalCore", "GameplayAbility" }, abilitySystem = { "GlobalCore", "AbilitySystemComponent" }, eventData = { "GlobalCore", "GameplayEventData" } },
-            default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "GameplayAbilityResult" },
+            parameters = {
+                "self",
+                "abilitySystem",
+                "eventData",
+                self = { "GlobalCore", "GameplayAbility" },
+                abilitySystem = { "GlobalCore", "AbilitySystemComponent" },
+                eventData = { "GlobalCore", "GameplayEventData" },
             },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "GameplayAbilityResult" } },
         },
     },
     GameplayAbilityResult = {
@@ -1169,37 +1112,25 @@ local _METADATA = {
             default = false,
         },
         code = {
-            type = {
-                union = { "string", "int" },
-            },
+            type = { union = { "string", "int" } },
         },
         data = {
             type = "any",
         },
         Success = {
             type = "function",
-            parameters = { "code", "data", code = {
-                union = { "string", "int" },
-            }, data = "any" },
-            default = {  },
+            parameters = { "code", "data", code = { union = { "string", "int" } }, data = "any" },
+            default = {},
             defaultUnset = { "code", "data" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "GameplayAbilityResult" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "GameplayAbilityResult" } },
             Pure = true,
         },
         Failure = {
             type = "function",
-            parameters = { "code", "data", code = {
-                union = { "string", "int" },
-            }, data = "any" },
-            default = {  },
+            parameters = { "code", "data", code = { union = { "string", "int" } }, data = "any" },
+            default = {},
             defaultUnset = { "data" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "GameplayAbilityResult" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "GameplayAbilityResult" } },
             Pure = true,
         },
     },
@@ -1230,19 +1161,13 @@ local _METADATA = {
             default = "None",
         },
         modifiers = {
-            type = {
-                list = { "GlobalCore", "GameplayModifier" },
-            },
+            type = { list = { "GlobalCore", "GameplayModifier" } },
         },
         grantedTags = {
-            type = {
-                list = "string",
-            },
+            type = { list = "string" },
         },
         grantedAbilities = {
-            type = {
-                list = { "GlobalCore", "GameplayAbility" },
-            },
+            type = { list = { "GlobalCore", "GameplayAbility" } },
         },
         data = {
             type = "any",
@@ -1288,14 +1213,10 @@ local _METADATA = {
             type = "string",
         },
         magnitude = {
-            type = {
-                union = { "int", "float", "function" },
-            },
+            type = { union = { "int", "float", "function" } },
         },
         minimum = {
-            type = {
-                union = { "int", "float" },
-            },
+            type = { union = { "int", "float" } },
         },
     },
     Graphics = {
@@ -1303,10 +1224,7 @@ local _METADATA = {
         getMaximumRenderScale = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         setMaximumRenderScale = {
             type = "function",
@@ -1321,10 +1239,7 @@ local _METADATA = {
         getLightingRenderScale = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         setLightingRenderScale = {
             type = "function",
@@ -1349,51 +1264,45 @@ local _METADATA = {
         getCanvas = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "sf.RenderTexture",
-            },
+            ["return"] = { "return", ["return"] = "sf.RenderTexture" },
             Pure = true,
         },
         draw = {
             type = "function",
             parameters = { "drawable", "shader", drawable = "sf.Drawable", shader = "sf.Shader" },
-            default = {  },
+            default = {},
             defaultUnset = { "shader" },
             ["return"] = {},
         },
         addGraphicsShader = {
             type = "function",
-            parameters = { "shader", "uniforms", shader = "sf.Shader", uniforms = {
-                dict = {
-                    union = {
-                        "float",
-                        "int",
-                        "bool",
-                        "sf.Vector2f",
-                        "sf.Vector3f",
-                        "sf.Glsl.Vec4",
-                        "sf.Vector2i",
-                        "sf.Vector3i",
-                        "sf.Glsl.Ivec4",
-                        "sf.Color",
-                        "sf.Texture",
-                        {
-                            list = "float",
-                        },
-                        {
-                            list = "sf.Vector2f",
-                        },
-                        {
-                            list = "sf.Vector3f",
-                        },
-                        {
-                            list = "sf.Glsl.Vec4",
+            parameters = {
+                "shader",
+                "uniforms",
+                shader = "sf.Shader",
+                uniforms = {
+                    dict = {
+                        union = {
+                            "float",
+                            "int",
+                            "bool",
+                            "sf.Vector2f",
+                            "sf.Vector3f",
+                            "sf.Glsl.Vec4",
+                            "sf.Vector2i",
+                            "sf.Vector3i",
+                            "sf.Glsl.Ivec4",
+                            "sf.Color",
+                            "sf.Texture",
+                            { list = "float" },
+                            { list = "sf.Vector2f" },
+                            { list = "sf.Vector3f" },
+                            { list = "sf.Glsl.Vec4" },
                         },
                     },
                 },
-            } },
-            default = {  },
+            },
+            default = {},
             defaultUnset = { "uniforms" },
             ["return"] = {},
         },
@@ -1418,10 +1327,7 @@ local _METADATA = {
         load = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Shader",
-            },
+            ["return"] = { "return", ["return"] = "sf.Shader" },
         },
         bindLighting = {
             type = "function",
@@ -1453,42 +1359,16 @@ local _METADATA = {
             default = { [1] = "self" },
             ["return"] = {
                 "return",
-                ["return"] = {
-                dict = {
-                    union = {
-                        {
-                            list = "float",
-                        },
-                        {
-                            list = "int",
-                        },
-                        "float",
-                        "int",
-                    },
-                },
-            },
+                ["return"] = { dict = { union = { { list = "float" }, { list = "int" }, "float", "int" } } },
             },
         },
         fromDict = {
             type = "function",
-            parameters = { "data", data = {
-                dict = {
-                    union = {
-                        {
-                            list = "float",
-                        },
-                        {
-                            list = "int",
-                        },
-                        "float",
-                        "int",
-                    },
-                },
-            } },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "Light" },
+            parameters = {
+                "data",
+                data = { dict = { union = { { list = "float" }, { list = "int" }, "float", "int" } } },
             },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "Light" } },
         },
     },
     AudioManager = {
@@ -1496,10 +1376,7 @@ local _METADATA = {
         getMusicOn = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         setMusicOn = {
             type = "function",
@@ -1514,10 +1391,7 @@ local _METADATA = {
         getSoundOn = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         setSoundOn = {
             type = "function",
@@ -1532,10 +1406,7 @@ local _METADATA = {
         getVoiceOn = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         setVoiceOn = {
             type = "function",
@@ -1550,10 +1421,7 @@ local _METADATA = {
         getMusicVolume = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         setMusicVolume = {
             type = "function",
@@ -1568,10 +1436,7 @@ local _METADATA = {
         getSoundVolume = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         setSoundVolume = {
             type = "function",
@@ -1586,10 +1451,7 @@ local _METADATA = {
         getVoiceVolume = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         setVoiceVolume = {
             type = "function",
@@ -1604,20 +1466,21 @@ local _METADATA = {
         loadSound = {
             type = "function",
             parameters = { "filePath", filePath = "string" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.SoundBuffer",
-            },
+            ["return"] = { "return", ["return"] = "sf.SoundBuffer" },
         },
         playSound = {
             type = "function",
-            parameters = { "filePath", "filter", "parent", filePath = "string", filter = { "Engine", "SoundFilter" }, parent = "sf.Transformable" },
-            default = {  },
-            defaultUnset = { "filter", "parent" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Sound",
+            parameters = {
+                "filePath",
+                "filter",
+                "parent",
+                filePath = "string",
+                filter = { "Engine", "SoundFilter" },
+                parent = "sf.Transformable",
             },
+            default = {},
+            defaultUnset = { "filter", "parent" },
+            ["return"] = { "return", ["return"] = "sf.Sound" },
         },
         setSoundParent = {
             type = "function",
@@ -1626,29 +1489,46 @@ local _METADATA = {
         },
         playVoice = {
             type = "function",
-            parameters = { "filePath", "filter", "refActor", "minDistance", filePath = "string", filter = { "Engine", "SoundFilter" }, refActor = "sf.Transformable", minDistance = "float" },
+            parameters = {
+                "filePath",
+                "filter",
+                "refActor",
+                "minDistance",
+                filePath = "string",
+                filter = { "Engine", "SoundFilter" },
+                refActor = "sf.Transformable",
+                minDistance = "float",
+            },
             default = { [4] = 64.0 },
             defaultUnset = { "filter", "refActor" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Sound",
-            },
+            ["return"] = { "return", ["return"] = "sf.Sound" },
         },
         setVoiceRefActor = {
             type = "function",
-            parameters = { "voice", "refActor", "minDistance", voice = "sf.Sound", refActor = "sf.Transformable", minDistance = "float" },
+            parameters = {
+                "voice",
+                "refActor",
+                "minDistance",
+                voice = "sf.Sound",
+                refActor = "sf.Transformable",
+                minDistance = "float",
+            },
             default = { [3] = 64.0 },
             ["return"] = {},
         },
         playMusic = {
             type = "function",
-            parameters = { "musicType", "filePath", "filter", musicType = "string", filePath = "string", filter = { "Engine", "MusicFilter" } },
-            default = {  },
-            defaultUnset = { "filter" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Music",
+            parameters = {
+                "musicType",
+                "filePath",
+                "filter",
+                musicType = "string",
+                filePath = "string",
+                filter = { "Engine", "MusicFilter" },
             },
+            default = {},
+            defaultUnset = { "filter" },
+            ["return"] = { "return", ["return"] = "sf.Music" },
         },
         stopSound = {
             type = "function",
@@ -1708,10 +1588,7 @@ local _METADATA = {
         getMemory = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
         },
     },
     FontManager = {
@@ -1719,122 +1596,98 @@ local _METADATA = {
         load = {
             type = "function",
             parameters = { "filePath", filePath = "string" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Font",
-            },
+            ["return"] = { "return", ["return"] = "sf.Font" },
         },
         getFont = {
             type = "function",
             parameters = { "fontName", fontName = "string" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Font",
-            },
+            ["return"] = { "return", ["return"] = "sf.Font" },
         },
         getFontFilename = {
             type = "function",
             parameters = { "fontName", fontName = "string" },
-            ["return"] = {
-                "return",
-                ["return"] = "string",
-            },
+            ["return"] = { "return", ["return"] = "string" },
         },
         getFontList = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = "string",
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = "string" } },
         },
         getFontFilenameList = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = "string",
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = "string" } },
         },
         hasFont = {
             type = "function",
             parameters = { "fontName", fontName = "string" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         getMemory = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
         },
     },
     ShaderManager = {
         attrs = {},
         load = {
             type = "function",
-            parameters = { "shaderPath", "shaderType", shaderPath = "string", shaderType = {
-                enum = "Enums.sf.Shader.Type",
-            } },
-            default = {  },
-            defaultUnset = { "shaderType" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Shader",
+            parameters = {
+                "shaderPath",
+                "shaderType",
+                shaderPath = "string",
+                shaderType = { enum = "Enums.sf.Shader.Type" },
             },
+            default = {},
+            defaultUnset = { "shaderType" },
+            ["return"] = { "return", ["return"] = "sf.Shader" },
         },
         loadFull = {
             type = "function",
             parameters = { "vertPath", "fragPath", vertPath = "string", fragPath = "string" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Shader",
-            },
+            ["return"] = { "return", ["return"] = "sf.Shader" },
         },
         loadFullShaderWithGeo = {
             type = "function",
-            parameters = { "vertPath", "geoPath", "fragPath", vertPath = "string", geoPath = "string", fragPath = "string" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Shader",
+            parameters = {
+                "vertPath",
+                "geoPath",
+                "fragPath",
+                vertPath = "string",
+                geoPath = "string",
+                fragPath = "string",
             },
+            ["return"] = { "return", ["return"] = "sf.Shader" },
         },
         getMemory = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
         },
     },
     TextureManager = {
         attrs = {},
         load = {
             type = "function",
-            parameters = { "filePath", "sRGB", "area", "smooth", filePath = "string", sRGB = "bool", area = "sf.IntRect", smooth = "bool" },
+            parameters = {
+                "filePath",
+                "sRGB",
+                "area",
+                "smooth",
+                filePath = "string",
+                sRGB = "bool",
+                area = "sf.IntRect",
+                smooth = "bool",
+            },
             default = { [2] = false, [4] = false },
             defaultUnset = { "area" },
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Texture",
-            },
+            ["return"] = { "return", ["return"] = "sf.Texture" },
         },
         getMemory = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "int",
-            },
+            ["return"] = { "return", ["return"] = "int" },
         },
     },
     TimeManager = {
@@ -1842,26 +1695,17 @@ local _METADATA = {
         getCurrentTime = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Time",
-            },
+            ["return"] = { "return", ["return"] = "sf.Time" },
         },
         getDeltaTime = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "sf.Time",
-            },
+            ["return"] = { "return", ["return"] = "sf.Time" },
         },
         getSpeed = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "float",
-            },
+            ["return"] = { "return", ["return"] = "float" },
         },
         setSpeed = {
             type = "function",
@@ -1878,9 +1722,7 @@ local _METADATA = {
             type = "function",
         },
         params = {
-            type = {
-                list = "any",
-            },
+            type = { list = "any" },
         },
         blocking = {
             type = "bool",
@@ -1889,19 +1731,13 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "TimerEntry" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
         },
         isCancelled = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "TimerEntry" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         cancel = {
@@ -1932,19 +1768,13 @@ local _METADATA = {
         isActive = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         getPath = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "string",
-            },
+            ["return"] = { "return", ["return"] = "string" },
             Pure = true,
         },
     },
@@ -1954,21 +1784,26 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "SceneBase" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "UIManager" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "UIManager" } },
             Pure = true,
         },
         addTimer = {
             type = "function",
-            parameters = { "self", "interval", "task", "params", "blocking", self = { "GlobalCore", "SceneBase" }, interval = "float", task = "function", params = "any[]", blocking = "bool" },
+            parameters = {
+                "self",
+                "interval",
+                "task",
+                "params",
+                "blocking",
+                self = { "GlobalCore", "SceneBase" },
+                interval = "float",
+                task = "function",
+                params = "any[]",
+                blocking = "bool",
+            },
             default = { [1] = "self", [4] = {}, [5] = false },
             defaultUnset = { "interval", "task" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "AsyncOperation" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "AsyncOperation" } },
             Latent = true,
             LatentStates = { "TimeUp", TimeUp = true },
         },
@@ -1976,10 +1811,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "SceneBase" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "blocked",
-                blocked = "bool",
-            },
+            ["return"] = { "blocked", blocked = "bool" },
             Pure = true,
         },
         addAnim = {
@@ -1993,12 +1825,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "SceneBase" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "anims",
-                anims = {
-                list = { "GlobalCore", "Animation" },
-            },
-            },
+            ["return"] = { "anims", anims = { list = { "GlobalCore", "Animation" } } },
             Pure = true,
         },
         removeAnim = {
@@ -2076,30 +1903,19 @@ local _METADATA = {
         getScene = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "SceneRuntime",
-            },
+            ["return"] = { "return", ["return"] = "SceneRuntime" },
             Pure = true,
         },
         requireScene = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "SceneRuntime",
-            },
+            ["return"] = { "return", ["return"] = "SceneRuntime" },
             Pure = true,
         },
         getSceneList = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = {
-                list = "SceneRuntime",
-            },
-            },
+            ["return"] = { "return", ["return"] = { list = "SceneRuntime" } },
             Pure = true,
         },
         setScene = {
@@ -2135,15 +1951,23 @@ local _METADATA = {
         isFlashing = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         changeScreenTone = {
             type = "function",
-            parameters = { "red", "green", "blue", "gray", "duration", red = "float", green = "float", blue = "float", gray = "float", duration = "float" },
+            parameters = {
+                "red",
+                "green",
+                "blue",
+                "gray",
+                "duration",
+                red = "float",
+                green = "float",
+                blue = "float",
+                gray = "float",
+                duration = "float",
+            },
             default = { [1] = 0.0, [2] = 0.0, [3] = 0.0, [4] = 0.0, [5] = 0.0 },
             ["return"] = {},
         },
@@ -2161,19 +1985,13 @@ local _METADATA = {
         isScreenToneActive = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         isScreenToneTransitionComplete = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         startShake = {
@@ -2190,10 +2008,7 @@ local _METADATA = {
         isShaking = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
     },
@@ -2202,19 +2017,14 @@ local _METADATA = {
         CheckConnectionAsync = {
             type = "function",
             parameters = { "onCompleted", onCompleted = "function" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "AsyncOperation" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "AsyncOperation" } },
         },
     },
     ServerConnectionResult = {
         bases = { { "GlobalCore", "ServerResult" } },
         attrs = { "state", "roundTripMs" },
         state = {
-            type = {
-                enum = "Enums.GlobalCore.ServerNetworkState",
-            },
+            type = { enum = "Enums.GlobalCore.ServerNetworkState" },
         },
         roundTripMs = {
             type = "float",
@@ -2226,9 +2036,7 @@ local _METADATA = {
             type = "bool",
         },
         code = {
-            type = {
-                enum = "Enums.GlobalCore.ServerErrorCode",
-            },
+            type = { enum = "Enums.GlobalCore.ServerErrorCode" },
         },
         message = {
             type = "string",
@@ -2244,10 +2052,7 @@ local _METADATA = {
         getLanguage = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "string",
-            },
+            ["return"] = { "return", ["return"] = "string" },
         },
         setLanguage = {
             type = "function",
@@ -2262,10 +2067,7 @@ local _METADATA = {
         isDebugMode = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         exit = {
@@ -2278,38 +2080,31 @@ local _METADATA = {
         attrs = {},
         setTransition = {
             type = "function",
-            parameters = { "transitionResource", "transitionTime", transitionResource = "sf.Texture", transitionTime = "float" },
+            parameters = {
+                "transitionResource",
+                "transitionTime",
+                transitionResource = "sf.Texture",
+                transitionTime = "float",
+            },
             default = { [2] = 1.0 },
             defaultUnset = { "transitionResource" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "AsyncOperation" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "AsyncOperation" } },
         },
         freezeTransitionBackground = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "AsyncOperation" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "AsyncOperation" } },
         },
         isTransitionBackgroundFrozen = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         isTransitionBackgroundFreezePending = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         cancelTransitionBackgroundFreeze = {
@@ -2322,10 +2117,7 @@ local _METADATA = {
             parameters = { "transitionName", "transitionTime", transitionName = "string", transitionTime = "float" },
             default = { [2] = 1.0 },
             defaultUnset = { "transitionName" },
-            ["return"] = {
-                "return",
-                ["return"] = { "Engine", "AsyncOperation" },
-            },
+            ["return"] = { "return", ["return"] = { "Engine", "AsyncOperation" } },
         },
         cancelPendingTransition = {
             type = "function",
@@ -2335,19 +2127,13 @@ local _METADATA = {
         isTransitionPending = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
         isInTransition = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = "bool",
-            },
+            ["return"] = { "return", ["return"] = "bool" },
             Pure = true,
         },
     },
@@ -2357,10 +2143,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "UIManager" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "return",
-                ["return"] = { "GlobalCore", "FocusManager" },
-            },
+            ["return"] = { "return", ["return"] = { "GlobalCore", "FocusManager" } },
             Pure = true,
         },
         setFocusNavigationEnabled = {
@@ -2371,7 +2154,12 @@ local _METADATA = {
         },
         registerFocusGroup = {
             type = "function",
-            parameters = { "self", "group", self = { "GlobalCore", "UIManager" }, group = { "GlobalCore", "FocusGroup" } },
+            parameters = {
+                "self",
+                "group",
+                self = { "GlobalCore", "UIManager" },
+                group = { "GlobalCore", "FocusGroup" },
+            },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -2386,12 +2174,7 @@ local _METADATA = {
             type = "function",
             parameters = { "self", self = { "GlobalCore", "UIManager" } },
             default = { [1] = "self" },
-            ["return"] = {
-                "uis",
-                uis = {
-                list = { "Engine", "ControlBase" },
-            },
-            },
+            ["return"] = { "uis", uis = { list = { "Engine", "ControlBase" } } },
             Pure = true,
         },
         removeUI = {
@@ -2406,9 +2189,14 @@ local _METADATA = {
         attrs = {},
         setWeather = {
             type = "function",
-            parameters = { "weatherType", "power", "maxCount", weatherType = {
-                enum = "Enums.GlobalCore.WeatherType",
-            }, power = "float", maxCount = "int" },
+            parameters = {
+                "weatherType",
+                "power",
+                "maxCount",
+                weatherType = { enum = "Enums.GlobalCore.WeatherType" },
+                power = "float",
+                maxCount = "int",
+            },
             ["return"] = {},
         },
         clearWeather = {
@@ -2429,12 +2217,7 @@ local _METADATA = {
         getWeatherType = {
             type = "function",
             parameters = {},
-            ["return"] = {
-                "return",
-                ["return"] = {
-                enum = "Enums.GlobalCore.WeatherType",
-            },
-            },
+            ["return"] = { "return", ["return"] = { enum = "Enums.GlobalCore.WeatherType" } },
             Pure = true,
         },
     },

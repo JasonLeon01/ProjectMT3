@@ -16,7 +16,7 @@ function View:init(instance)
         BottleList = assert(self.instance:requireControl("BottleList")),
         Content = assert(self.instance:requireControl("Content")),
         Root = assert(self.instance:requireControl("Root")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowBottle
     self.controls = controls
@@ -24,7 +24,7 @@ function View:init(instance)
         Bottle150Row = self:own(ChildView3.new(assert(self.instance:requireAsset("Bottle150Row")))),
         Bottle400Row = self:own(ChildView3.new(assert(self.instance:requireAsset("Bottle400Row")))),
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.WindowBottle
     self.assets = assets

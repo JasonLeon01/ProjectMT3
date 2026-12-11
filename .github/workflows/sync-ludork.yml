@@ -67,7 +67,7 @@ jobs:
           commit-message: 'chore: sync Ludork Engine, Application and shared Lua from ${{ steps.sync.outputs.upstream_sha }}'
           title: 'chore: sync Ludork Engine, Application and shared Lua'
           body: |
-            Incrementally sync `JasonLeon01/Ludork` `Game/Engine/` into `Engine/`, `Game/Application/` into `Application/`, `Game/Scripts/{Global,Internal,Enums}/` into the corresponding `Scripts/` directories, and `Game/Scripts/stub/{Global,Internal}/` into the corresponding `Scripts/stub/` directories.
+            Incrementally sync `JasonLeon01/Ludork` by composing `Game/` with `GameTemplates/MOTA/` (the template overlay wins, and a missing overlay is an empty tree) into `Engine/`, `Application/`, `Scripts/{Global,Internal,Enums}/`, and `Scripts/stub/{Global,Internal}/`.
 
             - Preserve `Engine/ThirdParty/` and files unchanged upstream since the merged baseline.
             - Preserve the project's generated `Scripts/Enums/GeneralData/`, `Scripts/Enums/GeneralDataKey.lua`, `Scripts/Enums/Animation.lua` and `Scripts/Enums/Particle.lua`, and its custom `Scripts/Enums/EventKey.lua`. Enum annotations live in their source modules without mirrored stubs. Other shared and native enums continue to sync.

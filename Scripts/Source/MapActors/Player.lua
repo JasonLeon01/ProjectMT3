@@ -15,6 +15,7 @@ local PlayerNameValidationError = require("Enums.PlayerNameValidationError")
 
 local GameplayEffectSpec = GlobalCore.GameplayEffectSpec
 local GameplayEventData = GlobalCore.GameplayEventData
+local MotaActor = require("Source.MapActors.MotaActor")
 local Character = Engine.Character
 local Input = Engine.Input
 local UP_KEYS = Input.getUpKeys()
@@ -158,8 +159,23 @@ function Player:applyInitialEquipment()
 end
 
 function Player:_onArrivedAtMapCell()
-    local position = self:getMapPosition()
-    self._movementSpecialPath[#self._movementSpecialPath + 1] = position:copy()
+    self._movementSpecialPath[#self._movementSpecialPath + 1] = self:getMapCell()
+end
+
+function Player:MapMove(offset)
+    if not self:getMoveEnabled() then
+        return false
+    end
+    local moved = MotaActor.MapMove(self, offset)
+    if not moved then
+        self:setMovementPresentation(self:isMoving(), sf.Vector2f.new(offset.x, offset.y))
+    end
+    return moved
+end
+
+function Player:update(delta)
+    self:setMovementPresentation(self:isMoving(), self:getVelocity())
+    super(Player, self).update(delta)
 end
 
 function Player:hasPendingMovementSpecials()
@@ -268,7 +284,7 @@ function getHeldKeyboardMoveOffset()
 end
 
 function Player:asDict()
-    local position = self:getMapPosition()
+    local position = self:getStepOriginCell()
     local bases = self:getAbilitySystemComponent():getNumericAttributeBases()
     return {
         playerClass = self._classPath,
@@ -319,9 +335,7 @@ function Player:restoreFromData(data)
     local positionY = data.position[2]
     ---@cast positionX integer
     ---@cast positionY integer
-    local position = sf.Vector2u.new(positionX, positionY)
-    ---@cast position sf.Vector2u
-    self:setMapPosition(position)
+    self:setMapPosition(sf.Vector2f.new(positionX, positionY))
     self._loading = true
     self:_clearEquipmentEffects()
     Effects.ClearStates(self)
@@ -531,4 +545,4 @@ function Player:_isSceneInputBlocked()
     return scene ~= nil and scene:isInputBlocked()
 end
 
-return class(Player, Character, Battler)
+return class(Player, MotaActor, Character, Battler)

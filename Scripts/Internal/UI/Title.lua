@@ -13,11 +13,13 @@ function View:init(instance)
     local controls = {
         Background = assert(self.instance:requireControl("Background")),
         GameTitle = assert(self.instance:requireControl("GameTitle")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Title
     self.controls = controls
-    local assets = { CommandPanel = self:own(ChildView1.new(assert(self.instance:requireAsset("CommandPanel")))) }
+    local assets = {
+        CommandPanel = self:own(ChildView1.new(assert(self.instance:requireAsset("CommandPanel")))),
+    }
     ---@cast assets Internal.UIBase.GeneratedAssets.Title
     self.assets = assets
 end

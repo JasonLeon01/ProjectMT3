@@ -24,7 +24,7 @@ function View:init(instance)
         SettingsScrollBox = assert(self.instance:requireControl("SettingsScrollBox")),
         SettingsWindowFrame = assert(self.instance:requireControl("SettingsWindowFrame")),
         TabView = assert(self.instance:requireControl("TabView")),
-        WindowFrame = assert(self.instance:requireControl("WindowFrame"))
+        WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.ConfigWindow
     self.controls = controls
@@ -44,7 +44,7 @@ function View:init(instance)
         GraphicsItem7 = self:own(ChildView2.new(assert(self.instance:requireAsset("GraphicsItem7")))),
         LanguageItem1 = self:own(ChildView2.new(assert(self.instance:requireAsset("LanguageItem1")))),
         WindowChrome = self:own(ChildView4.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView5.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView5.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.ConfigWindow
     self.assets = assets

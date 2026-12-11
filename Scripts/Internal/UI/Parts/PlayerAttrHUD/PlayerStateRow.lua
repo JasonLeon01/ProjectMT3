@@ -14,7 +14,7 @@ function View:init(instance)
         IconArea = assert(self.instance:requireControl("IconArea")),
         Root = assert(self.instance:requireControl("Root")),
         StateContent = assert(self.instance:requireControl("StateContent")),
-        StateName = assert(self.instance:requireControl("StateName"))
+        StateName = assert(self.instance:requireControl("StateName")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.PlayerAttrHUD.PlayerStateRow
     self.controls = controls

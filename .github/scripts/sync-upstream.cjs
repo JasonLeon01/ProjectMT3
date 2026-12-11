@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 
-function createSync({ sourceRoot, targetRoot, statePath, stateKey, excludedDirectories = [], excludedFiles = [], allowMissingRoot = false }) {
+function createSync({ sourceRoot, overlayRoot, targetRoot, statePath, stateKey, excludedDirectories = [], excludedFiles = [], allowMissingRoot = false }) {
   function git(directory, ...args) {
     return execFileSync('git', ['-C', directory, ...args], { maxBuffer: 128 * 1024 * 1024 });
   }
@@ -15,12 +15,12 @@ function createSync({ sourceRoot, targetRoot, statePath, stateKey, excludedDirec
       && !excludedDirectories.some(directory => name === directory || name.startsWith(`${directory}/`));
   }
 
-  function tree(directory, revision, root) {
-    const entries = new Map();
+  function readTree(directory, revision, root) {
     const rootEntry = git(directory, 'ls-tree', '-z', revision, '--', root).toString();
-    if (!rootEntry && allowMissingRoot) return entries;
+    if (!rootEntry) return null;
     const type = rootEntry.split(' ')[1];
     if (type !== 'tree') throw new Error(`Missing directory: ${revision}:${root}`);
+    const entries = new Map();
     for (const record of git(directory, 'ls-tree', '-rz', revision, '--', `${root}/`).toString().split('\0')) {
       if (!record) continue;
       const tab = record.indexOf('\t');
@@ -31,6 +31,20 @@ function createSync({ sourceRoot, targetRoot, statePath, stateKey, excludedDirec
         throw new Error(`Unsupported ${targetRoot} entry: ${name} (${mode}, ${kind})`);
       }
       entries.set(name, { mode, sha });
+    }
+    return entries;
+  }
+
+  function tree(directory, revision, root, overlayRoot) {
+    const base = readTree(directory, revision, root);
+    const overlay = overlayRoot ? readTree(directory, revision, overlayRoot) : null;
+    if (!base && !overlay) {
+      if (allowMissingRoot) return new Map();
+      throw new Error(`Missing directory: ${revision}:${root}`);
+    }
+    const entries = base ?? new Map();
+    if (overlay) {
+      for (const [name, entry] of overlay) entries.set(name, entry);
     }
     return entries;
   }
@@ -117,7 +131,7 @@ function createSync({ sourceRoot, targetRoot, statePath, stateKey, excludedDirec
   function synchronize({ project, upstream, upstreamSha: sha }) {
     project = path.resolve(project);
     upstream = path.resolve(upstream);
-    const latest = tree(upstream, sha, sourceRoot);
+    const latest = tree(upstream, sha, sourceRoot, overlayRoot);
     const stateFile = path.join(project, statePath);
     if (!fs.existsSync(stateFile)) throw new Error('Missing sync baseline; set upstreamSha to the Ludork commit already synced into this project.');
     const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
@@ -129,7 +143,8 @@ function createSync({ sourceRoot, targetRoot, statePath, stateKey, excludedDirec
     const local = tree(project, 'HEAD', targetRoot);
     // The update set comes exclusively from two Ludork revisions. Project-only
     // differences must never introduce candidates for synchronization.
-    const before = tree(upstream, baseline, sourceRoot);
+    // Upstream trees are Game/<root> with GameTemplates/MOTA/<root> overlaid.
+    const before = tree(upstream, baseline, sourceRoot, overlayRoot);
     const candidates = changedPaths(before, latest);
     // Work from the default branch on every run, never from the pending PR's state.
     // Resolve every candidate before touching the checkout: a conflict must not

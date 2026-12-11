@@ -9,7 +9,9 @@ View.designSize = sf.Vector2f.new(16, 16)
 
 function View:init(instance)
     UiView.init(self, instance)
-    local controls = { PauseMark = assert(self.instance:requireControl("PauseMark")) }
+    local controls = {
+        PauseMark = assert(self.instance:requireControl("PauseMark")),
+    }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.Shared.WindowPauseMark
     self.controls = controls
     local assets = {}

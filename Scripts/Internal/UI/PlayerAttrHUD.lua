@@ -54,11 +54,13 @@ function View:init(instance)
         PlayerName = assert(self.instance:requireControl("PlayerName")),
         Root = assert(self.instance:requireControl("Root")),
         Shortcuts = assert(self.instance:requireControl("Shortcuts")),
-        StateHost = assert(self.instance:requireControl("StateHost"))
+        StateHost = assert(self.instance:requireControl("StateHost")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.PlayerAttrHUD
     self.controls = controls
-    local assets = { StateItem1 = self:own(ChildView1.new(assert(self.instance:requireAsset("StateItem1")))) }
+    local assets = {
+        StateItem1 = self:own(ChildView1.new(assert(self.instance:requireAsset("StateItem1")))),
+    }
     ---@cast assets Internal.UIBase.GeneratedAssets.PlayerAttrHUD
     self.assets = assets
 end

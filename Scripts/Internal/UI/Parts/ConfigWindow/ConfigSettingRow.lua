@@ -12,7 +12,7 @@ function View:init(instance)
     local controls = {
         DropBox = assert(self.instance:requireControl("DropBox")),
         Label = assert(self.instance:requireControl("Label")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.ConfigWindow.ConfigSettingRow
     self.controls = controls

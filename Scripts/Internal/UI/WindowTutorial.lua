@@ -16,7 +16,7 @@ function View:init(instance)
         LeftCurtain = assert(self.instance:requireControl("LeftCurtain")),
         RightCurtain = assert(self.instance:requireControl("RightCurtain")),
         Root = assert(self.instance:requireControl("Root")),
-        TopCurtain = assert(self.instance:requireControl("TopCurtain"))
+        TopCurtain = assert(self.instance:requireControl("TopCurtain")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowTutorial
     self.controls = controls

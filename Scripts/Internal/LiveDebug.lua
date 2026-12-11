@@ -1,18 +1,22 @@
 local Engine = require("Engine")
 local GlobalCore = require("GlobalCore")
 local Data = require("Global.Data")
+local BaseActor = require("Global.BaseActor")
 local Snapshot = require("Internal.LiveDebug.Snapshot")
 local TileUpdates = require("Internal.LiveDebug.Tiles")
 local Values = require("Internal.LiveDebug.Values")
-local MapClickAutoPath = require("Source.SceneComponents.MapClickAutoPath")
 local cjson = require("cjson")
 
 local MAXIMUM_TILE_REQUEST_CELLS = 128
 
 local LiveDebug = {}
 
----@type table<integer, Source.Scenes.SceneMap.SceneMap>
+---@type table<integer, Source.Scenes.MapSceneBase>
 local sceneRef = setmetatable({}, { __mode = "v" })
+---@type (fun(gameMap: GameMap))?
+local cancelPlayerPath
+---@type Internal.LiveDebug.VariableChangedCallback?
+local onVariableChanged
 ---@type table<integer, GameMap>
 local mapRef = setmetatable({}, { __mode = "v" })
 local installed = false
@@ -45,7 +49,7 @@ local function resolveView()
     local x, y, width, height = 0, 0, size.x, size.y
     if gameMap:isWorldMap() then
         ---@cast gameMap Global.WorldGameMap.WorldGameMap
-        region = gameMap:getRegionPosition(player:getMapPosition())
+        region = gameMap:getRegionPosition(player:getMapCell())
         if region == nil then
             return nil, "world_hole", gameMap, ""
         end
@@ -141,17 +145,16 @@ local function requirePosition(view, x, y)
     return position
 end
 
----@param actor    Engine.Actor
----@param view     Internal.LiveDebug.View
----@param position sf.Vector2i
-local function moveActor(actor, view, position)
-    if actor == view.player then
-        MapClickAutoPath.CancelForMap(view.gameMap)
+---@param actor Engine.Actor
+---@param view  Internal.LiveDebug.View
+local function stopActorMovement(actor, view)
+    if actor == view.player and cancelPlayerPath ~= nil then
+        cancelPlayerPath(view.gameMap)
     end
-    actor:setRoute(nil)
-    actor:stop()
-    actor:setMapPosition(position)
-    view.gameMap:markPassabilityDirty()
+    if Class.isInstance(actor, BaseActor) then
+        ---@cast actor Global.BaseActor
+        actor:stop()
+    end
 end
 
 ---@param request Internal.LiveDebug.Request
@@ -252,16 +255,15 @@ local function handle(request)
             response.error = "child_actor_move_forbidden"
             return response
         end
-        moveActor(actor, view, requirePosition(view, request.x, request.y))
+        local position = requirePosition(view, request.x, request.y)
+        stopActorMovement(actor, view)
+        actor:setMapPosition(sf.Vector2f.new(position:unpack()))
+        view.gameMap:markPassabilityDirty()
     elseif request.action == "delete" then
-        if actor == view.player then
-            MapClickAutoPath.CancelForMap(view.gameMap)
-        end
-        actor:setRoute(nil)
-        actor:stop()
+        stopActorMovement(actor, view)
         actor:destroy()
     elseif request.action == "setVariable" then
-        Values.Write(actor, assert(request.name, "Variable name is required"), request.value)
+        Values.Write(actor, assert(request.name, "Variable name is required"), request.value, onVariableChanged)
     else
         response.success = false
         response.error = "unknown_action"
@@ -284,25 +286,32 @@ function LiveDebug.Install()
     installed = true
 end
 
+local function clearScene()
+    sceneRef[1] = nil
+    cancelPlayerPath = nil
+    onVariableChanged = nil
+    TileUpdates.Reset()
+end
+
 function LiveDebug.Uninstall()
     if installed then
         Engine.EditorLiveDebug.uninstall()
         installed = false
     end
     enabled = false
-    sceneRef[1] = nil
     mapRef[1] = nil
-    TileUpdates.Reset()
+    clearScene()
 end
 
-function LiveDebug.BindScene(scene)
+function LiveDebug.BindScene(scene, cancelPath, variableChanged)
     sceneRef[1] = scene
+    cancelPlayerPath = cancelPath
+    onVariableChanged = variableChanged
 end
 
 function LiveDebug.UnbindScene(scene)
     if sceneRef[1] == scene then
-        sceneRef[1] = nil
-        TileUpdates.Reset()
+        clearScene()
     end
 end
 

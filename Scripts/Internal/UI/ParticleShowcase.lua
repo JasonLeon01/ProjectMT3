@@ -14,7 +14,7 @@ function View:init(instance)
         Root = assert(self.instance:requireControl("Root")),
         Smoke = assert(self.instance:requireControl("Smoke")),
         Sparks = assert(self.instance:requireControl("Sparks")),
-        UiSparkle = assert(self.instance:requireControl("UiSparkle"))
+        UiSparkle = assert(self.instance:requireControl("UiSparkle")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.ParticleShowcase
     self.controls = controls

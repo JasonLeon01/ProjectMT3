@@ -227,7 +227,7 @@ end
 function MapMessages:spawn(account, record)
     if self._entries[account] ~= nil then return end
     local actor = assert(Data.GenActorFromClassPath(Config.BLUEPRINT, "message_" .. account))
-    actor:setMapPosition(sf.Vector2i.new(record.x, record.y))
+    actor:setMapPosition(sf.Vector2f.new(record.x, record.y))
     assert(actor.billboardComp).items = {
         Engine.BillboardItem.new({
             kind = "text",
@@ -267,7 +267,7 @@ function MapMessages:submit(templateKey, wordKey, onAccepted)
     end
     self.submitting = true
     local generation = self._generation
-    local position = self._scene:getPlayer():getMapPosition()
+    local position = self._scene:getPlayer():getMapCell()
     local record = {
         templateKey = templateKey,
         wordKey = wordKey,

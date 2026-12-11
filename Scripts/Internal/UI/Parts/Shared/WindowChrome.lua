@@ -12,7 +12,7 @@ function View:init(instance)
     local controls = {
         HintBar = assert(self.instance:requireControl("HintBar")),
         ReturnButton = assert(self.instance:requireControl("ReturnButton")),
-        Root = assert(self.instance:requireControl("Root"))
+        Root = assert(self.instance:requireControl("Root")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.Shared.WindowChrome
     self.controls = controls

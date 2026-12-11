@@ -19,13 +19,13 @@ function View:init(instance)
         TelepointContent = assert(self.instance:requireControl("TelepointContent")),
         TelepointList = assert(self.instance:requireControl("TelepointList")),
         TelepointScrollBox = assert(self.instance:requireControl("TelepointScrollBox")),
-        TelepointWindowFrame = assert(self.instance:requireControl("TelepointWindowFrame"))
+        TelepointWindowFrame = assert(self.instance:requireControl("TelepointWindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.WindowFloorTeleporter.WindowFloorMapPreview
     self.controls = controls
     local assets = {
         WindowChrome = self:own(ChildView1.new(assert(self.instance:requireAsset("WindowChrome")))),
-        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark"))))
+        WindowPauseMark = self:own(ChildView2.new(assert(self.instance:requireAsset("WindowPauseMark")))),
     }
     ---@cast assets Internal.UIBase.GeneratedAssets.Parts.WindowFloorTeleporter.WindowFloorMapPreview
     self.assets = assets

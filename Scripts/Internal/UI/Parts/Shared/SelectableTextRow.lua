@@ -9,7 +9,9 @@ View.designSize = sf.Vector2f.new(480, 32)
 
 function View:init(instance)
     UiView.init(self, instance)
-    local controls = { Root = assert(self.instance:requireControl("Root")) }
+    local controls = {
+        Root = assert(self.instance:requireControl("Root")),
+    }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.Shared.SelectableTextRow
     self.controls = controls
     local assets = {}

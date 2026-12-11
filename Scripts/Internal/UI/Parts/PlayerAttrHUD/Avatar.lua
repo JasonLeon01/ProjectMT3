@@ -9,7 +9,9 @@ View.designSize = sf.Vector2f.new(32, 32)
 
 function View:init(instance)
     UiView.init(self, instance)
-    local controls = { AvatarButton = assert(self.instance:requireControl("AvatarButton")) }
+    local controls = {
+        AvatarButton = assert(self.instance:requireControl("AvatarButton")),
+    }
     ---@cast controls Internal.UIBase.GeneratedControls.Parts.PlayerAttrHUD.Avatar
     self.controls = controls
     local assets = {}

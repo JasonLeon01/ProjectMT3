@@ -103,7 +103,7 @@ function MapClickAutoPath:onTick(_deltaTime)
         self._previewMapY = nil
         return
     end
-    local currentPos = player:getMapPosition()
+    local currentPos = player:getStepOriginCell()
     if self._autoPathing and (not player:isInRoute() or self._activeGoal ~= nil and currentPos == self._activeGoal) then
         self._autoPathing = false
         self._activeGoal = nil
@@ -147,7 +147,7 @@ function MapClickAutoPath:onTick(_deltaTime)
     end
     for _, goal in ipairs(goals) do
         if self:_isInMap(goal) then
-            local start = player:getMapPosition()
+            local start = player:getStepOriginCell()
             if start == goal then
                 self._routeState:clear()
                 MapClickAutoPathRuntime.SetActorDirection(player, start, goal, true)
@@ -179,8 +179,8 @@ end
 ---@param player Source.MapActors.Player.Player
 function MapClickAutoPath:_replanForDangerChange(player)
     local goal = self._activeGoal ~= nil and self._activeGoal:copy() or nil
-    local stablePosition = player:getMapPosition()
-    player:setMapPosition(stablePosition)
+    local stablePosition = player:getStepOriginCell()
+    player:setMapPosition(sf.Vector2f.new(stablePosition:unpack()))
     player:stop()
     self._parent:updateActorOccupancy(player)
     self._autoPathing = false
@@ -189,7 +189,7 @@ function MapClickAutoPath:_replanForDangerChange(player)
     if goal == nil then
         return
     end
-    local start = player:getMapPosition()
+    local start = player:getStepOriginCell()
     if start == goal then
         self._activeGoal = nil
         self._routeDangerRevision = nil
@@ -210,7 +210,7 @@ function MapClickAutoPath:_finishAutoPathImmediately(player, start)
     local route = self._routeState:getRoute()
     ---@cast route sf.Vector2i[]
     local walkedPath = player:consumeMovementSpecialPath()
-    player:setMapPosition(start)
+    player:setMapPosition(sf.Vector2f.new(start:unpack()))
     player:stop()
     if not bool(route) then
         self:_dispatchInstantMoveOverlaps(player)
@@ -223,12 +223,12 @@ function MapClickAutoPath:_finishAutoPathImmediately(player, start)
     local destination = goalPassable and goal or (#route >= 2 and route[#route - 1] or start)
     local walkCount = MapClickAutoPathRuntime.GetInstantWalkCount(route, destination)
     local teleportPath = MapClickAutoPathRuntime.GetTeleportPathPositions(route, destination)
-    local destinationPosition = Pool.Get("sf.Vector2u", sf.Vector2u, {
+    local destinationPosition = Pool.Get("sf.Vector2f", sf.Vector2f, {
         x = destination.x,
         y = destination.y
     })
     player:setMapPosition(destinationPosition)
-    Pool.Put("sf.Vector2u", destinationPosition)
+    Pool.Put("sf.Vector2f", destinationPosition)
     self._parent:updateActorOccupancy(player)
     self:_dispatchInstantMoveOverlaps(player)
     MapClickAutoPathRuntime.TriggerInstantWalkStates(player, walkCount)
