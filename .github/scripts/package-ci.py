@@ -14,7 +14,7 @@ import struct
 import subprocess
 import tarfile
 import tempfile
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 import zipfile
 import zlib
@@ -34,13 +34,17 @@ def require(condition, message):
 def server_url():
     url = os.environ.get("LUDORK_SERVER_URL", "")
     require(bool(url), "Missing required environment variable: LUDORK_SERVER_URL")
-    # Keep the existing host[:port]/project shorthand for every client target.
+    # Keep the existing host[:port] shorthand for every client target.
     if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url):
         url = "http://" + url
-    endpoint = urlsplit(url)
-    require(endpoint.scheme in ("http", "https") and endpoint.hostname and not endpoint.username
-            and not endpoint.password and not endpoint.query and not endpoint.fragment and endpoint.port != 0,
-            "Invalid production server URL")
+    try:
+        endpoint = urlsplit(url)
+        valid = (endpoint.scheme in ("http", "https") and endpoint.hostname and endpoint.username is None
+                 and endpoint.port != 0 and not endpoint.netloc.endswith(":") and endpoint.path in ("", "/")
+                 and not any(c in url for c in "?#\\") and not any(ord(c) <= 32 or ord(c) == 127 for c in url))
+    except ValueError:
+        valid = False
+    require(valid, "LUDORK_SERVER_URL must be http(s)://host[:port] without a project or API path")
     host = endpoint.hostname.rstrip(".").lower()
     try:
         address = ipaddress.ip_address(host)
@@ -49,16 +53,21 @@ def server_url():
     else:
         address = getattr(address, "ipv4_mapped", None) or address
         require(not address.is_loopback and not address.is_unspecified, "Local server URL in Release build")
-    return url
+    return url.rstrip("/")
 
 
 def package_server(project, output):
-    endpoint = urlsplit(server_url())
-    name = unquote(endpoint.path.strip("/"), errors="strict")
-    project_id = name or "ProjectMT3"
+    server_url()
+    project_id = "ProjectMT3"
     version = json.loads((project / "Main.proj").read_text(encoding="utf-8-sig"))["packaging"]["version"]
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "Invalid project version")
     settings = {"project": project_id}
+    for field, name in (("gamePort", "LUDORK_SERVER_PORT"), ("managementPort", "LUDORK_SERVER_MANAGEMENT_PORT")):
+        value = os.environ.get(name, "")
+        require(re.fullmatch(r"[0-9]{1,5}", value) and 1 <= int(value) <= 65535,
+                f"{name} must be a port number between 1 and 65535")
+        settings[field] = int(value)
+    require(settings["gamePort"] != settings["managementPort"], "Server ports must differ")
     for field, secret in (("key", "LUDORK_SERVER_KEY"), ("password", "LUDORK_SERVER_ADMIN_PASSWORD")):
         require(bool(os.environ.get(secret)), f"Missing required environment variable: {secret}")
         settings[field] = os.environ[secret]
@@ -69,23 +78,17 @@ def package_server(project, output):
         staging = Path(temp).resolve() / "LudorkServer"
         subprocess.run(["node", "tools/project.mjs", "pack", staging], cwd=project / "Server",
                        env=env, input=json.dumps(settings), text=True, check=True)
-        config_path = staging / "config/projects.json"
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-        entry = config["projects"][project_id]
+        config_path = staging / "config/project.json"
+        entry = json.loads(config_path.read_text(encoding="utf-8"))
+        require(entry["version"] == 1 and all(entry[k] == settings[k] for k in ("project", "gamePort", "managementPort")),
+                "Invalid server project or port configuration")
         require(entry["keyHash"] == hashlib.sha256(settings["key"].encode()).hexdigest()
                 and re.fullmatch("[0-9a-f]{32}", entry["passwordSalt"])
                 and re.fullmatch("[0-9a-f]{128}", entry["passwordHash"])
                 and not {"key", "password"}.intersection(entry), "Invalid deployment credentials")
-        if not name:
-            # Without a project path, both HTTP and WebSocket routing require a bound host.
-            host = endpoint.hostname.lower()
-            require(len(host) <= 253 and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
-                                            for label in host.split(".")), "Invalid server domain")
-            entry["hosts"] = [host]
-            config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
         private = "projects/" + project_id.encode().hex() + "/"
-        required = {"config/projects.json", "package.json", "package-lock.json", "frontend/index.html",
+        required = {"config/project.json", "package.json", "package-lock.json", "frontend/index.html",
                     "backend/main.js", "backend/management.js", "backend/lua-worker.js",
                     "start.sh", "start.bat", "tools/start.mjs", "deploy.sh", "deploy.bat", "tools/deploy.mjs",
                     "lua/Framework/Net.lua", "lua/Common/Enums/NetRpc.lua", "lua/Common/MessagePhrases.lua",

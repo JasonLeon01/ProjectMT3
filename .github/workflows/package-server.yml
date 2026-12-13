@@ -14,18 +14,31 @@ on:
         required: true
       LUDORK_SERVER_ADMIN_PASSWORD:
         required: true
+      LUDORK_SERVER_PORT:
+        required: true
+      LUDORK_SERVER_MANAGEMENT_PORT:
+        required: true
+      # The deploy job resolves these from its webgl environment.
+      WEBGL_SSH_TARGET_SERVER:
+        required: false
+      WEBGL_SSH_KEY:
+        required: false
+      WEBGL_KNOWN_HOSTS:
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: package-server-${{ github.sha }}
+  group: package-server
   cancel-in-progress: false
 
 jobs:
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - name: Check package revision
         env:
@@ -40,6 +53,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+          package-manager-cache: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -54,8 +68,11 @@ jobs:
           LUDORK_SERVER_URL: ${{ secrets.LUDORK_SERVER_URL }}
           LUDORK_SERVER_KEY: ${{ secrets.LUDORK_SERVER_KEY }}
           LUDORK_SERVER_ADMIN_PASSWORD: ${{ secrets.LUDORK_SERVER_ADMIN_PASSWORD }}
+          LUDORK_SERVER_PORT: ${{ secrets.LUDORK_SERVER_PORT }}
+          LUDORK_SERVER_MANAGEMENT_PORT: ${{ secrets.LUDORK_SERVER_MANAGEMENT_PORT }}
         run: python .github/scripts/package-ci.py package-server "$GITHUB_WORKSPACE" "$RUNNER_TEMP/projectmt3-server"
-      - uses: actions/upload-artifact@v7
+      - id: upload
+        uses: actions/upload-artifact@v7
         with:
           name: ProjectMT3-server-${{ inputs.project_sha || github.sha }}
           path: ${{ runner.temp }}/projectmt3-server/ProjectMT3-Server-*.tar.gz
@@ -63,3 +80,26 @@ jobs:
           compression-level: 0
           retention-days: 7
           overwrite: true
+
+  deploy:
+    name: Deploy ProjectMT3 Server
+    needs: server
+    environment: webgl
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.project_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.server.outputs.artifact_id }}
+          merge-multiple: true
+          path: server-package
+      - name: Update and check the service over SSH
+        env:
+          WEBGL_SSH_TARGET_SERVER: ${{ secrets.WEBGL_SSH_TARGET_SERVER }}
+          WEBGL_SSH_KEY: ${{ secrets.WEBGL_SSH_KEY }}
+          WEBGL_KNOWN_HOSTS: ${{ secrets.WEBGL_KNOWN_HOSTS }}
+        run: bash .github/scripts/deploy-server.sh
