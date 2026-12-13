@@ -5,6 +5,7 @@
 #include "Net/NetValueCodecImpl.hpp"
 
 #include <iostream>
+#include <stdexcept>
 
 bool NetTransport::CheckAvailable() {
 #if defined(LUDORK_SERVER_AVAILABLE)
@@ -29,14 +30,39 @@ std::shared_ptr<AsyncOperation> NetTransport::GetSnapshotAsync(
         std::move(after));
 }
 
-void NetTransport::CallRpcFunction(const std::string& module,
-                                   const std::string& name,
-                                   const RuntimeIdentityPtr& packedArguments) {
+std::shared_ptr<AsyncOperation> NetTransport::CallAsync(
+    const std::string& module, const std::string& name,
+    const RuntimeIdentityPtr& packedArguments, Callback onCompleted) {
     if (!CheckAvailable()) {
-        return;
+        return {};
     }
-    ludork::global::net_impl::transport().callRpc(module, name,
-                                                  packedArguments);
+    if (!onCompleted) {
+        throw std::invalid_argument("Missing RPC completion callback.");
+    }
+    return ludork::global::net_impl::transport().call(
+        module, name, packedArguments, std::move(onCompleted));
+}
+
+void NetTransport::Send(const std::string& module, const std::string& name,
+                        const RuntimeIdentityPtr& packedArguments) {
+    if (CheckAvailable()) {
+        ludork::global::net_impl::transport().call(module, name,
+                                                   packedArguments, {});
+    }
+}
+
+std::size_t NetTransport::SubscribeReady(
+    ludork::runtime::StrictFunction<void()> callback) {
+    if (!CheckAvailable()) {
+        return 0;
+    }
+    return ludork::global::net_impl::transport().subscribeReady(
+        std::move(callback));
+}
+
+bool NetTransport::UnsubscribeReady(std::size_t token) {
+    return CheckAvailable() &&
+           ludork::global::net_impl::transport().unsubscribeReady(token);
 }
 
 std::size_t NetTransport::Subscribe(const std::string& module,
@@ -65,9 +91,24 @@ bool NetTransport::Unsubscribe(const std::string& module, std::size_t token) {
     return ludork::global::net_impl::transport().unsubscribe(module, token);
 }
 
+std::size_t NetTransport::SubscribeReset(Callback callback) {
+    if (!CheckAvailable()) {
+        return 0;
+    }
+    return ludork::global::net_impl::transport().subscribeReset(
+        std::move(callback));
+}
+
+bool NetTransport::UnsubscribeReset(std::size_t token) {
+    if (!CheckAvailable()) {
+        return false;
+    }
+    return ludork::global::net_impl::transport().unsubscribeReset(token);
+}
+
 RuntimeIdentityPtr NetTransport::CloneValue(const RuntimeIdentityPtr& value) {
     ludork::global::net_impl::NetValueCodecImpl encoder;
-    const RuntimeData encoded = encoder.encode(value);
-    ludork::global::net_impl::NetValueCodecImpl decoder;
-    return decoder.decode(encoded);
+    encoder.encode(value);
+    const auto bytes = encoder.finish();
+    return ludork::global::net_impl::NetValueCodecImpl(bytes).decode();
 }
