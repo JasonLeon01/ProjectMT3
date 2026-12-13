@@ -966,27 +966,6 @@ local _METADATA = {
             default = { [1] = "self" },
             ["return"] = {},
         },
-        setGraph = {
-            type = "function",
-            parameters = { "self", "graph", self = { "Engine", "Actor" }, graph = { "Engine", "Graph" } },
-            default = { [1] = "self" },
-            ["return"] = {},
-            ExecSplit = { "default", default = "nil" },
-        },
-        getGraph = {
-            type = "function",
-            parameters = { "self", self = { "Engine", "Actor" } },
-            default = { [1] = "self" },
-            ["return"] = { "return", ["return"] = { "Engine", "Graph" } },
-            Pure = true,
-        },
-        hasGraph = {
-            type = "function",
-            parameters = { "self", self = { "Engine", "Actor" } },
-            default = { [1] = "self" },
-            ["return"] = { "return", ["return"] = "bool" },
-            Pure = true,
-        },
         getMapTag = {
             type = "function",
             parameters = { "self", self = { "Engine", "Actor" } },

@@ -54,7 +54,9 @@ end
 local function createState(actor, player)
     local attributes = actor.attributes
     local states = Effects.GetStateStacks(actor)
-    local abilitySystem = actor:getAbilitySystemComponent()
+    ---@type Source.Battler.Battler
+    local battler = actor
+    local abilitySystem = battler:getAbilitySystemComponent()
     ---@type Source.Configs.Battle.Rule
     local rule = player and assert(Battle.players[actor.ID], "Missing player battle config: " .. actor.ID)
         or Battle.enemy

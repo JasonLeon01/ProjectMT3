@@ -73,7 +73,7 @@
 ---@field _mapViewRect              sf.IntRect
 ---@field _components               ComponentBase[]
 ---@field _actors                   table<string, Engine.Actor[]>
----@field _player                   Engine.Actor | nil
+---@field _player                   Source.MapActors.Player.Player | nil
 ---@field _scene                    GlobalCore.SceneBase | nil
 ---@field _particleSystem           Engine.ParticleSystem | nil
 ---@field _actorPixelShatterShader  sf.Shader | nil
@@ -160,13 +160,13 @@ function GameMap:setDamageTextConfig(config) end
 ---@brief Get the player actor.
 ---
 --- - @return The player actor, or nil.
----@return Engine.Actor | nil
+---@return Source.MapActors.Player.Player | nil
 function GameMap:getPlayer() end
 
 ---@brief Set the player actor and parent the camera to it.
 ---
 --- - @param player The player actor to set, or nil.
----@param player Engine.Actor | nil
+---@param player Source.MapActors.Player.Player | nil
 function GameMap:setPlayer(player) end
 
 ---@brief Get all actors across all layers.

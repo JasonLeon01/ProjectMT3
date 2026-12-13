@@ -1,8 +1,12 @@
 local Engine = require("Engine")
 local Net = require("Global.Net")
-local Storage = require("Global.Net.Storage")
+local NetError = require("Common.Enums.NetError")
+local NetModule = require("Common.Enums.NetModule")
+local NetRpc = require("Common.Enums.NetRpc")
+local Guest = require("Source.Net.Guest")
 local Logging = require("Global.Utils.Logging")
 
+local remote = Net.DefineModule(NetModule.MAP_MESSAGES)
 local MessagePublisher = {}
 ---@type Source.Net.MessagePublisher.Pending | nil
 local pending = nil
@@ -23,17 +27,10 @@ local function finish(attempt, result)
         return
     end
     pending = nil
-    if attempt.operation ~= nil then
-        attempt.operation:cancel()
-    end
-    if attempt.readOperation ~= nil then
-        attempt.readOperation:cancel()
-    end
-    Storage.Unsubscribe(assert(attempt.eventToken))
-    Storage.Unsubscribe(assert(attempt.errorToken))
+    if attempt.retry then attempt.retry:cancel() end
     notifyPending()
     if listener ~= nil and listener.token == attempt.owner then
-        listener.onCompleted(attempt.account, result)
+        listener.onCompleted(attempt.messageId, result)
     end
 end
 
@@ -50,69 +47,49 @@ local function matchesRecord(value, expected)
         and value.y == expected.y
 end
 
----@param attempt Source.Net.MessagePublisher.Pending
-local function readOutcome(attempt)
-    attempt.readRequested = false
-    attempt.readOperation = Net.GetProxy(
-        "Storage",
-        {
-            query = "field",
-            account = attempt.account,
-            category = attempt.category,
-            field = "message"
-        },
-        function (result)
-            if pending ~= attempt then
-                return
-            end
-            attempt.readOperation = nil
-            if not result.ok then
-                attempt.readBlocked = result.code == "AuthenticationFailed" or result.code == "Disabled"
-                attempt.nextReadAt = perfCounter() + (result.retryAfterSeconds or 0)
-                if attempt.lastReadError ~= result.code then
-                    attempt.lastReadError = result.code
-                    Logging.warning(
-                        "Could not confirm map message %s (%s): %s", attempt.account, result.code, result.message
-                    )
-                end
-                return
-            end
-            local proxy = assert(result.proxy)
-            ---@cast proxy Global.Net.StorageProxy
-            if proxy:IsFound() and matchesRecord(proxy:GetFieldValue(), attempt.record) then
-                finish(attempt, { ok = true, code = "None", message = "" })
-            else
-                finish(attempt, {
-                    ok = false,
-                    code = "WriteUnconfirmed",
-                    message = "The submitted map message was not found in storage."
-                })
-            end
-        end
-    )
-end
-
----@param attempt Source.Net.MessagePublisher.Pending
----@param failure Global.Net.Error
-local function recover(attempt, failure)
-    if attempt.reconciling then
-        return
-    end
-    attempt.reconciling = true
-    attempt.readRequested = true
-    attempt.nextReadAt = perfCounter()
-    Logging.warning("Map message %s needs confirmation (%s): %s", attempt.account, failure.code, failure.message)
+function MessagePublisher.List(mapFile, callback)
+    return remote.CallAsync(NetRpc.LIST, callback, mapFile)
 end
 
 function MessagePublisher.IsPending()
     return pending ~= nil
 end
 
-function MessagePublisher.Reconcile()
-    if pending ~= nil and pending.reconciling and not pending.readBlocked and pending.readOperation == nil
-        and perfCounter() >= pending.nextReadAt then
-        pending.readRequested = true
+local function confirmationFailed(attempt, code, retryAfterSeconds)
+    attempt.reading = false
+    if code == NetError.AUTHENTICATION_FAILED or code == NetError.DISABLED or code == NetError.INVALID_ARGUMENT then
+        finish(attempt, { ok = false, code = code, message = "Cannot confirm map message." })
+        return
     end
+    attempt.nextReadAt = perfCounter() + (retryAfterSeconds or 3)
+end
+
+function MessagePublisher.Reconcile()
+    local attempt = pending
+    if attempt == nil or attempt.reading or attempt.nextReadAt == nil or perfCounter() < attempt.nextReadAt then
+        return
+    end
+    attempt.reading = true
+    Guest.Authenticate(function (errorCode)
+        if errorCode ~= nil then
+            confirmationFailed(attempt, errorCode)
+            return
+        end
+        local operation = remote.CallAsync(NetRpc.GET, function (result)
+            if not result.ok then
+                confirmationFailed(attempt, result.code, result.retryAfterSeconds)
+                return
+            end
+            if matchesRecord(result.values and result.values[1], attempt.record) then
+                finish(attempt, { ok = true, code = "None", message = "" })
+            else
+                finish(attempt, { ok = false, code = "WriteUnconfirmed", message = "Map message not found." })
+            end
+        end, attempt.record.mapFile, attempt.messageId)
+        if operation == nil then
+            finish(attempt, { ok = false, code = NetError.DISABLED, message = "" })
+        end
+    end)
 end
 
 function MessagePublisher.Attach(onChanged, onCompleted)
@@ -127,64 +104,36 @@ function MessagePublisher.Detach(token)
     end
 end
 
-function MessagePublisher.Publish(owner, account, category, record)
+function MessagePublisher.Publish(owner, messageId, record)
     if pending ~= nil or listener == nil or listener.token ~= owner then
         return false
     end
+    ---@type Source.Net.MessagePublisher.Pending
     local attempt = {
         owner = owner,
-        account = account,
-        category = category,
+        messageId = messageId,
         record = copy(record),
-        sent = false,
-        reconciling = false,
-        readRequested = false,
-        readBlocked = false,
-        nextReadAt = 0
+        reading = false
     }
-    ---@cast attempt Source.Net.MessagePublisher.Pending
     pending = attempt
-    attempt.eventToken = Storage.Subscribe("FieldWritten", function (writtenAccount, writtenCategory, field)
-        if pending == attempt and attempt.sent
-            and writtenAccount == attempt.account and writtenCategory == attempt.category
-            and field == "message" then
-            finish(attempt, { ok = true, code = "None", message = "" })
-        end
-    end)
-    attempt.errorToken = Storage.SubscribeError(function (failure)
-        if pending ~= attempt or not attempt.sent then
-            return
-        end
-        if failure.functionName == "WriteField" then
-            if failure.code == "RateLimited" or failure.code == "InvalidArgument"
-                or failure.code == "AuthenticationFailed" or failure.code == "Disabled" then
-                finish(attempt, {
-                    ok = false,
-                    code = failure.code,
-                    message = failure.message,
-                    retryAfterSeconds = failure.retryAfterSeconds
-                })
-            else
-                recover(attempt, failure)
-            end
-        elseif failure.functionName == nil then
-            recover(attempt, failure)
-        end
-    end)
-    -- A new RPC cannot start inside the previous request's terminal callback.
-    attempt.operation = Engine.AsyncOperation.new(function ()
-        if pending ~= attempt then
-            return
-        end
-        if not attempt.sent then
-            attempt.sent = true
-            Storage.CallRpcFunction("WriteField", attempt.account, attempt.category, "message", attempt.record)
-        elseif attempt.readRequested and not attempt.readBlocked
-            and attempt.readOperation == nil and perfCounter() >= attempt.nextReadAt then
-            readOutcome(attempt)
-        end
-    end)
     notifyPending()
+    local operation = remote.CallAsync(NetRpc.PUBLISH, function (result)
+        if result.ok and result.values and result.values[1] == messageId then
+            finish(attempt, result)
+        elseif result.code == NetError.RATE_LIMITED or result.code == NetError.INVALID_ARGUMENT
+            or result.code == NetError.AUTHENTICATION_FAILED or result.code == NetError.AUTHENTICATION_REQUIRED
+            or result.code == NetError.DISABLED or result.code == NetError.QUEUE_FULL then
+            finish(attempt, result)
+        else
+            -- A lost reply can follow a committed write. Only repeat the read.
+            Logging.warning("Map message %s needs confirmation: %s", messageId, result.code)
+            attempt.nextReadAt = perfCounter()
+            attempt.retry = Engine.AsyncOperation.new(MessagePublisher.Reconcile)
+        end
+    end, messageId, attempt.record)
+    if operation == nil then
+        finish(attempt, { ok = false, code = NetError.DISABLED, message = "" })
+    end
     return true
 end
 

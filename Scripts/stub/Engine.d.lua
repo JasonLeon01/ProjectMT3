@@ -4,12 +4,9 @@
 ---@alias Engine.__ArrayElement_7ca009b07462 Engine.Actor | nil
 ---@alias Engine.__ArrayElement_fcb514fe85fa Engine.AnimSprite | nil
 ---@alias Engine.__ArrayElement_8bc247c27a1e Engine.ControlBase | nil
----@alias Engine.__ArrayElement_f80aa05d66b2 Engine.DataNode | nil
----@alias Engine.__ArrayElement_815e296f204b Engine.Node | nil
 ---@alias Engine.__ArrayElement_b90f88b14131 Engine.TileLayer | nil
 ---@alias Engine.__Callback_0a2afa614799 fun(arg1: any): nil
 ---@alias Engine.__ArrayElement_7893b9eac3de integer | nil
----@alias Engine.__ArrayElement_5842c8b9f2f6 integer | string
 ---@alias Engine.__ArrayElement_e28ca36d39ef integer | string | nil
 ---@alias Engine.__ArrayElement_e59385bd2e6a sf.Texture | nil
 ---@alias Engine.__ArrayElement_bdf072f4f9bb string | sf.Image | nil
@@ -164,18 +161,14 @@
 ---@field Vector4CurveData             Engine.Vector4CurveData
 ---@field Vector4CurveKey              Engine.Vector4CurveKey
 ---@field AsyncOperation               Engine.AsyncOperation
+---@field LatentManager                Engine.LatentManager
 ---@field BPBase                       Engine.BPBase
+---@field ClassDict                    Engine.ClassDict
 ---@field Component                    Engine.Component
 ---@field EditorLiveDebug              Engine.EditorLiveDebug
 ---@field EmitterBurst                 Engine.EmitterBurst
 ---@field EmitterStatistics            Engine.EmitterStatistics
 ---@field EmitterTrackParameters       Engine.EmitterTrackParameters
----@field ClassDict                    Engine.ClassDict
----@field DataNode                     Engine.DataNode
----@field Graph                        Engine.Graph
----@field GraphLink                    Engine.GraphLink
----@field LatentManager                Engine.LatentManager
----@field Node                         Engine.Node
 ---@field RuntimeData                  Engine.RuntimeData
 ---@field RuntimeIdentity              Engine.RuntimeIdentity
 ---@field RuntimeObject                Engine.RuntimeObject
@@ -260,6 +253,7 @@
 ---@field ManhattanDistance            fun(left: sf.Vector2i, right: sf.Vector2i): integer
 ---@field CanvasRenderStates           fun(): sf.RenderStates
 ---@field BuildPixelGridVertices       fun(origin: sf.Vector2f, size: sf.Vector2u): sf.VertexArray
+---@field latentManager                Engine.LatentManager | nil
 ---@field loadData                     fun(path: string): Engine.RuntimeDataValue
 ---@field dataExists                   fun(path: string): boolean
 ---@field decodeData                   fun(bytes: string): Engine.RuntimeDataValue
@@ -267,7 +261,6 @@
 ---@field getJSONText                  fun(filePath: string): string
 ---@field jsonExists                   fun(filePath: string): boolean
 ---@field writeJSON                    fun(filePath: string, value: Engine.RuntimeDataValue): nil
----@field latentManager                Engine.LatentManager | nil
 ---@field getClassModulePath           fun(classReference: any): any
 ---@field getClassTypeMetadata         fun(classReference: any): any, any
 ---@field getAttrMetadata              fun(owner: any): any
@@ -1288,13 +1281,6 @@ function Actor:setMaterialParameter(id, value) end
 ---@param id string
 ---@return nil
 function Actor:resetMaterialParameter(id) end
----@param graph Engine.Graph | nil
----@return nil
-function Actor:setGraph(graph) end
----@return Engine.Graph | nil
-function Actor:getGraph() end
----@return boolean
-function Actor:hasGraph() end
 ---@return string
 function Actor:getMapTag() end
 ---@param value string
@@ -2946,11 +2932,9 @@ local RuntimeProviders = {}
 ---@param plainTextConfigResolver fun(arg1: string): Engine.PlainTextConfig | nil
 ---@return nil
 function RuntimeProviders.installData(curveResolver, plainTextConfigResolver) end
----@param classDataByPath          any
----@param compileGraph             any
----@param instantiateGraphTemplate any
+---@param classDataByPath any
 ---@return nil
-function RuntimeProviders.installBlueprint(classDataByPath, compileGraph, instantiateGraphTemplate) end
+function RuntimeProviders.installBlueprint(classDataByPath) end
 ---@param configResolver any
 ---@return nil
 function RuntimeProviders.installConfig(configResolver) end
@@ -4981,6 +4965,27 @@ function AsyncOperation:getStatus() end
 function AsyncOperation:getResult() end
 Engine.AsyncOperation = AsyncOperation
 
+---@class Engine.LatentManager
+local LatentManager = {}
+---@return Engine.LatentManager
+function LatentManager.new() end
+---@param self Engine.LatentManager
+function LatentManager.init(self) end
+---@param operation Engine.AsyncOperation | nil
+---@param execution integer
+---@param notify    any
+---@return nil
+function LatentManager:watch(operation, execution, notify) end
+---@param execution integer
+---@return nil
+function LatentManager:discard(execution) end
+---@return nil
+function LatentManager:update() end
+---@param operation Engine.AsyncOperation | nil
+---@return nil
+function LatentManager:cancel(operation) end
+Engine.LatentManager = LatentManager
+
 ---@class Engine.BPBase
 local BPBase = {}
 ---@return Engine.BPBase
@@ -5006,14 +5011,6 @@ function BPBase.IsBlueprintEventEmpty(object, eventName) end
 ---@param eventName string
 ---@return boolean
 function BPBase._classHasBlueprintEvent(classType, eventName) end
----@param graph     Engine.Graph | nil
----@param eventName string
----@return boolean
-function BPBase._graphHasExecutableEvent(graph, eventName) end
----@param graphData any
----@param eventName string
----@return boolean
-function BPBase._graphDataHasExecutableEvent(graphData, eventName) end
 ---@param object            any
 ---@param classType         any
 ---@param eventName         string
@@ -5023,14 +5020,33 @@ function BPBase._graphDataHasExecutableEvent(graphData, eventName) end
 ---@param onComplete?       any
 ---@return boolean
 function BPBase.ExecuteParentEvent(object, classType, eventName, arguments, keywordArguments, localGraph, onComplete) end
----@param graph             Engine.Graph | nil
----@param eventName         string
----@param keywordArguments? any
----@param localGraph?       any
----@param onComplete?       any
----@return boolean
-function BPBase.ExecuteGraph(graph, eventName, keywordArguments, localGraph, onComplete) end
 Engine.BPBase = BPBase
+
+---@class Engine.ClassDict
+---@field [string | nil] any
+local ClassDict = {}
+---@return Engine.ClassDict
+function ClassDict.new() end
+---@param self Engine.ClassDict
+function ClassDict.init(self) end
+---@param classPath string | nil
+---@param root?     string | nil
+---@return any
+function ClassDict:get(classPath, root) end
+---@brief Resolve and return the session's shared JSON definition.
+--- - @return The definition table, or nil for a module class. Unknown paths
+--- raise. Changes do not invalidate generated classes, instance defaults or
+--- compiled events. Use copy/deepcopy when an independent table is needed.
+---@param classPath string
+---@return any
+function ClassDict:getData(classPath) end
+---@param classPath string
+---@return boolean
+function ClassDict:containsCached(classPath) end
+---@param className string
+---@return string | nil
+function ClassDict:findCachedPathByName(className) end
+Engine.ClassDict = ClassDict
 
 ---@class Engine.Component: Engine.RuntimeObject
 local Component = {}
@@ -5141,223 +5157,6 @@ function EmitterTrackParameters.new(values) end
 ---@param values table
 function EmitterTrackParameters.init(self, values) end
 Engine.EmitterTrackParameters = EmitterTrackParameters
-
----@class Engine.ClassDict
----@field [string | nil] any
-local ClassDict = {}
----@return Engine.ClassDict
-function ClassDict.new() end
----@param self Engine.ClassDict
-function ClassDict.init(self) end
----@param classPath string | nil
----@param root?     string | nil
----@return any
-function ClassDict:get(classPath, root) end
----@brief Resolve and return the session's shared JSON definition.
---- - @return The definition table, or nil for a module class. Unknown paths
---- raise. Changes do not invalidate generated classes, instance defaults or
---- graph templates. Use copy/deepcopy when an independent table is needed.
----@param classPath string
----@return any
-function ClassDict:getData(classPath) end
----@param classPath string
----@param parent    any | nil
----@return Engine.Graph | nil
-function ClassDict:instantiateGraph(classPath, parent) end
----@param classPath string
----@return boolean
-function ClassDict:containsCached(classPath) end
----@param className string
----@return string | nil
-function ClassDict:findCachedPathByName(className) end
-Engine.ClassDict = ClassDict
-
----@class Engine.DataNode: Engine.RuntimeObject
----@field nodeFunction string
----@field params       any
----@field position     any
-local DataNode = {}
----@param nodeFunction       string
----@param params             any
----@param resolvedDefinition any
----@return Engine.DataNode
-function DataNode.new(nodeFunction, params, resolvedDefinition) end
----@param self               Engine.DataNode
----@param nodeFunction       string
----@param params             any
----@param resolvedDefinition any
-function DataNode.init(self, nodeFunction, params, resolvedDefinition) end
-Engine.DataNode = DataNode
-
----@class Engine.Graph: Engine.RuntimeObject
----@field parentClassName string
----@field parentClass     any
----@field parent          any
----@field localGraph      any
----@field startNodes      table<string, integer>
-local Graph = {}
----@type string
-Graph.NO_PARENT_CLASS = nil
----@param parentClassName  string
----@param parentClass      any | nil
----@param parent           any | nil
----@param inNodes          table<string, Engine.__ArrayElement_f80aa05d66b2[]>
----@param links            table<string, Engine.GraphLink[]>
----@param nodeModel?       any
----@param startNodeValues? any
----@param eventParams?     table<string, string[]>
----@return Engine.Graph
-function Graph.new(parentClassName, parentClass, parent, inNodes, links, nodeModel, startNodeValues, eventParams) end
----@param self             Engine.Graph
----@param parentClassName  string
----@param parentClass      any | nil
----@param parent           any | nil
----@param inNodes          table<string, Engine.__ArrayElement_f80aa05d66b2[]>
----@param links            table<string, Engine.GraphLink[]>
----@param nodeModel?       any
----@param startNodeValues? any
----@param eventParams?     table<string, string[]>
-function Graph.init(self, parentClassName, parentClass, parent, inNodes, links, nodeModel, startNodeValues, eventParams) end
----@return nil
-function Graph:genNodesFromDataNodes() end
----@return nil
-function Graph:genRelationsFromLinks() end
----@param parentValue any | nil
----@return Engine.Graph | nil
-function Graph:instantiate(parentValue) end
----@param key        string
----@param startNode? integer | nil
----@param limit?     integer | nil
----@param cache?     any | nil
----@return any[]
-function Graph:execute(key, startNode, limit, cache) end
----@param key       string
----@param nodeIndex integer | string
----@param cache?    any | nil
----@return any[]
-function Graph:executeNode(key, nodeIndex, cache) end
----@param key       string
----@param nodeIndex integer | string
----@return Engine.__ArrayElement_5842c8b9f2f6[]
-function Graph:getRelyNodeIndexList(key, nodeIndex) end
----@param key string
----@return Engine.__ArrayElement_815e296f204b[]
-function Graph:getNodes(key) end
----@param module any
----@param path   string
----@return any
-function Graph:getFunctionFromModule(module, path) end
----@param object any
----@param path   string
----@return any
-function Graph:getFunctionFromObject(object, path) end
----@param key string
----@return boolean
-function Graph:hasKey(key) end
----@param key string
----@return boolean
-function Graph:hasExecutableEvent(key) end
----@param key string
----@return boolean
-function Graph:tryLockExecution(key) end
----@param key string
----@return boolean
-function Graph:isExecutionLocked(key) end
----@param key string
----@return nil
-function Graph:onLatentAdded(key) end
----@param key string
----@return nil
-function Graph:onLatentResolved(key) end
----@param key string
----@return integer
-function Graph:getLatentPendingCount(key) end
----@param key      string
----@param callback fun(): nil
----@return nil
-function Graph:addExecutionCompleteCallback(key, callback) end
----@param key string
----@return nil
-function Graph:resumeSuspendedLoops(key) end
----@param key string
----@return nil
-function Graph:completeExecution(key) end
----@return table<string, any>
-function Graph:asDict() end
-Engine.Graph = Graph
-
----@class Engine.GraphLink
----@field left       any
----@field right      any
----@field leftOutPin integer
----@field rightInPin integer
----@field linkType   string
-local GraphLink = {}
----@param values table
----@return Engine.GraphLink
-function GraphLink.new(values) end
----@param self   Engine.GraphLink
----@param values table
-function GraphLink.init(self, values) end
-Engine.GraphLink = GraphLink
-
----@class Engine.LatentManager
-local LatentManager = {}
----@return Engine.LatentManager
-function LatentManager.new() end
----@param self Engine.LatentManager
-function LatentManager.init(self) end
----@param graph     Engine.Graph | nil
----@param key       string
----@param operation Engine.AsyncOperation | nil
----@param localRef  any
----@param index     integer
----@param cache     table<integer | string, NodeResult>
----@return nil
-function LatentManager:add(graph, key, operation, localRef, index, cache) end
----@return nil
-function LatentManager:update() end
----@param operation Engine.AsyncOperation | nil
----@return nil
-function LatentManager:cancel(operation) end
-Engine.LatentManager = LatentManager
-
----@class Engine.Node: Engine.RuntimeObject
----@field functionName string
----@field params       any
----@field position     any
-local Node = {}
----@param parentGraph  Engine.Graph | nil
----@param parent       any | nil
----@param functionName string
----@param nodeFunction any
----@param params       any
----@return Engine.Node
-function Node.new(parentGraph, parent, functionName, nodeFunction, params) end
----@param self         Engine.Node
----@param parentGraph  Engine.Graph | nil
----@param parent       any | nil
----@param functionName string
----@param nodeFunction any
----@param params       any
-function Node.init(self, parentGraph, parent, functionName, nodeFunction, params) end
----@return table<string, any>
-function Node:getParamList() end
----@return table<string, any>
-function Node:getParamDefaults() end
----@param inputPinReplace? table<integer, any>
----@return any[]
-function Node:execute(inputPinReplace) end
----@return table<string, any>
-function Node:asDict() end
----@return string
-function Node:__repr__() end
----@return string
-function Node:__tostring() end
----@param nodeFunction any
----@return any
-function Node.getRefLocal(nodeFunction) end
-Engine.Node = Node
 
 ---@alias Engine.RuntimeDataValue nil | boolean | integer | number | string | Engine.RuntimeDataValue[] | table<string, Engine.RuntimeDataValue>
 

@@ -1,4 +1,5 @@
 local Engine = require("Engine")
+local GlobalCore = require("GlobalCore")
 local GameSystem = require("Source.System")
 local WindowBase = require("Internal.UIBase.WindowBase")
 
@@ -163,7 +164,7 @@ function WindowSelectable:onTick(deltaTime)
     end
     if self.index ~= self._oldIndex then
         self._oldIndex = self.index
-        GameSystem.PlaySE(GameSystem.GetCursorSE())
+        GlobalCore.AudioManager.playSound(GameSystem.GetCursorSE())
     end
     super(WindowSelectable, self).onTick(deltaTime)
 end

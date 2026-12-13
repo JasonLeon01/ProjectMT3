@@ -26,6 +26,10 @@
         ],
         "moduleMap": [
             {
+                "pattern": "^Scripts[.](Common[.].*|Global[.]Data[.]LoadSpecs)$",
+                "replace": "$1"
+            },
+            {
                 "pattern": "^Scripts[.]Enums[.](.*)$",
                 "replace": "Enums.$1"
             },

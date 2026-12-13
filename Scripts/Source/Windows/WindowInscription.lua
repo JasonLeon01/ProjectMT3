@@ -205,7 +205,7 @@ function Controller:_handleCapturedTouchDrag(position)
     return true
 end
 
-function Controller:_handleCapturedTouchTap(_position)
+function Controller._handleCapturedTouchTap(_self, _position)
     return true
 end
 
@@ -234,8 +234,8 @@ function Controller:refreshLocale()
     self:setText("Word", LOC(wordKey))
     self:setText("TemplatePreviousLabel", formatTemplate(Config.TEMPLATES[(self._template - 2) % #Config.TEMPLATES + 1]))
     self:setText("TemplateNextLabel", formatTemplate(Config.TEMPLATES[self._template % #Config.TEMPLATES + 1]))
-    self:setText("WordPreviousLabel", LOC(Config.WORDS[(self._word - 2) % #Config.WORDS + 1]))
-    self:setText("WordNextLabel", LOC(Config.WORDS[self._word % #Config.WORDS + 1]))
+    self:setText("WordPreviousLabel", LOC(assert(Config.WORDS[(self._word - 2) % #Config.WORDS + 1])))
+    self:setText("WordNextLabel", LOC(assert(Config.WORDS[self._word % #Config.WORDS + 1])))
     self:setText("PublishLabel", LOC("MESSAGES_PUBLISH"))
     self.view:reflow()
     self:refreshStatus()

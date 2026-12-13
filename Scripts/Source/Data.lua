@@ -23,9 +23,6 @@ function Data.InitializeRuntime()
     ---@cast ChildActorComponent Class.ClassType<Engine.Component>
     GlobalData.InitializeRuntime({
         configResolver = SourceSystem.GetConfigValue,
-        nodeModuleCandidates = function (prefix)
-            return { "Source." .. prefix, "Global." .. prefix }
-        end,
         conditionalActorBase = ConditionalActor,
         childActorComponentBase = ChildActorComponent
     })

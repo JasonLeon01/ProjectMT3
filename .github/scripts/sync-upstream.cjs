@@ -140,12 +140,13 @@ function createSync({ sourceRoot, overlayRoot, targetRoot, statePath, stateKey, 
     git(upstream, 'merge-base', '--is-ancestor', baseline, sha);
     const result = { upstreamSha: sha, baseline, changedFiles: 0, shouldUpdatePr: false };
 
-    const local = tree(project, 'HEAD', targetRoot);
     // The update set comes exclusively from two Ludork revisions. Project-only
     // differences must never introduce candidates for synchronization.
-    // Upstream trees are Game/<root> with GameTemplates/MOTA/<root> overlaid.
+    // Client trees use the MOTA overlay. Server uses its own upstream root.
     const before = tree(upstream, baseline, sourceRoot, overlayRoot);
     const candidates = changedPaths(before, latest);
+    if (!candidates.length) return { ...result, reason: 'No effective file differences.' };
+    const local = tree(project, 'HEAD', targetRoot);
     // Work from the default branch on every run, never from the pending PR's state.
     // Resolve every candidate before touching the checkout: a conflict must not
     // leave this target partially synchronized or advance its baseline.
@@ -194,15 +195,11 @@ function createSync({ sourceRoot, overlayRoot, targetRoot, statePath, stateKey, 
     }
     // Even an already-applied change needs its baseline recorded, otherwise a
     // later sync would merge it again against obsolete project history.
-    const shouldUpdatePr = candidates.length > 0;
-    if (shouldUpdatePr) {
-      fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-      state[stateKey] = { ...state[stateKey], upstreamSha: sha };
-      fs.writeFileSync(stateFile, `${JSON.stringify(state, null, 2)}\n`);
-    }
+    state[stateKey] = { ...state[stateKey], upstreamSha: sha };
+    fs.writeFileSync(stateFile, `${JSON.stringify(state, null, 2)}\n`);
     return {
-      ...result, changedFiles: changes.length, shouldUpdatePr,
-      reason: shouldUpdatePr ? `Upstream ${targetRoot} changes ready for PR.` : 'No effective file differences.',
+      ...result, changedFiles: changes.length, shouldUpdatePr: true,
+      reason: `Upstream ${targetRoot} changes ready for PR.`,
     };
   }
 

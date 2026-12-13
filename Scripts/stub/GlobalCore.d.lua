@@ -1714,6 +1714,13 @@ GlobalCore.TimerEntry = TimerEntry
 --- Native transport used by Global.Net. Callbacks run on the logic thread.
 ---@class GlobalCore.NetTransport
 local NetTransport = {}
+--- Return whether this build includes a server connection without opening
+--- it.
+---@return boolean
+function NetTransport.IsEnabled() end
+--- Whether the build uses the editor's local server credentials.
+---@return boolean
+function NetTransport.IsLocal() end
 --- Log a diagnostic and return false when server integration is disabled.
 ---@return boolean
 function NetTransport.CheckAvailable() end
@@ -1729,8 +1736,20 @@ function NetTransport.GetSnapshotAsync(module, params, transform, onCompleted, a
 ---@param module          string
 ---@param name            string
 ---@param packedArguments any
+---@param onCompleted     fun(arg1: any): nil
+---@return Engine.AsyncOperation | nil
+function NetTransport.CallAsync(module, name, packedArguments, onCompleted) end
+---@param module          string
+---@param name            string
+---@param packedArguments any
 ---@return nil
-function NetTransport.CallRpcFunction(module, name, packedArguments) end
+function NetTransport.Send(module, name, packedArguments) end
+---@param callback fun(): nil
+---@return integer
+function NetTransport.SubscribeReady(callback) end
+---@param token integer
+---@return boolean
+function NetTransport.UnsubscribeReady(token) end
 ---@param module   string
 ---@param event    string
 ---@param callback fun(arg1: any): nil
@@ -1744,6 +1763,13 @@ function NetTransport.SubscribeError(module, callback) end
 ---@param token  integer
 ---@return boolean
 function NetTransport.Unsubscribe(module, token) end
+--- Listen for project and child runtime resets on the logic thread.
+---@param callback fun(arg1: any): nil
+---@return integer
+function NetTransport.SubscribeReset(callback) end
+---@param token integer
+---@return boolean
+function NetTransport.UnsubscribeReset(token) end
 ---@param value any | nil
 ---@return any
 function NetTransport.CloneValue(value) end

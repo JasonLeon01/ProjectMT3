@@ -10,9 +10,15 @@ const projectEnums = {
   },
 };
 
-// Each upstream root is Game/<path> with GameTemplates/MOTA/<path> overlaid.
+// Client roots use Game/<path> with GameTemplates/MOTA/<path> overlaid.
 // Revisions before GameTemplates existed read an empty overlay.
 const targets = [
+  {
+    stateKey: 'server',
+    sourceRoot: 'Server',
+    targetRoot: 'Server',
+    excludedDirectories: ['lua'],
+  },
   {
     stateKey: 'engine',
     sourceRoot: 'Game/Engine',
@@ -74,8 +80,7 @@ const targets = [
 function synchronize({ project, upstream }) {
   const upstreamSha = execFileSync('git', ['-C', upstream, 'rev-parse', '--verify', 'refs/heads/main^{commit}'])
     .toString().trim();
-  // Schedules can be delayed. Rebuild the cumulative PR from the merged
-  // baselines on every run, including when upstream has reverted a pending diff.
+  // Rebuild from the merged baselines even if upstream reverted a pending diff.
   const results = targets.map(({ stateKey, targetRoot, sync }) => ({
     stateKey, targetRoot, ...sync.synchronize({ project, upstream, upstreamSha }),
   }));
@@ -88,7 +93,7 @@ async function run({ core }) {
     upstream: process.env.LUDORK_SYNC_REPOSITORY,
   });
   core.setOutput('upstream_sha', result.upstreamSha);
-  core.summary.addHeading('Ludork Engine, Application and shared Lua sync');
+  core.summary.addHeading('Ludork Engine, Application, shared Lua and Server sync');
   for (const target of result.results) {
     core.setOutput(`${target.stateKey}_baseline_sha`, target.baseline);
     core.summary.addHeading(target.targetRoot, 3).addTable([

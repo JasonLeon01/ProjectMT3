@@ -1,6 +1,8 @@
 {
   "version": "v1.0",
   "Cpp": true,
+  "IncludeServer": true,
+  "RunLocalServer": true,
   "ffmpeg": true,
   "packaging": {
     "dev": true,

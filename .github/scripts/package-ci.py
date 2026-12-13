@@ -3,6 +3,7 @@
 import argparse
 import datetime
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,9 @@ import shutil
 import stat
 import struct
 import subprocess
+import tarfile
 import tempfile
+from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 import zipfile
 import zlib
@@ -31,10 +34,88 @@ def require(condition, message):
 def server_url():
     url = os.environ.get("LUDORK_SERVER_URL", "")
     require(bool(url), "Missing required environment variable: LUDORK_SERVER_URL")
-    # Secrets may contain host[:port]/project; leave full validation to Ludork.
+    # Keep the existing host[:port]/project shorthand for every client target.
     if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url):
         url = "http://" + url
+    endpoint = urlsplit(url)
+    require(endpoint.scheme in ("http", "https") and endpoint.hostname and not endpoint.username
+            and not endpoint.password and not endpoint.query and not endpoint.fragment and endpoint.port != 0,
+            "Invalid production server URL")
+    host = endpoint.hostname.rstrip(".").lower()
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        require(host != "localhost" and not host.endswith(".localhost"), "Local server URL in Release build")
+    else:
+        address = getattr(address, "ipv4_mapped", None) or address
+        require(not address.is_loopback and not address.is_unspecified, "Local server URL in Release build")
     return url
+
+
+def package_server(project, output):
+    endpoint = urlsplit(server_url())
+    name = unquote(endpoint.path.strip("/"), errors="strict")
+    project_id = name or "ProjectMT3"
+    version = json.loads((project / "Main.proj").read_text(encoding="utf-8-sig"))["packaging"]["version"]
+    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "Invalid project version")
+    settings = {"project": project_id}
+    for field, secret in (("key", "LUDORK_SERVER_KEY"), ("password", "LUDORK_SERVER_ADMIN_PASSWORD")):
+        require(bool(os.environ.get(secret)), f"Missing required environment variable: {secret}")
+        settings[field] = os.environ[secret]
+
+    # The same entry point as the editor builds the backend, web UI and private Lua project.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("LUDORK_SERVER_")}
+    with tempfile.TemporaryDirectory() as temp:
+        staging = Path(temp).resolve() / "LudorkServer"
+        subprocess.run(["node", "tools/project.mjs", "pack", staging], cwd=project / "Server",
+                       env=env, input=json.dumps(settings), text=True, check=True)
+        config_path = staging / "config/projects.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        entry = config["projects"][project_id]
+        require(entry["keyHash"] == hashlib.sha256(settings["key"].encode()).hexdigest()
+                and re.fullmatch("[0-9a-f]{32}", entry["passwordSalt"])
+                and re.fullmatch("[0-9a-f]{128}", entry["passwordHash"])
+                and not {"key", "password"}.intersection(entry), "Invalid deployment credentials")
+        if not name:
+            # Without a project path, both HTTP and WebSocket routing require a bound host.
+            host = endpoint.hostname.lower()
+            require(len(host) <= 253 and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                                            for label in host.split(".")), "Invalid server domain")
+            entry["hosts"] = [host]
+            config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+
+        private = "projects/" + project_id.encode().hex() + "/"
+        required = {"config/projects.json", "package.json", "package-lock.json", "frontend/index.html",
+                    "backend/main.js", "backend/management.js", "backend/lua-worker.js",
+                    "start.sh", "start.bat", "tools/start.mjs", "deploy.sh", "deploy.bat", "tools/deploy.mjs",
+                    "lua/Framework/Net.lua", "lua/Common/Enums/NetRpc.lua", "lua/Common/MessagePhrases.lua",
+                    private + "Main.lua", private + "Guest.lua", private + "MapMessages.lua"}
+        files = {}
+        for path in staging.rglob("*"):
+            relative = path.relative_to(staging)
+            require(not path.is_symlink() and not {"node_modules", ".git", ".env"}.intersection(relative.parts),
+                    "Unsafe server package entry")
+            if path.is_dir():
+                continue
+            key = relative.as_posix()
+            allowed = (key in required or key in ("README.md", ".emmyrc.json")
+                       or key.startswith("backend/") and path.suffix == ".js"
+                       or key.startswith("frontend/assets/") and path.suffix in
+                       (".js", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff", ".woff2")
+                       or key.startswith("third-party/") and path.suffix in (".md", ".txt")
+                       or key.startswith(("lua/", private)) and path.suffix == ".lua")
+            require(allowed and path.is_file(), f"Unexpected server package entry: {key}")
+            files[key] = path
+        require(required <= files.keys(), "Missing server deployment files")
+        output.mkdir(parents=True, exist_ok=True)
+        archive = output / f"ProjectMT3-Server-{version}.tar.gz"
+        with tarfile.open(archive, "w:gz") as tar:
+            for key, path in sorted(files.items()):
+                info = tar.gettarinfo(str(path), "LudorkServer/" + key)
+                info.mode = 0o600 if path == config_path else 0o755 if key.endswith(".sh") else 0o644
+                with path.open("rb") as data:
+                    tar.addfile(info, data)
+        print(f"Packaged {archive.name} ({len(files)} files)")
 
 
 def clean(project, output):
@@ -140,6 +221,7 @@ def inspect_ldpak(path, group, reject_signing=False):
 
 
 def validate(root):
+    require(not (root / "Server").exists(), "Server directory in client package")
     for group in GROUPS:
         require(not (root / group).exists(), f"Loose resource group remains: {group}")
         path = root / f"{group}.ldpak"
@@ -148,6 +230,7 @@ def validate(root):
 
 
 def validate_webgl(root):
+    require(not (root / "Server").exists(), "Server directory in WebGL package")
     for group in GROUPS:
         require(not (root / f"{group}.ldpak").exists(), f"Packed WebGL resource archive remains: {group}.ldpak")
         group_dir = root / group
@@ -197,6 +280,7 @@ def validate_webgl(root):
 def validate_apk(apk):
     with zipfile.ZipFile(apk) as archive, tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as temporary:
         names = archive.namelist()
+        require(not any("Server" in Path(name).parts for name in names), "Server directory in APK")
         for group in GROUPS:
             name = f"assets/{group}.ldpak"
             require(names.count(name) == 1 and not any(n.startswith(f"assets/{group}/") for n in names),
@@ -218,6 +302,7 @@ def inspect_zip(archive, label):
                 f"Invalid {label} path: {name}")
         require(not stat.S_ISLNK(info.external_attr >> 16), f"Symlink in {label}: {name}")
         require(not is_signing_material(name), f"Signing material in {label}: {name}")
+        require("Server" not in Path(name).parts, f"Server directory in {label}")
     require(archive.testzip() is None, f"Corrupt {label} entry")
     return names
 
@@ -413,7 +498,7 @@ def main():
     windows_parser.add_argument("project", type=Path)
     windows_parser.add_argument("--standalone", action="store_true")
     windows_parser.add_argument("--compiler-path", type=Path)
-    for command in ("clean", "metadata", "validate-standalone"):
+    for command in ("clean", "metadata", "validate-standalone", "package-server"):
         item = sub.add_parser(command)
         item.add_argument("project", type=Path)
         item.add_argument("output", type=Path)
@@ -431,6 +516,8 @@ def main():
     args = parser.parse_args()
     if args.command == "server-url":
         print(server_url())
+    elif args.command == "package-server":
+        package_server(args.project, args.output)
     elif args.command == "validate-windows-project":
         validate_windows_project(args.project, args.standalone, args.compiler_path)
     elif args.command == "clean":

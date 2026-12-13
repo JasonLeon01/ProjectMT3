@@ -1,0 +1,65 @@
+name: Package Server
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      project_sha:
+        type: string
+        required: true
+    secrets:
+      LUDORK_SERVER_URL:
+        required: true
+      LUDORK_SERVER_KEY:
+        required: true
+      LUDORK_SERVER_ADMIN_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-server-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check package revision
+        env:
+          PROJECT_SHA: ${{ inputs.project_sha || github.sha }}
+        run: |
+          [[ "$PROJECT_SHA" == "$GITHUB_SHA" ]]
+          [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" =~ ^refs/tags/v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.project_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check server
+        working-directory: Server
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+      - name: Build and verify deployment archive
+        env:
+          LUDORK_SERVER_URL: ${{ secrets.LUDORK_SERVER_URL }}
+          LUDORK_SERVER_KEY: ${{ secrets.LUDORK_SERVER_KEY }}
+          LUDORK_SERVER_ADMIN_PASSWORD: ${{ secrets.LUDORK_SERVER_ADMIN_PASSWORD }}
+        run: python .github/scripts/package-ci.py package-server "$GITHUB_WORKSPACE" "$RUNNER_TEMP/projectmt3-server"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ProjectMT3-server-${{ inputs.project_sha || github.sha }}
+          path: ${{ runner.temp }}/projectmt3-server/ProjectMT3-Server-*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true

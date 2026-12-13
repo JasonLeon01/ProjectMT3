@@ -17,7 +17,7 @@
 ---@field _entries        table<string, { actor: Engine.Actor, record: Source.SceneComponents.MessageRecord }>
 ---@field _map            GameMap | nil
 ---@field _mapFile        string
----@field _category       string
+---@field _cancelLogin    (fun()) | nil
 ---@field _publisherToken integer | nil
 ---@field networkReady    boolean
 ---@field checking        boolean
@@ -47,15 +47,15 @@ function MapMessages:beginMap(gameMap, mapFile) end
 ---@return Source.SceneComponents.MessageRecord | nil
 function MapMessages:validate(value) end
 function MapMessages:loadMessages() end
----@param account string
+---@param messageId string
 ---@param record  Source.SceneComponents.MessageRecord
-function MapMessages:spawn(account, record) end
+function MapMessages:spawn(messageId, record) end
 function MapMessages:refreshLocale() end
 ---@param templateKey string
 ---@param wordKey     string
 ---@param onAccepted  fun()
 function MapMessages:submit(templateKey, wordKey, onAccepted) end
----@param account string
+---@param messageId string
 ---@param result  Source.Net.MessagePublisher.Result
-function MapMessages:finishSubmit(account, result) end
+function MapMessages:finishSubmit(messageId, result) end
 return MapMessages

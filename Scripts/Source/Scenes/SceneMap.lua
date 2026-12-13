@@ -419,9 +419,7 @@ function Scene:requestGameOver(player, delay)
 end
 
 function Scene:showMessage(name, message, refActor, localeArgs)
-    return self:showMessageWithContext(
-        name, message, refActor, localeArgs, Dialogue.CaptureLocalVars(Scene.showMessage)
-    )
+    return self:showMessageWithContext(name, message, refActor, localeArgs, Dialogue.CaptureLocalVars())
 end
 
 function Scene:showMessageWithContext(name, message, refActor, localeArgs, localVars)
@@ -430,7 +428,7 @@ end
 
 function Scene:showVoiceMessage(name, message, voiceFileName, refActor, minDistance, spatial)
     return self:showVoiceMessageWithContext(
-        name, message, voiceFileName, refActor, minDistance, spatial, Dialogue.CaptureLocalVars(Scene.showVoiceMessage)
+        name, message, voiceFileName, refActor, minDistance, spatial, Dialogue.CaptureLocalVars()
     )
 end
 
@@ -439,9 +437,7 @@ function Scene:showVoiceMessageWithContext(name, message, voiceFileName, refActo
 end
 
 function Scene:showSelection(name, options, refActor, allowCancel, localeArgs)
-    return self:showSelectionWithContext(
-        name, options, refActor, allowCancel, localeArgs, Dialogue.CaptureLocalVars(Scene.showSelection)
-    )
+    return self:showSelectionWithContext(name, options, refActor, allowCancel, localeArgs, Dialogue.CaptureLocalVars())
 end
 
 function Scene:showSelectionWithContext(name, options, refActor, allowCancel, localeArgs, localVars)

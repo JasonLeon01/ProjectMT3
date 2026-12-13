@@ -18,10 +18,8 @@ local GameplayEventData = GlobalCore.GameplayEventData
 local MotaActor = require("Source.MapActors.MotaActor")
 local Character = Engine.Character
 local Input = Engine.Input
-local UP_KEYS = Input.getUpKeys()
-local DOWN_KEYS = Input.getDownKeys()
-local LEFT_KEYS = Input.getLeftKeys()
-local RIGHT_KEYS = Input.getRightKeys()
+---@type { up: Engine.InputActionKey[], down: Engine.InputActionKey[], left: Engine.InputActionKey[], right: Engine.InputActionKey[] } | nil
+local movementKeys
 
 ---@param player Source.MapActors.Player.Player
 ---@param kind   string
@@ -260,22 +258,30 @@ end
 
 ---@return sf.Vector2i | nil
 function getHeldKeyboardMoveOffset()
-    if Input.isActionHeld(UP_KEYS) then
+    if movementKeys == nil then
+        movementKeys = {
+            up = Input.getUpKeys(),
+            down = Input.getDownKeys(),
+            left = Input.getLeftKeys(),
+            right = Input.getRightKeys()
+        }
+    end
+    if Input.isActionHeld(movementKeys.up) then
         local offset = sf.Vector2i.new(0, -1)
         ---@cast offset sf.Vector2i
         return offset
     end
-    if Input.isActionHeld(DOWN_KEYS) then
+    if Input.isActionHeld(movementKeys.down) then
         local offset = sf.Vector2i.new(0, 1)
         ---@cast offset sf.Vector2i
         return offset
     end
-    if Input.isActionHeld(LEFT_KEYS) then
+    if Input.isActionHeld(movementKeys.left) then
         local offset = sf.Vector2i.new(-1, 0)
         ---@cast offset sf.Vector2i
         return offset
     end
-    if Input.isActionHeld(RIGHT_KEYS) then
+    if Input.isActionHeld(movementKeys.right) then
         local offset = sf.Vector2i.new(1, 0)
         ---@cast offset sf.Vector2i
         return offset
@@ -305,7 +311,6 @@ function Player.InitPlayer(playerPath, applyInitialEquipment)
     actor:setClassPath(playerPath)
     actor:setAnimatable(true, true)
     actor:setCollisionEnabled(true)
-    assert(actor:hasGraph(), "Player blueprint graph is missing")
     if applyInitialEquipment ~= false then
         actor:applyInitialEquipment()
     end

@@ -1,23 +1,26 @@
 {
   "engine": {
-    "upstreamSha": "774e80d6c3978bea9181464fcf5dec0173b3ba41"
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
   },
   "application": {
-    "upstreamSha": "774e80d6c3978bea9181464fcf5dec0173b3ba41"
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
   },
   "global": {
-    "upstreamSha": "774e80d6c3978bea9181464fcf5dec0173b3ba41"
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
   },
   "internal": {
-    "upstreamSha": "774e80d6c3978bea9181464fcf5dec0173b3ba41"
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
   },
   "enums": {
-    "upstreamSha": "774e80d6c3978bea9181464fcf5dec0173b3ba41"
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
   },
   "globalStub": {
-    "upstreamSha": "774e80d6c3978bea9181464fcf5dec0173b3ba41"
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
   },
   "internalStub": {
-    "upstreamSha": "774e80d6c3978bea9181464fcf5dec0173b3ba41"
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
+  },
+  "server": {
+    "upstreamSha": "087b2dd2f07336535659959396b9fcc306725f73"
   }
 }

@@ -5,9 +5,8 @@ local Config = require("Source.Configs.Messages")
 local Data = require("Global.Data")
 local Locale = require("Source.Locale.Core")
 local MapPath = require("Global.Utils.MapPath")
-local Net = require("Global.Net")
+local Guest = require("Source.Net.Guest")
 local MessagePublisher = require("Source.Net.MessagePublisher")
-require("Global.Net.Storage")
 
 local Server = GlobalCore.Server
 local NetworkState = GlobalCore.ServerNetworkState
@@ -28,7 +27,6 @@ function MapMessages:init(scene)
     self._entries = {}
     self._map = nil
     self._mapFile = ""
-    self._category = ""
     self._publisherToken = nil
     self.networkReady = false
     self.checking = false
@@ -37,6 +35,10 @@ end
 
 function MapMessages:cancel()
     self._generation = self._generation + 1
+    if self._cancelLogin then
+        self._cancelLogin()
+        self._cancelLogin = nil
+    end
     if self._publisherToken ~= nil then
         MessagePublisher.Detach(self._publisherToken)
         self._publisherToken = nil
@@ -78,36 +80,43 @@ function MapMessages:checkConnection(onCompleted, notify)
     self.checking = true
     local generation = self._generation
     local revision = self._checkRevision
-    local operation = Server.CheckConnectionAsync(function (result)
-        assert(result)
-        ---@diagnostic disable-next-line: preferred-local-alias, reject results from superseded connection probes
-        if not self:isCurrent(generation) or self._checkRevision ~= revision then return end
-        -- The engine's Normal cutoff is 300 ms; messages allow up to 500 ms.
-        self.networkReady = result.ok and result.state ~= NetworkState.Disconnected
-            and result.roundTripMs ~= nil and result.roundTripMs <= MAX_CONNECTION_ROUND_TRIP_MS
+    local function current()
+        ---@diagnostic disable-next-line: preferred-local-alias, compare the live revision with the captured revision
+        return self:isCurrent(generation) and self._checkRevision == revision
+    end
+    local function complete(ready)
+        if not current() then return end
+        self.networkReady = ready
         self.checking = false
-        Logging.info(
-            "Map messages connection for %s: ready=%s, roundTripMs=%s, code=%s", self._mapFile,
-            tostring(self.networkReady), tostring(result.roundTripMs), tostring(result.code)
-        )
-        if self.networkReady then
+        if ready then
             MessagePublisher.Reconcile()
             assert(self._map):prependBillboardLayer(Config.LAYER)
             self:loadMessages()
         elseif notify then
             self:tip("MESSAGES_NETWORK_BAD")
         end
-        if onCompleted ~= nil then onCompleted(self.networkReady) end
+        if onCompleted ~= nil then onCompleted(ready) end
+    end
+
+    if self._cancelLogin then
+        self._cancelLogin()
+        self._cancelLogin = nil
+    end
+    local operation = Server.CheckConnectionAsync(function (result)
+        if not current() then return end
+        assert(result)
+        if not result.ok or result.state == NetworkState.Disconnected
+            or result.roundTripMs == nil or result.roundTripMs > MAX_CONNECTION_ROUND_TRIP_MS then
+            complete(false)
+            return
+        end
+        self._cancelLogin = Guest.Authenticate(function (errorCode)
+            if errorCode then Logging.warning("Map message login failed: %s", errorCode) end
+            complete(errorCode == nil)
+        end)
     end)
     if operation == nil then
-        self.checking = false
-        self.networkReady = false
-        if notify then
-            self:tip("MESSAGES_NETWORK_BAD")
-        end
-        if onCompleted ~= nil then
-            onCompleted(false)
-        end
+        complete(false)
         return
     end
     self:track(operation)
@@ -134,20 +143,18 @@ function MapMessages:beginMap(gameMap, mapFile)
     self:cancel()
     self._map = gameMap
     self._mapFile = MapPath.Normalise(mapFile)
-    self._category = "messages:" .. self._mapFile
     local generation = self._generation
     self._publisherToken = MessagePublisher.Attach(function (submitting)
         if self:isCurrent(generation) then
             self.submitting = submitting
         end
     end,
-        function (account, result)
+        function (messageId, result)
             if self:isCurrent(generation) then
-                self:finishSubmit(account, result)
+                self:finishSubmit(messageId, result)
             end
         end)
     self.submitting = MessagePublisher.IsPending()
-    if #self._category > 64 then return end
     self:checkBackgroundConnection(1)
 end
 
@@ -176,44 +183,18 @@ function MapMessages:loadMessages()
     if self._loadStarted then return end
     self._loadStarted = true
     local generation = self._generation
-    local operation = Net.GetProxy("Storage", { query = "accounts", sampleCount = 5, categoryFilter = self._category }, function (
-        result
-    )
-        if not self:isCurrent(generation) or not self.networkReady then return end
-        if not result.ok then
+    local operation = MessagePublisher.List(self._mapFile, function (result)
+        if not self:isCurrent(generation) then return end
+        local records = result.values and result.values[1]
+        if not result.ok or not Class.isInstance(records, "table") then
             self._loadStarted = false
-            Logging.warning("Failed to list map messages for %s: %s", self._mapFile, result.message)
+            Logging.warning("Failed to list map messages for %s: %s", self._mapFile, result.code)
             return
         end
-        local proxy = assert(result.proxy)
-        ---@cast proxy Global.Net.StorageProxy
-        local accounts = assert(proxy:GetAccounts())
-        Logging.info("Received %d map message accounts for %s", #accounts, self._mapFile)
-        for index, account in ipairs(accounts) do
-            if index > 5 then break end
-            local readOperation = Net.GetProxy(
-                "Storage",
-                {
-                    query = "field",
-                    account = account,
-                    category = self._category,
-                    field = "message"
-                },
-                function (read)
-                    if not self:isCurrent(generation) or not self.networkReady or not read.ok then return end
-                    local fieldProxy = assert(read.proxy)
-                    ---@cast fieldProxy Global.Net.StorageProxy
-                    if not fieldProxy:IsFound() then return end
-                    local record = self:validate(fieldProxy:GetFieldValue())
-                    if record ~= nil then self:spawn(account, record) end
-                end
-            )
-            if readOperation ~= nil then
-                self:track(readOperation)
-            else
-                self._loadStarted = false
-                self.networkReady = false
-            end
+        ---@cast records table<string, Source.SceneComponents.MessageRecord>
+        for id, value in pairs(records) do
+            local record = self:validate(value)
+            if record ~= nil then self:spawn(id, record) end
         end
     end)
     if operation == nil then
@@ -224,9 +205,9 @@ function MapMessages:loadMessages()
     self:track(operation)
 end
 
-function MapMessages:spawn(account, record)
-    if self._entries[account] ~= nil then return end
-    local actor = assert(Data.GenActorFromClassPath(Config.BLUEPRINT, "message_" .. account))
+function MapMessages:spawn(messageId, record)
+    if self._entries[messageId] ~= nil then return end
+    local actor = assert(Data.GenActorFromClassPath(Config.BLUEPRINT, "message_" .. messageId))
     actor:setMapPosition(sf.Vector2f.new(record.x, record.y))
     assert(actor.billboardComp).items = {
         Engine.BillboardItem.new({
@@ -237,7 +218,7 @@ function MapMessages:spawn(account, record)
     }
     -- These actors belong to the map session, never to persistent actor records.
     assert(self._map):spawnTransientActor(actor, Config.LAYER)
-    self._entries[account] = { actor = actor, record = record }
+    self._entries[messageId] = { actor = actor, record = record }
 end
 
 function MapMessages:refreshLocale()
@@ -260,11 +241,6 @@ function MapMessages:submit(templateKey, wordKey, onAccepted)
         onAccepted()
         return
     end
-    if #self._category > 64 then
-        self:tip("MESSAGES_FAILED")
-        onAccepted()
-        return
-    end
     self.submitting = true
     local generation = self._generation
     local position = self._scene:getPlayer():getMapCell()
@@ -281,17 +257,17 @@ function MapMessages:submit(templateKey, wordKey, onAccepted)
             onAccepted()
             return
         end
-        local account = "mt3msg_"
+        local messageId = "mt3msg_"
         for _ = 1, 8 do
-            account = account .. string.format("%04x", math.random(0, 65535))
+            messageId = messageId .. string.format("%04x", math.random(0, 65535))
         end
-        self:spawn(account, record)
-        if not MessagePublisher.Publish(assert(self._publisherToken), account, self._category, record) then
+        self:spawn(messageId, record)
+        if not MessagePublisher.Publish(assert(self._publisherToken), messageId, record) then
             if self:isCurrent(generation) then
-                local entry = self._entries[account]
+                local entry = self._entries[messageId]
                 if entry ~= nil then
                     entry.actor:destroy()
-                    self._entries[account] = nil
+                    self._entries[messageId] = nil
                 end
                 self.submitting = MessagePublisher.IsPending()
                 self:tip("MESSAGES_SENDING")
@@ -301,15 +277,15 @@ function MapMessages:submit(templateKey, wordKey, onAccepted)
     end, true)
 end
 
-function MapMessages:finishSubmit(account, result)
+function MapMessages:finishSubmit(messageId, result)
     if result.ok then
         self:tip("MESSAGES_SENT")
         return
     end
-    local entry = self._entries[account]
+    local entry = self._entries[messageId]
     if entry ~= nil then
         entry.actor:destroy()
-        self._entries[account] = nil
+        self._entries[messageId] = nil
     end
     if result.code == "RateLimited" then
         self:tip("MESSAGES_RATE_LIMITED", { seconds = assert(result.retryAfterSeconds) })

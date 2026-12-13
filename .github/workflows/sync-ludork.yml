@@ -1,8 +1,6 @@
-name: Sync Ludork Engine, Application and shared Lua
+name: Sync Ludork Engine, Application, shared Lua and Server
 
 on:
-  schedule:
-    - cron: '17 */4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +31,7 @@ jobs:
             https://github.com/JasonLeon01/Ludork.git "$upstream"
           echo "LUDORK_SYNC_REPOSITORY=$upstream" >> "$GITHUB_ENV"
 
-      - name: Apply upstream changes to engine, application and shared Lua
+      - name: Apply upstream changes to engine, application, shared Lua and Server
         id: sync
         uses: actions/github-script@v8
         with:
@@ -52,6 +50,9 @@ jobs:
             :(exclude)Engine/ThirdParty
             :(exclude)Engine/ThirdParty/**
             Application/
+            Server/
+            :(exclude)Server/lua
+            :(exclude)Server/lua/**
             Scripts/Global/
             Scripts/Internal/
             Scripts/Enums/
@@ -64,13 +65,15 @@ jobs:
             Scripts/stub/Global/
             Scripts/stub/Internal/
             .github/ludork-sync.json
-          commit-message: 'chore: sync Ludork Engine, Application and shared Lua from ${{ steps.sync.outputs.upstream_sha }}'
-          title: 'chore: sync Ludork Engine, Application and shared Lua'
+          commit-message: 'chore: sync Ludork Engine, Application, shared Lua and Server from ${{ steps.sync.outputs.upstream_sha }}'
+          title: 'chore: sync Ludork Engine, Application, shared Lua and Server'
           body: |
             Incrementally sync `JasonLeon01/Ludork` by composing `Game/` with `GameTemplates/MOTA/` (the template overlay wins, and a missing overlay is an empty tree) into `Engine/`, `Application/`, `Scripts/{Global,Internal,Enums}/`, and `Scripts/stub/{Global,Internal}/`.
 
+            - Sync `Server/` directly from Ludork, preserving all project-owned `Server/lua/` files.
             - Preserve `Engine/ThirdParty/` and files unchanged upstream since the merged baseline.
             - Preserve the project's generated `Scripts/Enums/GeneralData/`, `Scripts/Enums/GeneralDataKey.lua`, `Scripts/Enums/Animation.lua` and `Scripts/Enums/Particle.lua`, and its custom `Scripts/Enums/EventKey.lua`. Enum annotations live in their source modules without mirrored stubs. Other shared and native enums continue to sync.
+            - Server merged baseline: `${{ steps.sync.outputs.server_baseline_sha }}`
             - Engine merged baseline: `${{ steps.sync.outputs.engine_baseline_sha }}`
             - Application merged baseline: `${{ steps.sync.outputs.application_baseline_sha }}`
             - Global merged baseline: `${{ steps.sync.outputs.global_baseline_sha }}`

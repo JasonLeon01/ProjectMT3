@@ -16,6 +16,15 @@ public:
     using Transform =
         ludork::runtime::StrictFunction<RuntimeIdentityPtr(RuntimeIdentityPtr)>;
 
+    /// Return whether this build includes a server connection without opening
+    /// it.
+    BIND_METHOD(metadata = false)
+    static bool IsEnabled();
+
+    /// Whether the build uses the editor's local server credentials.
+    BIND_METHOD(metadata = false)
+    static bool IsLocal();
+
     /// Log a diagnostic and return false when server integration is disabled.
     BIND_METHOD(metadata = false)
     static bool CheckAvailable();
@@ -29,9 +38,20 @@ public:
         std::shared_ptr<AsyncOperation> after = {});
 
     BIND_METHOD(metadata = false)
-    static void CallRpcFunction(const std::string& module,
-                                const std::string& name,
-                                const RuntimeIdentityPtr& packedArguments);
+    static std::shared_ptr<AsyncOperation> CallAsync(
+        const std::string& module, const std::string& name,
+        const RuntimeIdentityPtr& packedArguments, Callback onCompleted);
+
+    BIND_METHOD(metadata = false)
+    static void Send(const std::string& module, const std::string& name,
+                     const RuntimeIdentityPtr& packedArguments);
+
+    BIND_METHOD(metadata = false)
+    static std::size_t SubscribeReady(
+        ludork::runtime::StrictFunction<void()> callback);
+
+    BIND_METHOD(metadata = false)
+    static bool UnsubscribeReady(std::size_t token);
 
     BIND_METHOD(metadata = false)
     static std::size_t Subscribe(const std::string& module,
@@ -43,6 +63,13 @@ public:
 
     BIND_METHOD(metadata = false)
     static bool Unsubscribe(const std::string& module, std::size_t token);
+
+    /// Listen for project and child runtime resets on the logic thread.
+    BIND_METHOD(metadata = false)
+    static std::size_t SubscribeReset(Callback callback);
+
+    BIND_METHOD(metadata = false)
+    static bool UnsubscribeReset(std::size_t token);
 
     BIND_METHOD(metadata = false, allow_nil = "value")
     static RuntimeIdentityPtr CloneValue(const RuntimeIdentityPtr& value);

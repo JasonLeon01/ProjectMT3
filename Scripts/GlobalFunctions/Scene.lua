@@ -16,12 +16,11 @@ end
 
 local Scene = {}
 
----@param nodeFunction function
 ---@return table<string, any>
-local function captureDialogueLocalVars(nodeFunction)
+local function captureDialogueLocalVars()
     local Dialogue = require("Source.Scenes.SceneMap.Dialogue")
 
-    return Dialogue.CaptureLocalVars(nodeFunction)
+    return Dialogue.CaptureLocalVars()
 end
 
 ---@return GlobalCore.Camera | nil
@@ -100,22 +99,21 @@ function Scene.ShowMessageByTag(name, message, refActorTag)
     refActorTag = refActorTag == nil and "" or refActorTag
     local scene = loadContext().RequireSceneMap()
     return scene:showMessageWithContext(
-        name, message, getActorByTag(scene, refActorTag), nil, captureDialogueLocalVars(Scene.ShowMessageByTag)
+        name, message, getActorByTag(scene, refActorTag), nil, captureDialogueLocalVars()
     )
 end
 
 function Scene.ShowMessage(name, message, actor)
     return loadContext()
         .RequireSceneMap()
-        :showMessageWithContext(name, message, actor, nil, captureDialogueLocalVars(Scene.ShowMessage))
+        :showMessageWithContext(name, message, actor, nil, captureDialogueLocalVars())
 end
 
 function Scene.ShowVoiceMessageByTag(name, message, voiceFileName, refActorTag)
     refActorTag = refActorTag == nil and "" or refActorTag
     local scene = loadContext().RequireSceneMap()
     return scene:showVoiceMessageWithContext(
-        name, message, voiceFileName, getActorByTag(scene, refActorTag), nil, false,
-        captureDialogueLocalVars(Scene.ShowVoiceMessageByTag)
+        name, message, voiceFileName, getActorByTag(scene, refActorTag), nil, false, captureDialogueLocalVars()
     )
 end
 
@@ -123,7 +121,7 @@ function Scene.ShowVoiceMessage(name, message, voiceFileName, refActor, minDista
     minDistance = minDistance == nil and 64.0 or minDistance
     local scene = loadContext().RequireSceneMap()
     return scene:showVoiceMessageWithContext(
-        name, message, voiceFileName, refActor, minDistance, true, captureDialogueLocalVars(Scene.ShowVoiceMessage)
+        name, message, voiceFileName, refActor, minDistance, true, captureDialogueLocalVars()
     )
 end
 
@@ -136,8 +134,7 @@ function Scene.ShowSelection(name, options, refActorTag, allowCancel)
     end
     local scene = loadContext().RequireSceneMap()
     return scene:showSelectionWithContext(
-        name, options, getActorByTag(scene, refActorTag), allowCancel, nil,
-        captureDialogueLocalVars(Scene.ShowSelection)
+        name, options, getActorByTag(scene, refActorTag), allowCancel, nil, captureDialogueLocalVars()
     )
 end
 
@@ -149,9 +146,7 @@ function Scene.ShowRefSelection(name, options, refActor, allowCancel)
     end
     return loadContext()
         .RequireSceneMap()
-        :showSelectionWithContext(name, options, refActor, allowCancel, nil, captureDialogueLocalVars(
-            Scene.ShowRefSelection
-        ))
+        :showSelectionWithContext(name, options, refActor, allowCancel, nil, captureDialogueLocalVars())
 end
 
 function Scene.LockCamera()
@@ -333,7 +328,7 @@ function Scene.RecordAddedActor(actor)
 end
 
 function Scene.SelfRecordAdded()
-    local actor = loadContext().GetGraphOwner(Scene.SelfRecordAdded)
+    local actor = loadContext().GetGraphOwner()
     ---@cast actor Engine.Actor | nil
     if actor ~= nil then
         loadContext().RequireSceneMap():recordAddedActor(actor)
@@ -345,7 +340,7 @@ function Scene.RecordActorPosition(actor)
 end
 
 function Scene.SelfRecordActorPosition()
-    local actor = loadContext().GetGraphOwner(Scene.SelfRecordActorPosition)
+    local actor = loadContext().GetGraphOwner()
     ---@cast actor Engine.Actor | nil
     if actor ~= nil then
         loadContext().RequireSceneMap():recordActorPosition(actor)
@@ -357,7 +352,7 @@ function Scene.RecordDestroyedActor(actor)
 end
 
 function Scene.SelfRecordDestroyed()
-    local actor = loadContext().GetGraphOwner(Scene.SelfRecordDestroyed)
+    local actor = loadContext().GetGraphOwner()
     ---@cast actor Engine.Actor | nil
     if actor ~= nil then
         loadContext().RequireSceneMap():recordDestroyedActor(actor)
@@ -370,7 +365,7 @@ function Scene.RecordAndDestroyActor(actor)
 end
 
 function Scene.SelfRecordAndDestroy()
-    local actor = loadContext().GetGraphOwner(Scene.SelfRecordAndDestroy)
+    local actor = loadContext().GetGraphOwner()
     ---@cast actor Engine.Actor | nil
     if actor ~= nil then
         loadContext().RequireSceneMap():recordDestroyedActor(actor)
@@ -390,7 +385,7 @@ function Scene.OpenShop(items, canSell, actor)
     if actor == nil then
         local Engine = require("Engine")
 
-        local owner = loadContext().GetGraphOwner(Scene.OpenShop)
+        local owner = loadContext().GetGraphOwner()
         if Class.isInstance(owner, Engine.Actor) then
             ---@cast owner Engine.Actor
             actor = owner

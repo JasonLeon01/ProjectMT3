@@ -23,6 +23,17 @@ jobs:
     secrets:
       LUDORK_ACTIONS_TOKEN: ${{ secrets.LUDORK_ACTIONS_TOKEN }}
 
+  server:
+    name: Package Server
+    needs: check
+    uses: ./.github/workflows/package-server.yml
+    with:
+      project_sha: ${{ needs.check.outputs.project_sha }}
+    secrets:
+      LUDORK_SERVER_URL: ${{ secrets.LUDORK_SERVER_URL }}
+      LUDORK_SERVER_KEY: ${{ secrets.LUDORK_SERVER_KEY }}
+      LUDORK_SERVER_ADMIN_PASSWORD: ${{ secrets.LUDORK_SERVER_ADMIN_PASSWORD }}
+
   package:
     name: Package Windows
     needs: check
