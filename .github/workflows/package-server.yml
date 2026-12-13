@@ -18,13 +18,13 @@ on:
         required: true
       LUDORK_SERVER_MANAGEMENT_PORT:
         required: true
-      # The deploy job resolves these from its webgl environment.
+      # The deploy job resolves these from its WebGL environment.
       WEBGL_SSH_TARGET_SERVER:
-        required: false
+        required: true
       WEBGL_SSH_KEY:
-        required: false
+        required: true
       WEBGL_KNOWN_HOSTS:
-        required: false
+        required: true
 
 permissions:
   contents: read
@@ -84,7 +84,7 @@ jobs:
   deploy:
     name: Deploy ProjectMT3 Server
     needs: server
-    environment: webgl
+    environment: WebGL
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -35,6 +35,10 @@ jobs:
       LUDORK_SERVER_ADMIN_PASSWORD: ${{ secrets.LUDORK_SERVER_ADMIN_PASSWORD }}
       LUDORK_SERVER_PORT: ${{ secrets.LUDORK_SERVER_PORT }}
       LUDORK_SERVER_MANAGEMENT_PORT: ${{ secrets.LUDORK_SERVER_MANAGEMENT_PORT }}
+      # Forward the names so the called deploy job can resolve its environment secrets.
+      WEBGL_SSH_TARGET_SERVER: ${{ secrets.WEBGL_SSH_TARGET_SERVER }}
+      WEBGL_SSH_KEY: ${{ secrets.WEBGL_SSH_KEY }}
+      WEBGL_KNOWN_HOSTS: ${{ secrets.WEBGL_KNOWN_HOSTS }}
 
   package:
     name: Package Windows

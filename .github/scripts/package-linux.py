@@ -158,7 +158,7 @@ def main():
     os.environ['LUDORK_SERVER_URL'] = subprocess.check_output([*ci, 'server-url'], text=True).strip()
     subprocess.run([*ci, 'clean', project, output], check=True)
 
-    archive = temporary / 'ludork' / f'Ludork-BuildTools-windows-x64-{sha}.tar.gz'
+    archive = temporary / 'ludork' / 'Ludork-BuildTools-windows-x64.tar.gz'
     with tempfile.TemporaryDirectory(dir=temporary) as work:
         with tarfile.open(archive, 'r:gz') as bundle:
             bundle.extractall(work, filter='data')

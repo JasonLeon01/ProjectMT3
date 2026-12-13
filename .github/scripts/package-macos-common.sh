@@ -74,7 +74,7 @@ init_package() {
     trap 'exit 130' INT
     trap 'exit 143' TERM
     [[ "$LUDORK_SHA" =~ ^[0-9a-f]{40}$ ]]
-    local archive="$artifact/Ludork-BuildTools-macos-arm64-$LUDORK_SHA.tar.gz"
+    local archive="$artifact/Ludork-BuildTools-macos-arm64.tar.gz"
     if [[ ! -s "$archive" ]]; then
         echo "Ludork BuildTools archive was not found: $archive" >&2
         return 1

@@ -42,7 +42,7 @@ if ($env:LUDORK_SERVER_ENABLED -ne '1') {
 if ($env:LUDORK_SHA -cnotmatch '^[0-9a-f]{40}$') {
     throw 'BuildTools extraction requires a valid LUDORK_SHA.'
 }
-$archive = Join-Path $LudorkDirectory "Ludork-BuildTools-windows-x64-$env:LUDORK_SHA.tar.gz"
+$archive = Join-Path $LudorkDirectory "Ludork-BuildTools-windows-x64.tar.gz"
 if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
     throw "Ludork BuildTools archive was not found: $archive"
 }

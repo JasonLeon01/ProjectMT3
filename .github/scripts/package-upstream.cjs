@@ -32,8 +32,8 @@ async function selectArtifact(github, head, platform = 'windows-x64') {
     `.github/workflows/export-${kind}-${target.os}.yml`,
   ]));
   const checkedRuns = new Set();
-  const artifactName = sha => `Ludork-BuildTools-${platform}-${sha}.tar.gz`;
-  const isPlatformArtifact = (artifact, sha) => artifact.name === artifactName(sha);
+  // Ludork publishes a fixed filename. The workflow run supplies the commit.
+  const artifactName = `Ludork-BuildTools-${platform}.tar.gz`;
   const isUnexpired = artifact => !artifact.expired && Date.parse(artifact.expires_at) > Date.now();
   // Search existing packages newest first, across all pages. Scheduled runs that
   // skip packaging have no artifacts and must not hide an earlier usable build.
@@ -43,11 +43,11 @@ async function selectArtifact(github, head, platform = 'windows-x64') {
     for (const artifact of pageItems(page.data, 'artifacts')) {
       const source = artifact.workflow_run;
       if (!source || source.head_branch !== 'main' || !isUnexpired(artifact)
-          || !isPlatformArtifact(artifact, source.head_sha) || checkedRuns.has(source.id)) continue;
+          || artifact.name !== artifactName || checkedRuns.has(source.id)) continue;
       checkedRuns.add(source.id);
       const { data: run } = await github.rest.actions.getWorkflowRun({ ...upstream, run_id: source.id });
       const skip = reason => console.info(`Skipping Ludork ${platform} run ${run.id}: ${reason}`);
-      if (!isCompletedMainRun(run, upstream) || !workflows.has(run.path)) {
+      if (!isCompletedMainRun(run, upstream) || !workflows.has(run.path) || run.head_sha !== source.head_sha) {
         skip(`ineligible run (status=${run.status}, branch=${run.head_branch}, event=${run.event}, repository=${run.head_repository?.full_name}, workflow=${run.path})`);
         continue;
       }
@@ -65,17 +65,17 @@ async function selectArtifact(github, head, platform = 'windows-x64') {
         ...upstream, run_id: run.id, per_page: 100,
       }, response => pageItems(response.data, 'artifacts'));
       // upload-artifact with archive: false uses the filename and ignores name.
-      const matches = artifacts.filter(artifact => isPlatformArtifact(artifact, sha));
-      if (matches.length !== 1 || !isUnexpired(matches[0])) {
+      const matches = artifacts.filter(item => item.name === artifactName);
+      if (matches.length !== 1 || matches[0].id !== artifact.id || !isUnexpired(matches[0])) {
         skip(`expected one unexpired BuildTools artifact; matches=${JSON.stringify(matches.map(({ id, name, expired, expires_at }) => ({ id, name, expired, expires_at })))}`);
         continue;
       }
       return {
-        ludork_sha: run.head_sha, ludork_run_id: String(run.id), ludork_artifact_id: String(matches[0].id),
+        ludork_sha: sha, ludork_run_id: String(run.id), ludork_artifact_id: String(artifact.id),
       };
     }
   }
-  throw new Error(`No successful Ludork ${platform} job on main has a unique, unexpired BuildTools archive (expected ${artifactName('<sha>')}, checked main ${head}).`);
+  throw new Error(`No successful Ludork ${platform} job on main has a unique, unexpired BuildTools archive (expected ${artifactName}, checked main ${head}).`);
 }
 
 async function selectPackageInputs(github, context, platform = 'all', frozen = '') {
