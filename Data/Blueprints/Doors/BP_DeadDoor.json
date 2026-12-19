@@ -7,8 +7,7 @@
     "switchInterval": 0.2,
     "animatable": false,
     "visible": true,
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 1,
       "hue": 0
     },
@@ -122,11 +121,10 @@
       "    defaultRotation = 0,",
       "    defaultScale = {1, 1},",
       "    defaultTranslation = {0, 0},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {hue = 0, lightBlock = 1},",
       "    scriptMixin = false,",
       "    scriptPath = \"\",",
       "    speed = 64,",
+      "    surfaceProperties = {hue = 0, lightBlock = 1, lightingWeight = 1, opacity = 1},",
       "    switchInterval = 0.2,",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/blocks/classic-doors-001-single.png\",",

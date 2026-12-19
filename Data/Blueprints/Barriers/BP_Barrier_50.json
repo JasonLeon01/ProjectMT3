@@ -3,8 +3,7 @@
   "attrs": {
     "scriptMixin": true,
     "scriptPath": "Barriers/Barrier.lua",
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 0.16
     },
     "collisionEnabled": false,
@@ -50,10 +49,9 @@
       "    collisionEnabled = false,",
       "    defaultRect = {{0, 32, 32, 32}},",
       "    emitterComp = {anchor = {0.5, 0.75}, beforeActor = false, offset = {0, 0}, resource = \"Burn\", rotation = 0, scale = {1, 1}},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {lightBlock = 0.16},",
       "    scriptMixin = true,",
       "    scriptPath = \"Barriers/Barrier.lua\",",
+      "    surfaceProperties = {hue = 0, lightBlock = 0.16, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/blocks/Other003.png\",",
       "    tickable = false,",

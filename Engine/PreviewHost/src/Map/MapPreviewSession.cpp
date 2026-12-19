@@ -7,6 +7,7 @@
 #include "Rendering/MapRenderStatistics.hpp"
 
 #include <EngineState.hpp>
+#include <General/SurfaceProperties.hpp>
 #include <Graphics/AutoTileAtlas.hpp>
 #include <Gameplay/Tilemap/Tilemap.hpp>
 #include <Runtime/AssetStore.hpp>
@@ -231,20 +232,17 @@ std::shared_ptr<TileLayer> MapPreviewSession::Impl::updateLayer(
             }
         }
     }
-    const std::string material = map_preview_data::text(layer, "material");
     const std::string signature = stringifyJSON(RuntimeData(object({
         {"width", RuntimeData(static_cast<std::int64_t>(width))},
         {"height", RuntimeData(static_cast<std::int64_t>(height))},
         {"tilesetKey", RuntimeData(tilesetKey)},
         {"tileset", tilesetValue == nullptr ? RuntimeData() : *tilesetValue},
         {"autoTiles", RuntimeData(std::move(autoSignature))},
-        {"material", RuntimeData(material)},
         {"materialRevision", RuntimeData(materialRevision)},
     })));
     Layer& cached = layers[cacheKey];
     if (!cached.graphics || cached.signature != signature) {
-        TileLayerData data(layerName, tileSet, tileGrid, autoGrid, pool, keys,
-                           material);
+        TileLayerData data(layerName, tileSet, tileGrid, autoGrid, pool, keys);
         data.layerTilesetKey = tilesetKey;
         cached.graphics = std::make_shared<TileLayer>(
             data, texture(tileSet.fileName), autoTextures, frameCounts,
@@ -296,6 +294,8 @@ void MapPreviewSession::Impl::updateSprite(std::size_t index,
         sprite.texture = texture(path);
     }
     sprite.textureRect = textureRect(fields);
+    sprite.isCharacter =
+        map_preview_data::boolean(fields, "isCharacter", false);
     sf::Transformable transform;
     transform.setPosition(map_preview_data::vector(fields, "position") +
                           map_preview_data::vector(fields, "translation"));
@@ -305,7 +305,13 @@ void MapPreviewSession::Impl::updateSprite(std::size_t index,
         sf::degrees(map_preview_data::number(fields, "rotation", 0)));
     sprite.transform = transform.getTransform();
     sprite.colour = map_preview_data::colour(fields, "colour");
-    sprite.presentationOpacity = map_preview_data::number(fields, "opacity", 1);
+    sprite.presentationOpacity =
+        map_preview_data::number(fields, "presentationOpacity", 1);
+    if (const RuntimeData* surface =
+            map_preview_data::optional(fields, "surfaceProperties")) {
+        sprite.surfaceProperties =
+            SurfaceProperties::fromData(map_preview_data::map(*surface));
+    }
     sprite.affectsLighting = map_preview_data::boolean(fields, "visible", true);
     sprite.visible = true;
     sprite.material = map_preview_data::text(fields, "material");
@@ -693,10 +699,12 @@ RuntimeData MapPreviewSession::Impl::render(const RuntimeData::Map& request,
     }
     const auto renderBegin = std::chrono::steady_clock::now();
     emitters.advance(particleDelta, resetParticleMotion);
+    distortion.begin(view.pixelSize, view.worldRect.size);
     const sf::RenderTexture& output =
-        renderer.render(scene, view, options, emitters.drawHooks());
+        renderer.render(scene, view, options, emitters.drawHooks(distortion));
+    const sf::Texture& frame = distortion.resolve(output.getTexture());
     const auto readbackBegin = std::chrono::steady_clock::now();
-    const sf::Image image = output.getTexture().copyToImage();
+    const sf::Image image = frame.copyToImage();
     const auto transferBegin = std::chrono::steady_clock::now();
     const std::span<std::uint8_t> pixels = frameFiles.acquire(
         static_cast<std::size_t>(width) * static_cast<std::size_t>(height) *
@@ -730,6 +738,7 @@ RuntimeData MapPreviewSession::Impl::render(const RuntimeData::Map& request,
 }
 
 void MapPreviewSession::Impl::clearScene(bool releaseEmitterResources) {
+    distortion.reset();
     emitters.clear(releaseEmitterResources);
     renderer.invalidateScene();
     scene = {};

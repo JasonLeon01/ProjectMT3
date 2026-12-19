@@ -83,23 +83,88 @@ std::vector<ShaderCache::Program> GpuEmitterShaders::programs() {
     result.push_back(program("Draw", emitterDrawShader(),
                              emitterFragmentShader(true),
                              particleOptions(true)));
-    result.back().blendModes = {blendMode(false), blendMode(true)};
+    using Mode = EmitterTrackParameters::BlendMode;
+    for (const auto mode : {Mode::Alpha, Mode::Add, Mode::Premultiplied,
+                            Mode::Multiply, Mode::Screen}) {
+        result.back().blendModes.push_back(blendMode(mode));
+    }
     result.push_back(program("Mask", generated::shaders::Emitter::MaskVertex,
                              generated::shaders::Emitter::MaskFragment,
                              std::move(mask)));
     result.push_back(program(
         "Reduction", generated::shaders::Emitter::ReductionVertex,
         generated::shaders::Emitter::ReductionFragment, std::move(reduction)));
+    auto child = particleOptions(false);
+    child.vertexBindings.insert(child.vertexBindings.end(), 2,
+                                {gpu_particle_layout::StateStrideBytes, 0});
+    unsigned int location = gpu_particle_layout::CornerAttributeIndex + 1;
+    for (const auto& attribute : gpu_particle_layout::ParentAttributes) {
+        child.vertexAttributes.push_back(
+            {attribute.name, location, attribute.binding, attribute.components,
+             attribute.offset, "TEXCOORD", location});
+        ++location;
+    }
+    result.push_back(program("ChildUpdate", emitterUpdateShader(true),
+                             emitterFragmentShader(false), std::move(child)));
+    result.push_back(program("Distortion", emitterDrawShader(true),
+                             emitterDistortionFragmentShader(),
+                             particleOptions(true)));
+    result.back().blendModes.push_back(distortionBlendMode());
+    ShaderCache::Program composite;
+    composite.source.stages.push_back(
+        {ShaderTranslator::Stage::Fragment,
+         generated::shaders::Emitter::DistortionCompositeFragment,
+         "/Game/Assets/Shaders/Builtin/Runtime/Emitter/"
+         "DistortionComposite.frag"});
+    result.push_back(std::move(composite));
+    using Vertex = gpu_particle_layout::RibbonVertex;
+    sf::rhi::ShaderOptions ribbon;
+    ribbon.vertexBindings = {{sizeof(Vertex), 0}};
+    ribbon.vertexAttributes = {
+        {"a0", 0, 0, 4, offsetof(Vertex, centre), "TEXCOORD", 0},
+        {"a1", 1, 0, 4, offsetof(Vertex, tangent), "TEXCOORD", 1},
+        {"a2", 2, 0, 2, offsetof(Vertex, side), "TEXCOORD", 2}};
+    result.push_back(program("Ribbon", emitterRibbonShader(false),
+                             emitterFragmentShader(true, true), ribbon));
+    result.back().blendModes =
+        result[static_cast<std::size_t>(Kind::Draw)].blendModes;
+    result.push_back(program("RibbonDistortion", emitterRibbonShader(true),
+                             emitterDistortionFragmentShader(true),
+                             std::move(ribbon)));
+    result.back().blendModes.push_back(distortionBlendMode());
     return result;
 }
 
-sf::BlendMode GpuEmitterShaders::blendMode(bool additive) {
-    return sf::BlendMode(
-        sf::BlendMode::Factor::SrcAlpha,
-        additive ? sf::BlendMode::Factor::One
-                 : sf::BlendMode::Factor::OneMinusSrcAlpha,
-        sf::BlendMode::Equation::Add, sf::BlendMode::Factor::One,
-        sf::BlendMode::Factor::OneMinusSrcAlpha, sf::BlendMode::Equation::Add);
+sf::BlendMode GpuEmitterShaders::distortionBlendMode() {
+    return sf::BlendMode(sf::BlendMode::Factor::One,
+                         sf::BlendMode::Factor::One);
+}
+
+sf::BlendMode GpuEmitterShaders::blendMode(
+    EmitterTrackParameters::BlendMode mode) {
+    using Mode = EmitterTrackParameters::BlendMode;
+    using Factor = sf::BlendMode::Factor;
+    sf::BlendMode result = sf::BlendAlpha;
+    switch (mode) {
+        case Mode::Alpha:
+            break;
+        case Mode::Add:
+            result.colorDstFactor = Factor::One;
+            break;
+        case Mode::Premultiplied:
+            result.colorSrcFactor = Factor::One;
+            break;
+        case Mode::Multiply:
+            result.colorSrcFactor = Factor::DstColor;
+            result.alphaSrcFactor = Factor::Zero;
+            result.alphaDstFactor = Factor::One;
+            break;
+        case Mode::Screen:
+            result.colorSrcFactor = Factor::One;
+            result.colorDstFactor = Factor::OneMinusSrcColor;
+            break;
+    }
+    return result;
 }
 
 }  // namespace ludork::runtime::graphics

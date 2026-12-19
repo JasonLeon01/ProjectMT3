@@ -42,7 +42,7 @@ function Controller:open(entry)
     self._entry = entry
     self.ui.controls["Portrait"]:setCharacter(
         entry.texture, entry.rect, entry.scale, entry.animatable, entry.switchInterval, entry.material,
-        entry.materialParameters
+        entry.materialParameters, entry.surfaceProperties
     )
     self:setProperty("Portrait", "visible", true)
     self:_renderEntry(entry)

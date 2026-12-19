@@ -1,8 +1,7 @@
 {
   "parent": "Source.MapActors.Enemy",
   "attrs": {
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 0.4,
       "hue": 256
     },
@@ -69,8 +68,7 @@
       "local BP_Enemy_E74_shuairuozhangyu = {",
       "    ID = \"E74_shuairuozhangyu\",",
       "    defaultRect = {{0, 32, 32, 32}},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {hue = 256, lightBlock = 0.4},",
+      "    surfaceProperties = {hue = 256, lightBlock = 0.4, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/enemies/039-Monster091.png\",",
       "}",

@@ -651,6 +651,29 @@ local _METADATA = {
     },
     GameMapBase = {
         attrs = {},
+        playParticleOnce = {
+            type = "function",
+            parameters = {
+                "self",
+                "particleKey",
+                "worldPosition",
+                "parameters",
+                "sourcePosition",
+                self = { "GlobalCore", "GameMapBase" },
+                particleKey = { enum = "Enums.Particle", valueType = "string" },
+                worldPosition = "sf.Vector2f",
+                parameters = { dict = { union = { "float", "sf.Color", "sf.Vector2f" } } },
+                sourcePosition = "sf.Vector2f",
+            },
+            default = { [1] = "self" },
+            defaultUnset = { "parameters", "sourcePosition" },
+            ["return"] = {
+                "duration",
+                "timeTags",
+                duration = "float",
+                timeTags = { list = { "Engine", "AnimationTimeTag" } },
+            },
+        },
         generateDataFromMap = {
             type = "function",
             parameters = {
@@ -1467,6 +1490,7 @@ local _METADATA = {
             type = "function",
             parameters = { "filePath", filePath = "string" },
             ["return"] = { "return", ["return"] = "sf.SoundBuffer" },
+            Meta = { PathVars = { filePath = "/Game/Assets" }, PathFilter = { filePath = "*.ogg *.wav *.flac *.mp3" } },
         },
         playSound = {
             type = "function",
@@ -1481,6 +1505,10 @@ local _METADATA = {
             default = {},
             defaultUnset = { "filter", "parent" },
             ["return"] = { "return", ["return"] = "sf.Sound" },
+            Meta = {
+                PathVars = { filePath = "/Game/Assets/Sounds" },
+                PathFilter = { filePath = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         setSoundParent = {
             type = "function",
@@ -1502,6 +1530,10 @@ local _METADATA = {
             default = { [4] = 64.0 },
             defaultUnset = { "filter", "refActor" },
             ["return"] = { "return", ["return"] = "sf.Sound" },
+            Meta = {
+                PathVars = { filePath = "/Game/Assets/Voices" },
+                PathFilter = { filePath = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         setVoiceRefActor = {
             type = "function",
@@ -1529,6 +1561,10 @@ local _METADATA = {
             default = {},
             defaultUnset = { "filter" },
             ["return"] = { "return", ["return"] = "sf.Music" },
+            Meta = {
+                PathVars = { filePath = "/Game/Assets/Musics" },
+                PathFilter = { filePath = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         stopSound = {
             type = "function",
@@ -1683,6 +1719,11 @@ local _METADATA = {
             default = { [2] = false, [4] = false },
             defaultUnset = { "area" },
             ["return"] = { "return", ["return"] = "sf.Texture" },
+            Meta = {
+                PathVars = { filePath = "/Game/Assets" },
+                PathFilter = { filePath = "*.png *.jpg *.bmp *.jpeg" },
+                RectRangeVars = { area = "filePath" },
+            },
         },
         getMemory = {
             type = "function",
@@ -2118,6 +2159,10 @@ local _METADATA = {
             default = { [2] = 1.0 },
             defaultUnset = { "transitionName" },
             ["return"] = { "return", ["return"] = { "Engine", "AsyncOperation" } },
+            Meta = {
+                PathVars = { transitionName = "/Game/Assets/Transitions" },
+                PathFilter = { transitionName = "*.png *.jpg *.bmp *.jpeg" },
+            },
         },
         cancelPendingTransition = {
             type = "function",

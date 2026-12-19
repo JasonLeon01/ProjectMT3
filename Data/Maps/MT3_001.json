@@ -300,7 +300,6 @@
           null
         ]
       ],
-      "material": "",
       "actors": []
     },
     "default": {
@@ -596,7 +595,6 @@
           "galaxy"
         ]
       ],
-      "material": "",
       "actors": []
     }
   },

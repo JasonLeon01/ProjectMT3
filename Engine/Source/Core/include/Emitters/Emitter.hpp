@@ -3,7 +3,13 @@
 #include <CoreMinimal.hpp>
 #include <EngineRuntimeApi.hpp>
 #include <Emitters/EmitterConfiguration.hpp>
+#include <Runtime/Graphics/EmitterParameters.hpp>
 #include <Runtime/Graphics/EmitterStatistics.hpp>
+#include <optional>
+
+namespace ludork::runtime::graphics {
+class GpuDistortionPass;
+}
 
 BIND_CLASS()
 class LUDORK_ENGINE_API Emitter : public RuntimeObject {
@@ -20,6 +26,8 @@ public:
     void setConfiguration(const EmitterConfiguration& configuration);
     BIND_METHOD(metadata = false)
     EmitterConfiguration getConfiguration() const;
+    BIND_METHOD(Pure = true)
+    std::vector<AnimationTimeTag> getAllTimeTags() const;
     BIND_METHOD()
     void play();
     BIND_METHOD()
@@ -33,9 +41,25 @@ public:
     BIND_METHOD()
     void emit(const std::string& trackName, int count);
     BIND_METHOD()
+    void breakTrail(const std::string& trackName);
+    BIND_METHOD()
     void setSpeed(float speed);
     BIND_METHOD()
     void setColour(const sf::Color& colour);
+    BIND_METHOD()
+    void setColourParameter(const std::string& name, const sf::Color& value);
+    BIND_METHOD()
+    void resetColourParameter(const std::string& name);
+    BIND_METHOD()
+    void setFloatParameter(const std::string& name, float value);
+    BIND_METHOD()
+    void resetFloatParameter(const std::string& name);
+    BIND_METHOD()
+    void setVector2Parameter(const std::string& name, sf::Vector2f value);
+    BIND_METHOD()
+    void resetVector2Parameter(const std::string& name);
+    BIND_METHOD()
+    void resetParameters();
     BIND_METHOD(Pure = true)
     float getSpeed() const;
     BIND_METHOD(Pure = true)
@@ -49,8 +73,20 @@ public:
     BIND_METHOD()
     void setProfiling(bool enabled);
 
-    void tick(float deltaTime);
-    void draw(sf::RenderTarget& target, sf::RenderStates states = {});
+    using TrailMotion = sf::Vector2f (*)(double);
+    void tick(float deltaTime, std::vector<std::string>* sounds = nullptr,
+              TrailMotion motion = nullptr);
+    void drawRibbonGuides(sf::RenderTarget& target,
+                          const std::optional<std::string>& onlyTrack);
+    void draw(sf::RenderTarget& target, sf::RenderStates states = {},
+              const std::optional<std::string>& onlyTrack = std::nullopt);
+    bool hasDistortion() const;
+    void drawDistortion(
+        ludork::runtime::graphics::GpuDistortionPass& pass,
+        const sf::View& view, float opacity = 1.f,
+        const std::optional<std::string>& onlyTrack = std::nullopt);
+    void setParameters(
+        const ludork::runtime::graphics::EmitterParameters& parameters);
     void setHostTransform(const sf::Transform& transform);
     void resetHostMotion();
     bool isWarming() const;
@@ -59,7 +95,8 @@ public:
 
 private:
     friend class EmitterScheduler;
-    void tickScheduled(float deltaTime);
+    void advance(float deltaTime, bool collectRetired,
+                 std::vector<std::string>* sounds, TrailMotion motion);
 
     struct Impl;
     std::unique_ptr<Impl> impl_;

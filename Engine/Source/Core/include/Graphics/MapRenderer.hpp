@@ -1,6 +1,7 @@
 #pragma once
 
 #include <EngineRuntimeApi.hpp>
+#include <General/SurfaceProperties.hpp>
 #include <Graphics/Materials/MaterialProgramCache.hpp>
 #include <Graphics/MapFogSettings.hpp>
 #include <SFML/Graphics.hpp>
@@ -39,6 +40,7 @@ public:
         sf::IntRect textureRect;
         sf::Transform transform;
         sf::Color colour = sf::Color::White;
+        SurfaceProperties surfaceProperties;
         std::string material;
         RuntimeData::Map materialParameters;
         std::shared_ptr<const ludork::engine::materials::MaterialResource>
@@ -46,6 +48,7 @@ public:
         float presentationOpacity = 1.0f;
         bool visible = true;
         bool affectsLighting = true;
+        bool isCharacter = false;
     };
 
     struct Light {
@@ -94,6 +97,8 @@ public:
                            const sf::RenderStates&)>
             afterLayer;
         std::function<bool(std::uint64_t)> hasSpriteHooks;
+        std::function<void(std::uint64_t, const sf::View&, float)>
+            drawDistortion;
     };
 
     struct Statistics {

@@ -12,7 +12,7 @@
 #include <SFML/Graphics/RHI/Device.hpp>
 
 #include <algorithm>
-#include <cmath>
+#include <array>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -59,14 +59,9 @@ MaterialProgramCache::~MaterialProgramCache() = default;
 
 std::shared_ptr<sf::Shader> MaterialProgramCache::bind(
     const MaterialResource& material, const RuntimeData::Map& parameters,
-    const MaterialResource* layer, const RuntimeData::Map& layerParameters,
     MaterialCompiler::Pass pass, const Context& context) {
-    if (!layer && !layerParameters.empty()) {
-        throw std::invalid_argument(
-            "Layer material parameters require a layer material");
-    }
-    Impl::Program& program = impl_->program(material, layer, pass);
-    impl_->parameters(program, material, parameters, layer, layerParameters);
+    Impl::Program& program = impl_->program(material, pass);
+    impl_->parameters(program, material, parameters);
     impl_->context(program, context);
     ++impl_->bindCount;
     return program.shader;
@@ -77,7 +72,7 @@ bool MaterialProgramCache::canBatchSprites(const MaterialResource& material,
     if (material.maximumVertexOffset() != sf::Vector2f{0.0f, 0.0f}) {
         return false;
     }
-    const Impl::Program& program = impl_->program(material, nullptr, pass);
+    const Impl::Program& program = impl_->program(material, pass);
     return !program.activeContext.textureRect && !program.usesLocalPosition;
 }
 
@@ -93,48 +88,29 @@ std::uint64_t MaterialProgramCache::bindCount() const {
 }
 
 MaterialProgramCache::Impl::Program& MaterialProgramCache::Impl::program(
-    const MaterialResource& material, const MaterialResource* layer,
-    MaterialCompiler::Pass pass) {
-    if (layer && layer->path().empty()) {
-        layer = nullptr;
-    }
-    const bool preview = material.definition() != nullptr;
-    const ProgramPointerKey pointerKey{
-        &material, layer, static_cast<std::uint8_t>(pass), preview};
+    const MaterialResource& material, MaterialCompiler::Pass pass) {
+    const ProgramPointerKey pointerKey{&material,
+                                       static_cast<std::uint8_t>(pass)};
     if (const auto found = programPointers.find(pointerKey);
         found != programPointers.end()) {
         Program* cached = found->second;
-        if (cached->materialSignature == material.signature() &&
-            cached->layerSignature == (layer ? layer->signature() : "")) {
+        if (cached->materialSignature == material.signature()) {
             return *cached;
         }
         programPointers.erase(found);
     }
     const std::string key =
-        MaterialGenerated::programDirectory(material, layer) + '\0' +
-        material.signature() + '\0' + (layer ? layer->signature() : "") + '\0' +
-        std::to_string(static_cast<int>(pass)) +
-        (preview ? "preview" : "runtime");
+        MaterialGenerated::resourceDirectory(material.path()) + '\0' +
+        material.signature() + '\0' + std::to_string(static_cast<int>(pass));
     if (const auto found = programs.find(key); found != programs.end()) {
         programPointers[pointerKey] = &found->second;
         return found->second;
     }
     Program value;
     value.materialSignature = material.signature();
-    value.layerSignature = layer ? layer->signature() : "";
-    value.sources = MaterialGenerated::sources(material, layer, pass);
-    const std::string directory =
-        "/Game/Assets/Shaders/MaterialGenerated/" +
-        MaterialGenerated::programDirectory(material, layer);
-    static constexpr const char* passes[] = {"color", "surface", "transmission",
-                                             "source"};
-    ludork::runtime::graphics::ShaderCache::Program input;
-    input.source.stages = {
-        {ludork::runtime::graphics::ShaderTranslator::Stage::Vertex,
-         value.sources.vertex, directory + "/vertex.vert"},
-        {ludork::runtime::graphics::ShaderTranslator::Stage::Fragment,
-         value.sources.fragment,
-         directory + "/" + passes[static_cast<std::size_t>(pass)] + ".frag"}};
+    const auto& sources = MaterialGenerated::sources(material, pass);
+    value.usesLocalPosition = sources.usesLocalPosition;
+    auto input = MaterialGenerated::shaderProgram(material, pass);
     ShaderLogCaptureImpl diagnostics;
     try {
 #ifdef __EMSCRIPTEN__
@@ -166,10 +142,15 @@ MaterialProgramCache::Impl::Program& MaterialProgramCache::Impl::program(
     value.activeContext.tile = has("u_tile");
     value.activeContext.cellSize = has("u_cellSize");
     value.activeContext.tint = has("u_tint");
+    value.activeContext.hue = has("u_hue");
+    value.activeContext.opacity = has("u_opacity");
+    value.activeContext.lightBlock = has("u_lightBlock");
+    value.activeContext.lightingWeight = has("u_lightingWeight");
     value.activeContext.worldTransform = has("u_worldTransform");
+    value.activeContext.worldToLightUV = has("u_worldToLightUV");
     value.activeContext.targetSize = has("u_targetSize");
-    value.activeContext.worldView = has("u_worldView");
-    value.activeContext.viewSinCos = has("u_viewSinCos");
+    value.activeContext.reflectionBounds = has("u_reflectionBounds");
+    value.activeContext.reflectionAxis = has("u_reflectionAxis");
     value.activeContext.lighting = has("u_lighting");
     value.activeContext.reflection = has("u_reflection");
     value.activeContext.premultipliedSource = has("u_premultipliedSource");
@@ -178,21 +159,18 @@ MaterialProgramCache::Impl::Program& MaterialProgramCache::Impl::program(
     value.activeContext.ambientLight = has("u_ambientLight");
     value.activeContext.directLight = has("u_directLight");
     value.activeContext.reflectionSource = has("u_reflectionSource");
-    value.activeContext.surfaceMask = has("u_surfaceMask");
-    value.usesLocalPosition =
-        value.sources.fragment.find("v_localPosition") != std::string::npos;
-    value.cachedParameters.reserve(value.sources.uniforms.size());
-    for (const MaterialCompiler::Uniform& uniform : value.sources.uniforms) {
+    value.cachedParameters.reserve(sources.uniforms.size());
+    for (const MaterialCompiler::Uniform& uniform : sources.uniforms) {
+        if (!value.activeUniforms.contains(uniform.name)) {
+            continue;
+        }
         CachedParameter entry;
-        entry.active = value.activeUniforms.contains(uniform.name);
-        const MaterialResource* owner = uniform.layer ? layer : &material;
-        if (owner != nullptr) {
-            const auto& params = owner->parameters();
-            for (std::size_t i = 0; i < params.size(); ++i) {
-                if (params[i].id == uniform.parameter) {
-                    entry.parameterIndex = i;
-                    break;
-                }
+        entry.uniform = uniform;
+        const auto& params = material.parameters();
+        for (std::size_t i = 0; i < params.size(); ++i) {
+            if (params[i].id == uniform.parameter) {
+                entry.parameterIndex = i;
+                break;
             }
         }
         value.cachedParameters.push_back(std::move(entry));
@@ -217,12 +195,15 @@ std::shared_ptr<sf::Texture> MaterialProgramCache::Impl::texture(
         return defaultTexture;
     }
     std::optional<ludork::runtime::AssetStore::AssetStat> stat;
+#ifdef LUDORK_PREVIEW_HOST_RUNTIME
     if (MaterialResource::ScopedOverrides::active()) {
         stat = MaterialResource::ScopedOverrides::textureStat(path);
         if (!stat || stat->directory) {
             throw std::runtime_error("Asset file not found: " + path);
         }
     }
+#endif
+
     if (const auto found = textures.find(path); found != textures.end()) {
         const auto& previous = found->second.stat;
         if (!stat || (previous && stat->size == previous->size &&
@@ -239,43 +220,25 @@ std::shared_ptr<sf::Texture> MaterialProgramCache::Impl::texture(
     return result;
 }
 
-void MaterialProgramCache::Impl::parameters(
-    Program& program, const MaterialResource& material,
-    const RuntimeData::Map& overrides, const MaterialResource* layer,
-    const RuntimeData::Map& layerOverrides) {
+void MaterialProgramCache::Impl::parameters(Program& program,
+                                            const MaterialResource& material,
+                                            const RuntimeData::Map& overrides) {
     const bool hasOverrides = !overrides.empty();
-    const bool hasLayerOverrides = layer != nullptr && !layerOverrides.empty();
     RuntimeData::Map resolvedMaterial;
-    RuntimeData::Map resolvedLayer;
     if (hasOverrides) {
         resolvedMaterial = material.resolveParameters(overrides);
     }
-    if (hasLayerOverrides) {
-        resolvedLayer = layer->resolveParameters(layerOverrides);
-    }
     const auto& materialParams = material.parameters();
-    const auto* layerParams = layer != nullptr ? &layer->parameters() : nullptr;
 #ifdef __EMSCRIPTEN__
     constexpr bool useCache = false;
 #else
     constexpr bool useCache = true;
 #endif
-    for (std::size_t index = 0; index < program.sources.uniforms.size();
-         ++index) {
-        CachedParameter& cached = program.cachedParameters[index];
-        if (!cached.active) {
-            continue;
-        }
-        const MaterialCompiler::Uniform& uniform =
-            program.sources.uniforms[index];
+    for (CachedParameter& cached : program.cachedParameters) {
+        const MaterialCompiler::Uniform& uniform = cached.uniform;
         const RuntimeData& value =
-            uniform.layer
-                ? (hasLayerOverrides
-                       ? resolvedLayer.at(uniform.parameter)
-                       : (*layerParams)[cached.parameterIndex].defaultValue)
-                : (hasOverrides
-                       ? resolvedMaterial.at(uniform.parameter)
-                       : materialParams[cached.parameterIndex].defaultValue);
+            hasOverrides ? resolvedMaterial.at(uniform.parameter)
+                         : materialParams[cached.parameterIndex].defaultValue;
         if (uniform.type == schema::value_type::Texture) {
             const std::shared_ptr<sf::Texture> tex =
                 texture(*value.getIf<std::string>());
@@ -337,6 +300,7 @@ void MaterialProgramCache::Impl::parameters(
 
 void MaterialProgramCache::Impl::context(Program& program,
                                          const Context& context) {
+    context.surfaceProperties.validate();
     if (context.textureSize.x == 0 || context.textureSize.y == 0 ||
         context.textureRect.size.x == 0 || context.textureRect.size.y == 0 ||
         context.cellSize <= 0 || context.targetSize.x == 0 ||
@@ -352,9 +316,12 @@ void MaterialProgramCache::Impl::context(Program& program,
             "Lit material context requires ambient and direct light textures");
     }
     if (context.reflection &&
-        (!context.reflectionSource || !context.surfaceMask)) {
+        (!context.reflectionSource ||
+         context.reflectionMax.x <= context.reflectionMin.x ||
+         context.reflectionMax.y <= context.reflectionMin.y)) {
         throw std::invalid_argument(
-            "Reflective material context requires source and surface textures");
+            "Reflective material context requires a source texture and "
+            "positive bounds");
     }
     const ActiveContextUniforms& active = program.activeContext;
     ContextState& state = program.contextState;
@@ -407,15 +374,38 @@ void MaterialProgramCache::Impl::context(Program& program,
             state.tint = tint;
         }
     }
-    if (active.worldTransform) {
-        const float* matrix = context.worldTransform.getMatrix();
-        if (force || std::memcmp(state.worldTransform.data(), matrix,
-                                 sizeof(state.worldTransform)) != 0) {
-            shader.setUniform("u_worldTransform",
-                              sf::Glsl::Mat4(context.worldTransform));
-            std::memcpy(state.worldTransform.data(), matrix,
-                        sizeof(state.worldTransform));
+    const auto bindSurface = [&](bool enabled, const char* name, float value,
+                                 float& cached) {
+        if (enabled && (force || value != cached)) {
+            shader.setUniform(name, value);
+            cached = value;
         }
+    };
+    const SurfaceProperties& surface = context.surfaceProperties;
+    SurfaceProperties& cachedSurface = state.surfaceProperties;
+    bindSurface(active.hue, "u_hue", surface.hue, cachedSurface.hue);
+    bindSurface(active.opacity, "u_opacity", surface.opacity,
+                cachedSurface.opacity);
+    bindSurface(active.lightBlock, "u_lightBlock", surface.lightBlock,
+                cachedSurface.lightBlock);
+    bindSurface(active.lightingWeight, "u_lightingWeight",
+                surface.lightingWeight, cachedSurface.lightingWeight);
+    const auto bindTransform = [&](const char* name,
+                                   const sf::Transform& transform,
+                                   std::array<float, 16>& cached) {
+        const float* matrix = transform.getMatrix();
+        if (force || std::memcmp(cached.data(), matrix, sizeof(cached)) != 0) {
+            shader.setUniform(name, sf::Glsl::Mat4(transform));
+            std::memcpy(cached.data(), matrix, sizeof(cached));
+        }
+    };
+    if (active.worldTransform) {
+        bindTransform("u_worldTransform", context.worldTransform,
+                      state.worldTransform);
+    }
+    if (active.worldToLightUV && context.lighting) {
+        bindTransform("u_worldToLightUV", context.worldToLightUV,
+                      state.worldToLightUV);
     }
     if (active.targetSize) {
         const sf::Vector2f targetSize(context.targetSize);
@@ -424,22 +414,19 @@ void MaterialProgramCache::Impl::context(Program& program,
             state.targetSize = targetSize;
         }
     }
-    if (active.worldView) {
-        const sf::Glsl::Vec4 worldView(
-            context.worldView.position.x, context.worldView.position.y,
-            context.worldView.size.x, context.worldView.size.y);
-        if (force || !equalsVec4(state.worldView, worldView)) {
-            shader.setUniform("u_worldView", worldView);
-            state.worldView = worldView;
+    if (active.reflectionBounds) {
+        const sf::Glsl::Vec4 reflectionBounds(
+            context.reflectionMin.x, context.reflectionMin.y,
+            context.reflectionMax.x, context.reflectionMax.y);
+        if (force || !equalsVec4(state.reflectionBounds, reflectionBounds)) {
+            shader.setUniform("u_reflectionBounds", reflectionBounds);
+            state.reflectionBounds = reflectionBounds;
         }
     }
-    if (active.viewSinCos) {
-        const float radians = context.viewRotation * 0.017453292519943295f;
-        const sf::Vector2f viewSinCos(std::sin(radians), std::cos(radians));
-        if (force || state.viewSinCos != viewSinCos) {
-            shader.setUniform("u_viewSinCos", viewSinCos);
-            state.viewSinCos = viewSinCos;
-        }
+    if (active.reflectionAxis &&
+        (force || state.reflectionAxis != context.reflectionAxis)) {
+        shader.setUniform("u_reflectionAxis", context.reflectionAxis);
+        state.reflectionAxis = context.reflectionAxis;
     }
     if (active.lighting) {
         const float lighting = context.lighting ? 1.0f : 0.0f;
@@ -474,8 +461,7 @@ void MaterialProgramCache::Impl::context(Program& program,
             state.useAmbientTexture = useAmbientTexture;
         }
     }
-    if (active.ambientLight || active.directLight || active.reflectionSource ||
-        active.surfaceMask) {
+    if (active.ambientLight || active.directLight || active.reflectionSource) {
         const sf::Texture* fallback = nullptr;
         const auto resolve =
             [&](const sf::Texture* candidate) -> const sf::Texture& {
@@ -509,14 +495,6 @@ void MaterialProgramCache::Impl::context(Program& program,
             if (force || state.reflectionSource != binding) {
                 shader.setUniform("u_reflectionSource", tex);
                 state.reflectionSource = binding;
-            }
-        }
-        if (active.surfaceMask) {
-            const sf::Texture& tex = resolve(context.surfaceMask);
-            const TextureBinding binding = textureBinding(tex);
-            if (force || state.surfaceMask != binding) {
-                shader.setUniform("u_surfaceMask", tex);
-                state.surfaceMask = binding;
             }
         }
     }

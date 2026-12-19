@@ -2,8 +2,7 @@
   "parent": "Source.MapActors.Teleporter.Teleporter",
   "attrs": {
     "stairDirection": "Down",
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 0.16
     },
     "texturePath": "/Game/Assets/Characters/blocks/stairs.png",
@@ -215,9 +214,8 @@
       "constants.onOverlap_EQUALS_6_1 = Runtime.Literal(\"Princess\", \"any\", \"GlobalFunctions.Math\")",
       "",
       "local BP_Downstair_25 = {",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {lightBlock = 0.16},",
       "    stairDirection = \"Down\",",
+      "    surfaceProperties = {hue = 0, lightBlock = 0.16, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/blocks/stairs.png\",",
       "    transitionName = \"\",",

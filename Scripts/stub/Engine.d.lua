@@ -35,6 +35,56 @@
 ---@field Image Engine.ImageDrawAs
 ---@field Tile  Engine.ImageDrawAs
 
+---@class Engine.EmitterDistortionType
+---@field Directional Engine.EmitterDistortionType
+---@field Radial      Engine.EmitterDistortionType
+---@field Noise       Engine.EmitterDistortionType
+---@field Texture     Engine.EmitterDistortionType
+
+---@class Engine.EmitterForceFieldType
+---@field Attraction Engine.EmitterForceFieldType
+---@field Vortex     Engine.EmitterForceFieldType
+---@field Noise      Engine.EmitterForceFieldType
+---@field Curl       Engine.EmitterForceFieldType
+---@field Sine       Engine.EmitterForceFieldType
+
+---@class Engine.EmitterTargetSpace
+---@field Emitter Engine.EmitterTargetSpace
+---@field World   Engine.EmitterTargetSpace
+
+---@class Engine.EmitterRibbonType
+---@field Arc   Engine.EmitterRibbonType
+---@field Trail Engine.EmitterRibbonType
+
+---@class Engine.EmitterRibbonUvMode
+---@field Stretch Engine.EmitterRibbonUvMode
+---@field Repeat  Engine.EmitterRibbonUvMode
+
+---@class Engine.EmitterEvent
+---@field Birth Engine.EmitterEvent
+---@field Death Engine.EmitterEvent
+
+---@class Engine.EmitterBlendMode
+---@field Alpha         Engine.EmitterBlendMode
+---@field Add           Engine.EmitterBlendMode
+---@field Premultiplied Engine.EmitterBlendMode
+---@field Multiply      Engine.EmitterBlendMode
+---@field Screen        Engine.EmitterBlendMode
+
+---@class Engine.EmitterAlignment
+---@field Free      Engine.EmitterAlignment
+---@field VelocityX Engine.EmitterAlignment
+---@field VelocityY Engine.EmitterAlignment
+
+---@class Engine.EmitterFrameMode
+---@field Rate     Engine.EmitterFrameMode
+---@field Lifetime Engine.EmitterFrameMode
+
+---@class Engine.EmitterColourMode
+---@field Channels       Engine.EmitterColourMode
+---@field Gradient       Engine.EmitterColourMode
+---@field RandomGradient Engine.EmitterColourMode
+
 ---@class Engine.EmitterScaleMode
 ---@field Hierarchy Engine.EmitterScaleMode
 ---@field Local     Engine.EmitterScaleMode
@@ -59,6 +109,8 @@
 ---@field Emitter                      Engine.Emitter
 ---@field EmitterConfiguration         Engine.EmitterConfiguration
 ---@field EmitterCurves                Engine.EmitterCurves
+---@field EmitterSoundEvent            Engine.EmitterSoundEvent
+---@field EmitterSoundTrack            Engine.EmitterSoundTrack
 ---@field EmitterTrack                 Engine.EmitterTrack
 ---@field MusicFilter                  Engine.MusicFilter
 ---@field SoundFilter                  Engine.SoundFilter
@@ -75,6 +127,7 @@
 ---@field Tilemap                      Engine.Tilemap
 ---@field WorldTerrainLayer            Engine.WorldTerrainLayer
 ---@field AutoTile                     Engine.AutoTile
+---@field SurfaceProperties            Engine.SurfaceProperties
 ---@field TileLayerData                Engine.TileLayerData
 ---@field Tileset                      Engine.Tileset
 ---@field AnimationCompressionRequest  Engine.AnimationCompressionRequest
@@ -86,7 +139,6 @@
 ---@field AnimationTimeTag             Engine.AnimationTimeTag
 ---@field GraphicsCachePlan            Engine.GraphicsCachePlan
 ---@field MapFogSettings               Engine.MapFogSettings
----@field MaterialCacheRequest         Engine.MaterialCacheRequest
 ---@field RectBase                     Engine.RectBase
 ---@field ShaderCacheRequest           Engine.ShaderCacheRequest
 ---@field TileLayerGraphics            Engine.TileLayerGraphics
@@ -167,7 +219,11 @@
 ---@field Component                    Engine.Component
 ---@field EditorLiveDebug              Engine.EditorLiveDebug
 ---@field EmitterBurst                 Engine.EmitterBurst
+---@field EmitterDistortion            Engine.EmitterDistortion
+---@field EmitterForceField            Engine.EmitterForceField
+---@field EmitterRibbon                Engine.EmitterRibbon
 ---@field EmitterStatistics            Engine.EmitterStatistics
+---@field EmitterSubEmitter            Engine.EmitterSubEmitter
 ---@field EmitterTrackParameters       Engine.EmitterTrackParameters
 ---@field RuntimeData                  Engine.RuntimeData
 ---@field RuntimeIdentity              Engine.RuntimeIdentity
@@ -177,6 +233,16 @@
 ---@field ActionKind                   Engine.ActionKind
 ---@field InputHintDevice              Engine.InputHintDevice
 ---@field ImageDrawAs                  Engine.ImageDrawAs
+---@field EmitterDistortionType        Engine.EmitterDistortionType
+---@field EmitterForceFieldType        Engine.EmitterForceFieldType
+---@field EmitterTargetSpace           Engine.EmitterTargetSpace
+---@field EmitterRibbonType            Engine.EmitterRibbonType
+---@field EmitterRibbonUvMode          Engine.EmitterRibbonUvMode
+---@field EmitterEvent                 Engine.EmitterEvent
+---@field EmitterBlendMode             Engine.EmitterBlendMode
+---@field EmitterAlignment             Engine.EmitterAlignment
+---@field EmitterFrameMode             Engine.EmitterFrameMode
+---@field EmitterColourMode            Engine.EmitterColourMode
 ---@field EmitterScaleMode             Engine.EmitterScaleMode
 ---@field EmitterShape                 Engine.EmitterShape
 ---@field getAnimationVisualDuration   fun(animationData: Engine.AnimationSourceData): number
@@ -226,7 +292,6 @@
 ---@field getAppName                   fun(): string
 ---@field warnOnce                     fun(key: string, message: string): nil
 ---@field getUserDataPath              fun(appNameOverride?: string | nil): string
----@field prepareMaterialCache         fun(): Engine.MaterialCacheRequest
 ---@field planGraphicsCaches           fun(): Engine.GraphicsCachePlan
 ---@field prepareShaderCache           fun(additionalPrograms?: string[][]): Engine.ShaderCacheRequest
 ---@field getSavePath                  fun(appNameOverride?: string | nil): string
@@ -288,6 +353,16 @@ Engine.Direction = {}
 Engine.ActionKind = {}
 Engine.InputHintDevice = {}
 Engine.ImageDrawAs = {}
+Engine.EmitterDistortionType = {}
+Engine.EmitterForceFieldType = {}
+Engine.EmitterTargetSpace = {}
+Engine.EmitterRibbonType = {}
+Engine.EmitterRibbonUvMode = {}
+Engine.EmitterEvent = {}
+Engine.EmitterBlendMode = {}
+Engine.EmitterAlignment = {}
+Engine.EmitterFrameMode = {}
+Engine.EmitterColourMode = {}
 Engine.EmitterScaleMode = {}
 Engine.EmitterShape = {}
 
@@ -470,16 +545,11 @@ function Engine.warnOnce(key, message) end
 ---@return string
 function Engine.getUserDataPath(appNameOverride) end
 
---- Prepare generated material programs in the current application's user data.
----@return Engine.MaterialCacheRequest
-function Engine.prepareMaterialCache() end
-
---- Plan material export and shader compilation together before displaying
---- startup progress.
+--- Plan shader compilation before displaying startup progress.
 ---@return Engine.GraphicsCachePlan
 function Engine.planGraphicsCaches() end
 
---- Translate and prepare all game shader programs after material generation.
+--- Translate and prepare all game shader programs.
 ---@param additionalPrograms? string[][]
 ---@return Engine.ShaderCacheRequest
 function Engine.prepareShaderCache(additionalPrograms) end
@@ -954,6 +1024,8 @@ function Emitter:load(resourceKey) end
 function Emitter:setConfiguration(configuration) end
 ---@return Engine.EmitterConfiguration
 function Emitter:getConfiguration() end
+---@return Engine.AnimationTimeTag[]
+function Emitter:getAllTimeTags() end
 ---@return nil
 function Emitter:play() end
 ---@return nil
@@ -969,12 +1041,38 @@ function Emitter:stop(clear) end
 ---@param count     integer
 ---@return nil
 function Emitter:emit(trackName, count) end
+---@param trackName string
+---@return nil
+function Emitter:breakTrail(trackName) end
 ---@param speed number
 ---@return nil
 function Emitter:setSpeed(speed) end
 ---@param colour sf.Color
 ---@return nil
 function Emitter:setColour(colour) end
+---@param name  string
+---@param value sf.Color
+---@return nil
+function Emitter:setColourParameter(name, value) end
+---@param name string
+---@return nil
+function Emitter:resetColourParameter(name) end
+---@param name  string
+---@param value number
+---@return nil
+function Emitter:setFloatParameter(name, value) end
+---@param name string
+---@return nil
+function Emitter:resetFloatParameter(name) end
+---@param name  string
+---@param value sf.Vector2f
+---@return nil
+function Emitter:setVector2Parameter(name, value) end
+---@param name string
+---@return nil
+function Emitter:resetVector2Parameter(name) end
+---@return nil
+function Emitter:resetParameters() end
 ---@return number
 function Emitter:getSpeed() end
 ---@return number
@@ -995,6 +1093,8 @@ Engine.Emitter = Emitter
 ---@field simulationRate integer
 ---@field seed           integer
 ---@field tracks         Engine.EmitterTrack[]
+---@field soundTracks    Engine.EmitterSoundTrack[]
+---@field timeTags       Engine.AnimationTimeTag[]
 local EmitterConfiguration = {}
 ---@param values table
 ---@return Engine.EmitterConfiguration
@@ -1005,14 +1105,25 @@ function EmitterConfiguration.init(self, values) end
 Engine.EmitterConfiguration = EmitterConfiguration
 
 ---@class Engine.EmitterCurves
----@field speed    Engine.CurveData
----@field sizeX    Engine.CurveData
----@field sizeY    Engine.CurveData
----@field rotation Engine.CurveData
----@field red      Engine.CurveData
----@field green    Engine.CurveData
----@field blue     Engine.CurveData
----@field alpha    Engine.CurveData
+---@field speed       Engine.CurveData
+---@field sizeX       Engine.CurveData
+---@field sizeY       Engine.CurveData
+---@field rotation    Engine.CurveData
+---@field red         Engine.CurveData
+---@field green       Engine.CurveData
+---@field blue        Engine.CurveData
+---@field alpha       Engine.CurveData
+---@field redMax      Engine.CurveData | nil
+---@field greenMax    Engine.CurveData | nil
+---@field blueMax     Engine.CurveData | nil
+---@field alphaMax    Engine.CurveData | nil
+---@field gradient    Engine.Vector4CurveData
+---@field gradientMin Engine.Vector4CurveData
+---@field gradientMax Engine.Vector4CurveData
+---@field drag        Engine.CurveData
+---@field width       Engine.CurveData
+---@field progress    Engine.CurveData
+---@field distortion  Engine.CurveData
 local EmitterCurves = {}
 ---@param values table
 ---@return Engine.EmitterCurves
@@ -1021,6 +1132,32 @@ function EmitterCurves.new(values) end
 ---@param values table
 function EmitterCurves.init(self, values) end
 Engine.EmitterCurves = EmitterCurves
+
+---@class Engine.EmitterSoundEvent
+---@field time  number
+---@field asset string
+local EmitterSoundEvent = {}
+---@param values table
+---@return Engine.EmitterSoundEvent
+function EmitterSoundEvent.new(values) end
+---@param self   Engine.EmitterSoundEvent
+---@param values table
+function EmitterSoundEvent.init(self, values) end
+Engine.EmitterSoundEvent = EmitterSoundEvent
+
+---@class Engine.EmitterSoundTrack
+---@field name       string
+---@field enabled    boolean
+---@field loopPeriod number
+---@field events     Engine.EmitterSoundEvent[]
+local EmitterSoundTrack = {}
+---@param values table
+---@return Engine.EmitterSoundTrack
+function EmitterSoundTrack.new(values) end
+---@param self   Engine.EmitterSoundTrack
+---@param values table
+function EmitterSoundTrack.init(self, values) end
+Engine.EmitterSoundTrack = EmitterSoundTrack
 
 ---@class Engine.EmitterTrack: Engine.EmitterTrackParameters
 ---@field curves Engine.EmitterCurves
@@ -1079,6 +1216,7 @@ Engine.SoundFilter = SoundFilter
 ---@field switchInterval     number
 ---@field animatable         boolean
 ---@field visible            boolean
+---@field surfaceProperties  Engine.SurfaceProperties
 ---@field material           string
 ---@field materialParameters table<string, Engine.RuntimeDataValue>
 ---@field collisionEnabled   boolean
@@ -1549,8 +1687,7 @@ function LightComponent.init(self) end
 Engine.LightComponent = LightComponent
 
 ---@class Engine.TileLayer: Engine.TileLayerGraphics
----@field visible  boolean
----@field material string
+---@field visible boolean
 local TileLayer = {}
 ---@param data                 Engine.TileLayerData
 ---@param texture              sf.Texture | nil
@@ -1681,37 +1818,61 @@ Engine.WorldTerrainLayer = WorldTerrainLayer
 --- Each `AutoTile` carries a single passability flag and a single
 --- material because the whole entry behaves as one tile in gameplay.
 ---@class Engine.AutoTile
----@field name     string
----@field fileName string
----@field passable boolean
----@field material string
+---@field name               string
+---@field fileName           string
+---@field passable           boolean
+---@field material           string
+---@field surfaceProperties  Engine.SurfaceProperties
+---@field materialParameters table<string, Engine.RuntimeDataValue>
 local AutoTile = {}
----@param name?     string
----@param fileName? string
----@param passable? boolean
----@param material? string
+---@param name?               string
+---@param fileName?           string
+---@param passable?           boolean
+---@param material?           string
+---@param surfaceProperties?  Engine.SurfaceProperties
+---@param materialParameters? table<string, Engine.RuntimeDataValue>
 ---@return Engine.AutoTile
-function AutoTile.new(name, fileName, passable, material) end
----@param self      Engine.AutoTile
----@param name?     string
----@param fileName? string
----@param passable? boolean
----@param material? string
-function AutoTile.init(self, name, fileName, passable, material) end
----@brief Serialise the material to a dictionary.
+function AutoTile.new(name, fileName, passable, material, surfaceProperties, materialParameters) end
+---@param self                Engine.AutoTile
+---@param name?               string
+---@param fileName?           string
+---@param passable?           boolean
+---@param material?           string
+---@param surfaceProperties?  Engine.SurfaceProperties
+---@param materialParameters? table<string, Engine.RuntimeDataValue>
+function AutoTile.init(self, name, fileName, passable, material, surfaceProperties, materialParameters) end
+---@brief Serialise the auto-tile to a dictionary.
 ---
---- - @return Dictionary containing all material fields
+--- - @return Dictionary containing the auto-tile fields
 ---
----@return table<string, string | boolean>
+---@return table<string, Engine.RuntimeDataValue>
 function AutoTile:asDict() end
 ---@brief Create an auto-tile object from a raw data dictionary.
 ---
 --- - @param data Raw dictionary, e.g. loaded from JSON or .dat
 --- - @return The created auto-tile object
----@param data table<string, string | boolean>
+---@param data table<string, Engine.RuntimeDataValue>
 ---@return Engine.AutoTile
 function AutoTile.fromData(data) end
 Engine.AutoTile = AutoTile
+
+---@class Engine.SurfaceProperties
+---@field hue            number
+---@field opacity        number
+---@field lightBlock     number
+---@field lightingWeight number
+local SurfaceProperties = {}
+---@param values table
+---@return Engine.SurfaceProperties
+function SurfaceProperties.new(values) end
+---@param self   Engine.SurfaceProperties
+---@param values table
+function SurfaceProperties.init(self, values) end
+---@return Engine.SurfaceProperties
+function SurfaceProperties:copy() end
+---@return table<string, Engine.RuntimeDataValue>
+function SurfaceProperties:asDict() end
+Engine.SurfaceProperties = SurfaceProperties
 
 ---@brief Tile layer data object.
 ---
@@ -1726,7 +1887,6 @@ Engine.AutoTile = AutoTile
 ---@field autoTilePool    Engine.AutoTile[]
 ---@field autoTileKeys    string[]
 ---@field layerTilesetKey string
----@field material        string
 local TileLayerData = {}
 ---@param layerName?    string
 ---@param layerTileset? Engine.Tileset
@@ -1734,18 +1894,16 @@ local TileLayerData = {}
 ---@param autoTiles?    Engine.__ArrayElement_e28ca36d39ef[][]
 ---@param autoTilePool? Engine.AutoTile[]
 ---@param autoTileKeys? string[]
----@param material?     string
 ---@return Engine.TileLayerData
-function TileLayerData.new(layerName, layerTileset, tiles, autoTiles, autoTilePool, autoTileKeys, material) end
+function TileLayerData.new(layerName, layerTileset, tiles, autoTiles, autoTilePool, autoTileKeys) end
 ---@param layerName     string
 ---@param layerTileset  Engine.Tileset
 ---@param width         integer
 ---@param height        integer
 ---@param autoTilePool? Engine.AutoTile[]
 ---@param autoTileKeys? string[]
----@param material?     string
 ---@return Engine.TileLayerData
-function TileLayerData.new(layerName, layerTileset, width, height, autoTilePool, autoTileKeys, material) end
+function TileLayerData.new(layerName, layerTileset, width, height, autoTilePool, autoTileKeys) end
 ---@param self          Engine.TileLayerData
 ---@param layerName?    string
 ---@param layerTileset? Engine.Tileset
@@ -1753,8 +1911,7 @@ function TileLayerData.new(layerName, layerTileset, width, height, autoTilePool,
 ---@param autoTiles?    Engine.__ArrayElement_e28ca36d39ef[][]
 ---@param autoTilePool? Engine.AutoTile[]
 ---@param autoTileKeys? string[]
----@param material?     string
-function TileLayerData.init(self, layerName, layerTileset, tiles, autoTiles, autoTilePool, autoTileKeys, material) end
+function TileLayerData.init(self, layerName, layerTileset, tiles, autoTiles, autoTilePool, autoTileKeys) end
 ---@param self          Engine.TileLayerData
 ---@param layerName     string
 ---@param layerTileset  Engine.Tileset
@@ -1762,8 +1919,7 @@ function TileLayerData.init(self, layerName, layerTileset, tiles, autoTiles, aut
 ---@param height        integer
 ---@param autoTilePool? Engine.AutoTile[]
 ---@param autoTileKeys? string[]
----@param material?     string
-function TileLayerData.init(self, layerName, layerTileset, width, height, autoTilePool, autoTileKeys, material) end
+function TileLayerData.init(self, layerName, layerTileset, width, height, autoTilePool, autoTileKeys) end
 ---@brief Replace one rectangular block in both preallocated grids
 ---
 --- - @param x Zero-based destination column
@@ -1782,27 +1938,33 @@ Engine.TileLayerData = TileLayerData
 ---
 --- Defines a tileset image and per-tile properties.
 ---@class Engine.Tileset
----@field name      string
----@field fileName  string
----@field passable  boolean[]
----@field materials table<integer, string>
+---@field name               string
+---@field fileName           string
+---@field passable           boolean[]
+---@field materials          table<integer, string>
 --- < number
----@field dir4      boolean[][]
+---@field dir4               boolean[][]
+---@field surfaceProperties  table<integer, Engine.SurfaceProperties>
+---@field materialParameters table<integer, table<string, Engine.RuntimeDataValue>>
 local Tileset = {}
----@param name?      string
----@param fileName?  string
----@param passable?  boolean[]
----@param materials? table<integer, string>
----@param dir4?      boolean[][]
+---@param name?               string
+---@param fileName?           string
+---@param passable?           boolean[]
+---@param materials?          table<integer, string>
+---@param dir4?               boolean[][]
+---@param surfaceProperties?  table<integer, Engine.SurfaceProperties>
+---@param materialParameters? table<integer, table<string, Engine.RuntimeDataValue>>
 ---@return Engine.Tileset
-function Tileset.new(name, fileName, passable, materials, dir4) end
----@param self       Engine.Tileset
----@param name?      string
----@param fileName?  string
----@param passable?  boolean[]
----@param materials? table<integer, string>
----@param dir4?      boolean[][]
-function Tileset.init(self, name, fileName, passable, materials, dir4) end
+function Tileset.new(name, fileName, passable, materials, dir4, surfaceProperties, materialParameters) end
+---@param self                Engine.Tileset
+---@param name?               string
+---@param fileName?           string
+---@param passable?           boolean[]
+---@param materials?          table<integer, string>
+---@param dir4?               boolean[][]
+---@param surfaceProperties?  table<integer, Engine.SurfaceProperties>
+---@param materialParameters? table<integer, table<string, Engine.RuntimeDataValue>>
+function Tileset.init(self, name, fileName, passable, materials, dir4, surfaceProperties, materialParameters) end
 ---@brief Serialise the tileset to a dictionary.
 ---
 --- - @return Dictionary containing all tileset fields
@@ -1929,21 +2091,14 @@ Engine.AnimationTimeTag = AnimationTimeTag
 
 ---@class Engine.GraphicsCachePlan
 local GraphicsCachePlan = {}
---- Return planning, planned, materials, materialsReady, shaders, ready,
+--- Return planning, planned, shaders, ready,
 --- failed or cancelled.
 ---@return string
 function GraphicsCachePlan:getStatus() end
---- Report whether the planned material cache must be exported.
----@return boolean
-function GraphicsCachePlan:needsMaterialExport() end
 --- Report whether any planned shader requires translation or compilation.
 ---@return boolean
 function GraphicsCachePlan:needsShaderCompilation() end
---- Publish the planned material outputs when the request is planned.
----@return nil
-function GraphicsCachePlan:startMaterials() end
---- Restore or compile the planned shader programs after materials are
---- ready.
+--- Restore or compile the planned shader programs.
 ---@return nil
 function GraphicsCachePlan:startShaders() end
 ---@return number
@@ -1970,22 +2125,6 @@ function MapFogSettings.new(values) end
 ---@param values table
 function MapFogSettings.init(self, values) end
 Engine.MapFogSettings = MapFogSettings
-
----@class Engine.MaterialCacheRequest
-local MaterialCacheRequest = {}
---- Return pending, ready, failed or cancelled without blocking.
----@return string
-function MaterialCacheRequest:getStatus() end
---- Return preparation progress between zero and one.
----@return number
-function MaterialCacheRequest:getProgress() end
---- Confirm successful preparation; failed requests rethrow their error.
----@return nil
-function MaterialCacheRequest:getResult() end
---- Cancel preparation and wait for its worker to finish.
----@return nil
-function MaterialCacheRequest:cancel() end
-Engine.MaterialCacheRequest = MaterialCacheRequest
 
 ---@brief Utility for rendering nine-patch style rectangles
 ---
@@ -3193,6 +3332,7 @@ function Canvas:fixedUpdate(fixedDelta) end
 Engine.Canvas = Canvas
 
 ---@class Engine.CharacterView: Engine.FunctionalImage
+---@field surfaceProperties Engine.SurfaceProperties
 local CharacterView = {}
 ---@param texture             sf.Texture | nil
 ---@param frameRect?          sf.IntRect | nil
@@ -3201,8 +3341,11 @@ local CharacterView = {}
 ---@param switchInterval?     number
 ---@param material?           string
 ---@param materialParameters? table<string, Engine.RuntimeDataValue>
+---@param surfaceProperties?  Engine.SurfaceProperties
 ---@return Engine.CharacterView
-function CharacterView.new(texture, frameRect, size, animatable, switchInterval, material, materialParameters) end
+function CharacterView.new(
+    texture, frameRect, size, animatable, switchInterval, material, materialParameters, surfaceProperties
+) end
 ---@param self                Engine.CharacterView
 ---@param texture             sf.Texture | nil
 ---@param frameRect?          sf.IntRect | nil
@@ -3211,7 +3354,10 @@ function CharacterView.new(texture, frameRect, size, animatable, switchInterval,
 ---@param switchInterval?     number
 ---@param material?           string
 ---@param materialParameters? table<string, Engine.RuntimeDataValue>
-function CharacterView.init(self, texture, frameRect, size, animatable, switchInterval, material, materialParameters) end
+---@param surfaceProperties?  Engine.SurfaceProperties
+function CharacterView.init(
+    self, texture, frameRect, size, animatable, switchInterval, material, materialParameters, surfaceProperties
+) end
 ---@param texture             sf.Texture | nil
 ---@param frameRect           sf.IntRect
 ---@param characterScale      sf.Vector2f
@@ -3219,9 +3365,10 @@ function CharacterView.init(self, texture, frameRect, size, animatable, switchIn
 ---@param switchInterval      number
 ---@param material?           string
 ---@param materialParameters? table<string, Engine.RuntimeDataValue>
+---@param surfaceProperties?  Engine.SurfaceProperties
 ---@return nil
 function CharacterView:setCharacter(
-    texture, frameRect, characterScale, animatable, switchInterval, material, materialParameters
+    texture, frameRect, characterScale, animatable, switchInterval, material, materialParameters, surfaceProperties
 ) end
 ---@param texture sf.Texture | nil
 ---@return nil
@@ -4574,7 +4721,7 @@ function AssetInstance:getNodeByName(name) end
 function AssetInstance:requireAsset(localName) end
 ---@param localName  string
 ---@param propertyId string
----@param value      nil | Engine.ImageDrawAs | boolean | number | integer | string | sf.Vector2f | sf.Vector2u | sf.IntRect | sf.Color | string[] | table<string, Engine.RuntimeDataValue>
+---@param value      nil | Engine.ImageDrawAs | boolean | number | integer | string | sf.Vector2f | sf.Vector2u | sf.IntRect | sf.Color | string[] | Engine.SurfaceProperties | table<string, Engine.RuntimeDataValue>
 ---@return nil
 function AssetInstance:setProperty(localName, propertyId, value) end
 ---@param localName string
@@ -5085,8 +5232,81 @@ function EmitterBurst.new(values) end
 function EmitterBurst.init(self, values) end
 Engine.EmitterBurst = EmitterBurst
 
+---@class Engine.EmitterDistortion
+---@field enabled           boolean
+---@field type              Engine.EmitterDistortionType
+---@field strength          number
+---@field axisScale         sf.Vector2f
+---@field followRotation    boolean
+---@field distortionOnly    boolean
+---@field strengthParameter string
+---@field texture           string
+---@field noiseScale        number
+---@field noiseSpeed        number
+local EmitterDistortion = {}
+---@param values table
+---@return Engine.EmitterDistortion
+function EmitterDistortion.new(values) end
+---@param self   Engine.EmitterDistortion
+---@param values table
+function EmitterDistortion.init(self, values) end
+Engine.EmitterDistortion = EmitterDistortion
+
+---@class Engine.EmitterForceField
+---@field type            Engine.EmitterForceFieldType
+---@field enabled         boolean
+---@field centre          sf.Vector2f
+---@field targetSpace     Engine.EmitterTargetSpace
+---@field targetParameter string
+---@field strength        number
+---@field radius          number
+---@field falloff         number
+---@field noiseScale      number
+---@field noiseSpeed      number
+---@field direction       number
+---@field amplitude       number
+---@field frequency       number
+---@field phase           number
+---@field randomPhase     boolean
+local EmitterForceField = {}
+---@param values table
+---@return Engine.EmitterForceField
+function EmitterForceField.new(values) end
+---@param self   Engine.EmitterForceField
+---@param values table
+function EmitterForceField.init(self, values) end
+Engine.EmitterForceField = EmitterForceField
+
+---@class Engine.EmitterRibbon
+---@field type            Engine.EmitterRibbonType
+---@field uvMode          Engine.EmitterRibbonUvMode
+---@field maxPoints       integer
+---@field radius          number
+---@field startAngle      number
+---@field endAngle        number
+---@field width           number
+---@field tailTime        number
+---@field softness        number
+---@field distortionWidth number
+---@field minDistance     number
+---@field maxInterval     number
+---@field breakDistance   number
+---@field repeatLength    number
+---@field innerColour     number[]
+---@field outerColour     number[]
+local EmitterRibbon = {}
+---@param values table
+---@return Engine.EmitterRibbon
+function EmitterRibbon.new(values) end
+---@param self   Engine.EmitterRibbon
+---@param values table
+function EmitterRibbon.init(self, values) end
+Engine.EmitterRibbon = EmitterRibbon
+
 ---@class Engine.EmitterStatistics
 ---@field capacity         integer
+---@field ribbonPointCount integer
+---@field ribbonCapacity   integer
 ---@field time             number
 ---@field renderer         string | nil
 ---@field aliveCount       integer | nil
@@ -5104,15 +5324,39 @@ function EmitterStatistics.new(values) end
 function EmitterStatistics.init(self, values) end
 Engine.EmitterStatistics = EmitterStatistics
 
+---@class Engine.EmitterSubEmitter
+---@field sourceTrack string
+---@field event       Engine.EmitterEvent
+---@field count       integer
+local EmitterSubEmitter = {}
+---@param values table
+---@return Engine.EmitterSubEmitter
+function EmitterSubEmitter.new(values) end
+---@param self   Engine.EmitterSubEmitter
+---@param values table
+function EmitterSubEmitter.init(self, values) end
+Engine.EmitterSubEmitter = EmitterSubEmitter
+
 ---@class Engine.EmitterTrackParameters
 ---@field name                   string
 ---@field texture                string
 ---@field enabled                boolean
 ---@field resident               boolean
+---@field subEmitter             Engine.EmitterSubEmitter | nil
+---@field ribbon                 Engine.EmitterRibbon | nil
+---@field distortion             Engine.EmitterDistortion | nil
+---@field colourParameter        string
+---@field sizeParameter          string
+---@field emissionParameter      string
 ---@field loop                   boolean
 ---@field prewarm                boolean
 ---@field world                  boolean
----@field additive               boolean
+---@field blend                  Engine.EmitterBlendMode
+---@field sortOrder              integer
+---@field alignment              Engine.EmitterAlignment
+---@field stretchFactor          number
+---@field maxStretch             number
+---@field colourMode             Engine.EmitterColourMode
 ---@field scaleMode              Engine.EmitterScaleMode
 ---@field capacity               integer
 ---@field count                  integer
@@ -5139,11 +5383,14 @@ Engine.EmitterStatistics = EmitterStatistics
 ---@field radialAcceleration     number
 ---@field tangentialAcceleration number
 ---@field damping                number
+---@field forceFields            Engine.EmitterForceField[]
 ---@field textureRect            sf.IntRect
 ---@field columns                integer
 ---@field rows                   integer
 ---@field frameCount             integer
 ---@field frameRate              number
+---@field frameMode              Engine.EmitterFrameMode
+---@field frameBlend             boolean
 ---@field randomStartFrame       boolean
 ---@field frameLoop              boolean
 ---@field offset                 sf.Vector2f
@@ -5477,6 +5724,16 @@ function Engine.CurveData:deepcopy() end
 function Engine.CurveKey:copy() end
 ---@return Engine.CurveKey
 function Engine.CurveKey:deepcopy() end
+
+---@return Engine.EmitterSoundEvent
+function Engine.EmitterSoundEvent:copy() end
+---@return Engine.EmitterSoundEvent
+function Engine.EmitterSoundEvent:deepcopy() end
+
+---@return Engine.EmitterSoundTrack
+function Engine.EmitterSoundTrack:copy() end
+---@return Engine.EmitterSoundTrack
+function Engine.EmitterSoundTrack:deepcopy() end
 
 ---@return Engine.AutoSoundParams
 function Engine.AutoSoundParams:copy() end

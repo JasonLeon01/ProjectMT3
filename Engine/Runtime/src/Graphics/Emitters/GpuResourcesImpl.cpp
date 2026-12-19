@@ -8,6 +8,17 @@
 #include <vector>
 
 namespace ludork::runtime::graphics {
+namespace {
+template <class Program>
+Program makeProgram(const ShaderCache::Program& source) {
+    auto shader = ShaderCache::instantiate(source);
+    auto program = sf::rhi::getShader(*shader);
+    if (!program) {
+        throw std::runtime_error("GPU Emitter shader is unavailable");
+    }
+    return {std::move(shader), std::move(program)};
+}
+}  // namespace
 
 GpuResourcesImpl::GpuResourcesImpl(std::shared_ptr<sf::rhi::Device> graphics)
     : device(std::move(graphics)) {
@@ -19,16 +30,10 @@ GpuResourcesImpl::GpuResourcesImpl(std::shared_ptr<sf::rhi::Device> graphics)
             "floating-point textures");
     }
     const auto programs = GpuEmitterShaders::programs();
-    updateShader = ShaderCache::instantiate(
+    update = makeProgram<UpdateProgram>(
         programs[static_cast<std::size_t>(GpuEmitterShaders::Kind::Update)]);
-    drawShader = ShaderCache::instantiate(
+    draw = makeProgram<DrawProgram>(
         programs[static_cast<std::size_t>(GpuEmitterShaders::Kind::Draw)]);
-    updateProgram = sf::rhi::getShader(*updateShader);
-    drawProgram = sf::rhi::getShader(*drawShader);
-    if (!updateProgram || !drawProgram) {
-        throw std::runtime_error(
-            "GPU Emitter shader resources are unavailable");
-    }
     const float vertices[gpu_particle_layout::QuadVertexCount *
                          gpu_particle_layout::QuadComponentsPerVertex] = {
         -0.5f, -0.5f, 0.5f, -0.5f, 0.5f,  0.5f,
@@ -61,6 +66,32 @@ GpuResourcesImpl::GpuResourcesImpl(std::shared_ptr<sf::rhi::Device> graphics)
                 break;
         }
     }
+}
+
+void GpuResourcesImpl::prepareChildUpdate() {
+    if (!childUpdate.program) {
+        childUpdate = makeProgram<UpdateProgram>(
+            GpuEmitterShaders::programs()[static_cast<std::size_t>(
+                GpuEmitterShaders::Kind::ChildUpdate)]);
+    }
+}
+
+const GpuResourcesImpl::DrawProgram& GpuResourcesImpl::drawProgram(
+    bool useRibbon, bool useDistortion) {
+    using Kind = GpuEmitterShaders::Kind;
+    if (!useRibbon && !useDistortion) {
+        return draw;
+    }
+    auto& pass =
+        useRibbon ? (useDistortion ? ribbonDistortion : ribbon) : distortion;
+    if (!pass.program) {
+        const auto kind =
+            useRibbon ? (useDistortion ? Kind::RibbonDistortion : Kind::Ribbon)
+                      : Kind::Distortion;
+        pass = makeProgram<DrawProgram>(
+            GpuEmitterShaders::programs()[static_cast<std::size_t>(kind)]);
+    }
+    return pass;
 }
 
 void GpuResourcesImpl::reserveIndices(int capacity) {

@@ -689,6 +689,18 @@ local GameMapBase = {}
 function GameMapBase.new() end
 ---@param self GlobalCore.GameMapBase
 function GameMapBase.init(self) end
+--- Play one cycle at a fixed world position. Return the emission duration
+--- in seconds and the resource's time tags in chronological order.
+---@param particleKey     string
+---@param worldPosition   sf.Vector2f
+---@param parameters?     table<string, number | sf.Color | sf.Vector2f> | nil
+---@param sourcePosition? sf.Vector2f | nil
+---@return number duration
+---@return Engine.AnimationTimeTag[] timeTags
+function GameMapBase:playParticleOnce(particleKey, worldPosition, parameters, sourcePosition) end
+---@param camera GlobalCore.Camera
+---@return nil
+function GameMapBase:_drawOneShotParticles(camera) end
 ---@return nil
 function GameMapBase:releaseBillboards() end
 ---@param deltaTime    number
@@ -1813,6 +1825,7 @@ GlobalCore.PanoramaController = PanoramaController
 ---@field scale              sf.Vector2f
 ---@field origin             sf.Vector2f
 ---@field visible            boolean
+---@field surfaceProperties  Engine.SurfaceProperties
 ---@field material           string
 ---@field materialParameters table<string, Engine.RuntimeDataValue>
 ---@field parentIndex        integer

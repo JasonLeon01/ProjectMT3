@@ -300,7 +300,6 @@
           null
         ]
       ],
-      "material": "",
       "actors": []
     },
     "default": {
@@ -596,7 +595,6 @@
           null
         ]
       ],
-      "material": "",
       "actors": []
     }
   },
@@ -1087,7 +1085,7 @@
           32
         ]
       ],
-      "materialParameters": {
+      "surfaceProperties": {
         "hue": 96,
         "lightBlock": 0.5
       }
@@ -1102,7 +1100,7 @@
           32
         ]
       ],
-      "materialParameters": {
+      "surfaceProperties": {
         "hue": 96,
         "lightBlock": 0.5
       }

@@ -12,18 +12,31 @@ namespace ludork::runtime::graphics {
 
 class GpuResourcesImpl {
 public:
+    struct UpdateProgram {
+        std::shared_ptr<sf::Shader> shader;
+        std::shared_ptr<sf::rhi::ShaderProgram> program;
+        std::optional<gpu_particle_layout::TrackUniforms> boundTrackUniforms =
+            std::nullopt;
+    };
+    struct DrawProgram {
+        std::shared_ptr<sf::Shader> shader;
+        std::shared_ptr<sf::rhi::ShaderProgram> program;
+    };
     std::shared_ptr<sf::rhi::Device> device;
-    std::shared_ptr<sf::Shader> updateShader;
-    std::shared_ptr<sf::Shader> drawShader;
-    std::shared_ptr<sf::rhi::ShaderProgram> updateProgram;
-    std::shared_ptr<sf::rhi::ShaderProgram> drawProgram;
+    UpdateProgram update;
+    UpdateProgram childUpdate;
+    DrawProgram draw;
+    DrawProgram distortion;
+    DrawProgram ribbon;
+    DrawProgram ribbonDistortion;
     std::shared_ptr<sf::rhi::Buffer> corners;
     std::shared_ptr<sf::rhi::Buffer> indices;
     int indexCapacity = 0;
     std::string renderer;
-    std::optional<gpu_particle_layout::TrackUniforms> boundTrackUniforms;
 
     explicit GpuResourcesImpl(std::shared_ptr<sf::rhi::Device> device);
+    void prepareChildUpdate();
+    const DrawProgram& drawProgram(bool useRibbon, bool useDistortion);
     void reserveIndices(int capacity);
     static std::shared_ptr<GpuResourcesImpl> acquire();
 };

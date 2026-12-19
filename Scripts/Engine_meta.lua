@@ -224,6 +224,13 @@ local _METADATA = {
             default = { [1] = "self" },
             ["return"] = {},
         },
+        getAllTimeTags = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "Emitter" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = { "Engine", "AnimationTimeTag" } } },
+            Pure = true,
+        },
         play = {
             type = "function",
             parameters = { "self", self = { "Engine", "Emitter" } },
@@ -267,6 +274,12 @@ local _METADATA = {
             default = { [1] = "self" },
             ["return"] = {},
         },
+        breakTrail = {
+            type = "function",
+            parameters = { "self", "trackName", self = { "Engine", "Emitter" }, trackName = "string" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
         setSpeed = {
             type = "function",
             parameters = { "self", "speed", self = { "Engine", "Emitter" }, speed = "float" },
@@ -276,6 +289,62 @@ local _METADATA = {
         setColour = {
             type = "function",
             parameters = { "self", "colour", self = { "Engine", "Emitter" }, colour = "sf.Color" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        setColourParameter = {
+            type = "function",
+            parameters = {
+                "self",
+                "name",
+                "value",
+                self = { "Engine", "Emitter" },
+                name = "string",
+                value = "sf.Color",
+            },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        resetColourParameter = {
+            type = "function",
+            parameters = { "self", "name", self = { "Engine", "Emitter" }, name = "string" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        setFloatParameter = {
+            type = "function",
+            parameters = { "self", "name", "value", self = { "Engine", "Emitter" }, name = "string", value = "float" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        resetFloatParameter = {
+            type = "function",
+            parameters = { "self", "name", self = { "Engine", "Emitter" }, name = "string" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        setVector2Parameter = {
+            type = "function",
+            parameters = {
+                "self",
+                "name",
+                "value",
+                self = { "Engine", "Emitter" },
+                name = "string",
+                value = "sf.Vector2f",
+            },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        resetVector2Parameter = {
+            type = "function",
+            parameters = { "self", "name", self = { "Engine", "Emitter" }, name = "string" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        resetParameters = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "Emitter" } },
             default = { [1] = "self" },
             ["return"] = {},
         },
@@ -405,6 +474,7 @@ local _METADATA = {
             "switchInterval",
             "animatable",
             "visible",
+            "surfaceProperties",
             "material",
             "materialParameters",
             "collisionEnabled",
@@ -455,9 +525,13 @@ local _METADATA = {
             type = "bool",
             default = true,
         },
+        surfaceProperties = {
+            type = { "Engine", "SurfaceProperties" },
+            default = { hue = 0.0, opacity = 1.0, lightBlock = 0.0, lightingWeight = 1.0 },
+        },
         material = {
             type = "string",
-            default = "Data/Materials/Global/Standard.json",
+            default = "",
             Meta = { PathRoot = "Data", PathVars = "Data/Materials", PathFilter = "*.json" },
         },
         materialParameters = {
@@ -946,6 +1020,11 @@ local _METADATA = {
             default = { [1] = "self" },
             ["return"] = {},
             ExecSplit = { "default", default = "nil" },
+            Meta = {
+                PathRoot = { material = "Data" },
+                PathVars = { material = "Data/Materials" },
+                PathFilter = { material = "*.json" },
+            },
         },
         getMaterialParameter = {
             type = "function",
@@ -1327,14 +1406,10 @@ local _METADATA = {
     },
     TileLayer = {
         bases = { { "Engine", "TileLayerGraphics" } },
-        attrs = { "visible", "material" },
+        attrs = { "visible" },
         visible = {
             type = "bool",
             default = true,
-        },
-        material = {
-            type = "string",
-            Meta = { PathRoot = "Data", PathVars = "Data/Materials", PathFilter = "*.json" },
         },
         getName = {
             type = "function",
@@ -1471,7 +1546,7 @@ local _METADATA = {
         },
     },
     AutoTile = {
-        attrs = { "name", "fileName", "passable", "material" },
+        attrs = { "name", "fileName", "passable", "material", "surfaceProperties", "materialParameters" },
         name = {
             type = "string",
             default = "",
@@ -1489,16 +1564,55 @@ local _METADATA = {
             type = "string",
             Meta = { PathRoot = "Data", PathVars = "Data/Materials", PathFilter = "*.json" },
         },
+        surfaceProperties = {
+            type = { "Engine", "SurfaceProperties" },
+        },
+        materialParameters = {
+            type = { dict = "any" },
+        },
         asDict = {
             type = "function",
             parameters = { "self", self = { "Engine", "AutoTile" } },
             default = { [1] = "self" },
-            ["return"] = { "return", ["return"] = { dict = { union = { "string", "bool" } } } },
+            ["return"] = { "return", ["return"] = { dict = "any" } },
         },
         fromData = {
             type = "function",
-            parameters = { "data", data = { dict = { union = { "string", "bool" } } } },
+            parameters = { "data", data = { dict = "any" } },
             ["return"] = { "return", ["return"] = { "Engine", "AutoTile" } },
+        },
+    },
+    SurfaceProperties = {
+        attrs = { "hue", "opacity", "lightBlock", "lightingWeight" },
+        hue = {
+            type = "float",
+            default = 0.0,
+        },
+        opacity = {
+            type = "float",
+            default = 1.0,
+        },
+        lightBlock = {
+            type = "float",
+            default = 0.0,
+        },
+        lightingWeight = {
+            type = "float",
+            default = 1.0,
+        },
+        copy = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "SurfaceProperties" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { "Engine", "SurfaceProperties" } },
+            Pure = true,
+        },
+        asDict = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "SurfaceProperties" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { dict = "any" } },
+            Pure = true,
         },
     },
     TileLayerData = {
@@ -1510,7 +1624,6 @@ local _METADATA = {
             "autoTilePool",
             "autoTileKeys",
             "layerTilesetKey",
-            "material",
         },
         layerName = {
             type = "string",
@@ -1535,14 +1648,9 @@ local _METADATA = {
             type = "string",
             default = "",
         },
-        material = {
-            type = "string",
-            default = "",
-            Meta = { PathRoot = "Data", PathVars = "Data/Materials", PathFilter = "*.json" },
-        },
     },
     Tileset = {
-        attrs = { "name", "fileName", "passable", "materials", "dir4" },
+        attrs = { "name", "fileName", "passable", "materials", "dir4", "surfaceProperties", "materialParameters" },
         name = {
             type = "string",
             default = "",
@@ -1560,6 +1668,12 @@ local _METADATA = {
         },
         dir4 = {
             type = { list = { list = "bool" } },
+        },
+        surfaceProperties = {
+            type = "any",
+        },
+        materialParameters = {
+            type = "any",
         },
         asDict = {
             type = "function",
@@ -2919,6 +3033,10 @@ local _METADATA = {
             },
             default = { [1] = "self" },
             ["return"] = {},
+            Meta = {
+                PathVars = { resourcePath = "/Game/Assets" },
+                PathFilter = { resourcePath = "*.png *.jpg *.bmp *.jpeg" },
+            },
         },
         addUpdateFlag = {
             type = "function",
@@ -3293,7 +3411,11 @@ local _METADATA = {
     },
     CharacterView = {
         bases = { { "Engine", "FunctionalImage" } },
-        attrs = {},
+        attrs = { "surfaceProperties" },
+        surfaceProperties = {
+            type = { "Engine", "SurfaceProperties" },
+            default = { hue = 0.0, opacity = 1.0, lightBlock = 0.0, lightingWeight = 1.0 },
+        },
         setCharacter = {
             type = "function",
             parameters = {
@@ -3305,6 +3427,7 @@ local _METADATA = {
                 "switchInterval",
                 "material",
                 "materialParameters",
+                "surfaceProperties",
                 self = { "Engine", "CharacterView" },
                 texture = "sf.Texture",
                 frameRect = "sf.IntRect",
@@ -3313,10 +3436,16 @@ local _METADATA = {
                 switchInterval = "float",
                 material = "string",
                 materialParameters = { dict = "any" },
+                surfaceProperties = { "Engine", "SurfaceProperties" },
             },
-            default = { [1] = "self", [7] = "", [8] = {} },
+            default = { [1] = "self", [7] = "", [8] = {}, [9] = {} },
             defaultUnset = { "texture", "frameRect", "characterScale", "animatable", "switchInterval" },
             ["return"] = {},
+            Meta = {
+                PathRoot = { material = "Data" },
+                PathVars = { material = "Data/Materials" },
+                PathFilter = { material = "*.json" },
+            },
         },
         setCharacterTexture = {
             type = "function",
@@ -3401,6 +3530,11 @@ local _METADATA = {
             parameters = { "self", "material", self = { "Engine", "CharacterView" }, material = "string" },
             default = { [1] = "self" },
             ["return"] = {},
+            Meta = {
+                PathRoot = { material = "Data" },
+                PathVars = { material = "Data/Materials" },
+                PathFilter = { material = "*.json" },
+            },
         },
         getMaterialParameters = {
             type = "function",
@@ -3906,6 +4040,10 @@ local _METADATA = {
             parameters = { "self", "filename", self = { "Engine", "DropBox" }, filename = "string" },
             default = { [1] = "self" },
             ["return"] = {},
+            Meta = {
+                PathVars = { filename = "/Game/Assets/Sounds" },
+                PathFilter = { filename = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         getOpenSound = {
             type = "function",
@@ -3919,6 +4057,10 @@ local _METADATA = {
             parameters = { "self", "filename", self = { "Engine", "DropBox" }, filename = "string" },
             default = { [1] = "self" },
             ["return"] = {},
+            Meta = {
+                PathVars = { filename = "/Game/Assets/Sounds" },
+                PathFilter = { filename = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         getCursorSound = {
             type = "function",
@@ -3932,6 +4074,10 @@ local _METADATA = {
             parameters = { "self", "filename", self = { "Engine", "DropBox" }, filename = "string" },
             default = { [1] = "self" },
             ["return"] = {},
+            Meta = {
+                PathVars = { filename = "/Game/Assets/Sounds" },
+                PathFilter = { filename = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         getSelectSound = {
             type = "function",
@@ -3945,6 +4091,10 @@ local _METADATA = {
             parameters = { "self", "filename", self = { "Engine", "DropBox" }, filename = "string" },
             default = { [1] = "self" },
             ["return"] = {},
+            Meta = {
+                PathVars = { filename = "/Game/Assets/Sounds" },
+                PathFilter = { filename = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         getCancelSound = {
             type = "function",
@@ -5851,6 +6001,10 @@ local _METADATA = {
             parameters = { "self", "filename", self = { "Engine", "TabView" }, filename = "string" },
             default = { [1] = "self" },
             ["return"] = {},
+            Meta = {
+                PathVars = { filename = "/Game/Assets/Sounds" },
+                PathFilter = { filename = "*.ogg *.wav *.flac *.mp3" },
+            },
         },
         getCursorSound = {
             type = "function",
@@ -6283,6 +6437,7 @@ local _METADATA = {
                         "sf.IntRect",
                         "sf.Color",
                         { list = "string" },
+                        { "Engine", "SurfaceProperties" },
                         { dict = "any" },
                     },
                 },
@@ -7123,6 +7278,14 @@ local _METADATA = {
                 duration = "float",
                 frames = { list = "string" },
                 sounds = { list = { "Engine", "AnimationSoundEntry" } },
+            },
+            Meta = {
+                ItemMeta = {
+                    assets = {
+                        PathVars = "/Game/Assets",
+                        PathFilter = "*.png *.jpg *.bmp *.jpeg *.webp *.ogg *.wav *.mp3",
+                    },
+                },
             },
         },
         OpenWebView = {

@@ -1,8 +1,7 @@
 {
   "parent": "Source.MapActors.Enemy",
   "attrs": {
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 0.4,
       "hue": 0
     },
@@ -69,8 +68,7 @@
       "local BP_Enemy_E38_dubianfu = {",
       "    ID = \"E38_dubianfu\",",
       "    defaultRect = {{0, 64, 32, 32}},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {hue = 0, lightBlock = 0.4},",
+      "    surfaceProperties = {hue = 0, lightBlock = 0.4, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/enemies/043-Monster13.png\",",
       "}",

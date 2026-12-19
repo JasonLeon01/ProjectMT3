@@ -1,8 +1,7 @@
 {
   "parent": "Source.MapActors.Teleporter.Teleporter",
   "attrs": {
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 0.16
     },
     "texturePath": "/Game/Assets/Characters/blocks/Other401.png",
@@ -151,8 +150,7 @@
       "local BP_Transfer_0 = {",
       "    animatable = true,",
       "    defaultRect = {{0, 96, 32, 32}},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {lightBlock = 0.16},",
+      "    surfaceProperties = {hue = 0, lightBlock = 0.16, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/blocks/Other401.png\",",
       "    transitionName = \"\",",

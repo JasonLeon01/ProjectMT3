@@ -283,7 +283,7 @@ function Controller:setPortrait(name, actor)
     ---@cast portrait Engine.CharacterView
     portrait:setCharacter(
         visual.texture, frameRect, visual.scale, bool(visual.animatable), visual.switchInterval or 0.2, visual.material,
-        visual.materialParameters
+        visual.materialParameters, visual.surfaceProperties
     )
 end
 

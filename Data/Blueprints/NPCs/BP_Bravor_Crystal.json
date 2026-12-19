@@ -24,8 +24,7 @@
     "switchInterval": 0.2,
     "animatable": false,
     "visible": true,
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "hue": 0
     },
     "collisionEnabled": true,
@@ -133,11 +132,10 @@
       "    defaultScale = {1, 1},",
       "    defaultTranslation = {5, -23},",
       "    emitterComp = {anchor = {0.5, 0.5}, beforeActor = false, offset = {0, 0}, resource = \"CrystalShatter\", rotation = 0, scale = {1, 1}},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {hue = 0},",
       "    scriptMixin = true,",
       "    scriptPath = \"Actors/BravorCrystal.lua\",",
       "    speed = 64,",
+      "    surfaceProperties = {hue = 0, lightBlock = 0, lightingWeight = 1, opacity = 1},",
       "    switchInterval = 0.2,",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/actors/mting-1245.png\",",

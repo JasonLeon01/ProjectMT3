@@ -2,8 +2,7 @@
   "parent": "Source.MapActors.ConditionalActor.ConditionalActor",
   "attrs": {
     "animatable": false,
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 0.4
     },
     "collisionEnabled": false,
@@ -212,9 +211,8 @@
       "    animatable = false,",
       "    collisionEnabled = false,",
       "    defaultRect = {{64, 0, 32, 32}},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {lightBlock = 0.4},",
       "    scriptMixin = false,",
+      "    surfaceProperties = {hue = 0, lightBlock = 0.4, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/blocks/stairs.png\",",
       "    tickable = false,",

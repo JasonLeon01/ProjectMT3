@@ -15,7 +15,7 @@ const projectEnums = {
 const targets = [
   {
     stateKey: 'server',
-    sourceRoot: 'Server',
+    sourceRoot: 'Game/Server',
     targetRoot: 'Server',
     excludedDirectories: ['lua'],
   },

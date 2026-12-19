@@ -210,13 +210,9 @@ function Scene:prepareAssets()
     if not self:_awaitCache(request, "planned", false) then
         return
     end
-    local materials = request:needsMaterialExport()
     local shaders = request:needsShaderCompilation()
     local animations = #self._pendingAnimations > 0
     local phases = {}
-    if materials then
-        phases[#phases + 1] = "INIT_MATERIALS"
-    end
     if shaders then
         phases[#phases + 1] = "INIT_SHADERS"
     end
@@ -226,20 +222,13 @@ function Scene:prepareAssets()
     phases[#phases + 1] = "INIT_DATA"
     self._phases = phases
     Logging.info(
-        "Init preflight finished in %.3fs (materials=%s, shaders=%s, animations=%d)",
-        perfCounter() - self._preflightStart, tostring(materials), tostring(shaders), #self._pendingAnimations
+        "Init preflight finished in %.3fs (shaders=%s, animations=%d)", perfCounter() - self._preflightStart,
+        tostring(shaders), #self._pendingAnimations
     )
     if not self:_awaitSplash() then
         return
     end
 
-    if materials then
-        self:_beginPhase()
-    end
-    request:startMaterials()
-    if not self:_awaitCache(request, "materialsReady", materials) then
-        return
-    end
     if shaders then
         self:_beginPhase()
     end

@@ -16,7 +16,8 @@ class MapEmitterPreviewImpl {
 public:
     void update(const RuntimeData::Map& data, const MapRenderer::Scene& scene);
     void advance(float delta, bool resetMotion);
-    MapRenderer::DrawHooks drawHooks();
+    MapRenderer::DrawHooks drawHooks(
+        ludork::runtime::graphics::GpuDistortionPass& distortion);
     void clear(bool releaseResources = false) noexcept;
 
 private:
@@ -26,6 +27,9 @@ private:
         std::string signature;
         sf::Transform transform;
         sf::Color colour = sf::Color::White;
+        bool moved = false;
+        bool visible = true;
+        bool drawn = false;
         bool beforeActor = false;
         bool initialize = true;
     };

@@ -25,13 +25,12 @@ public:
     };
     using Surface = std::array<Expression, MaterialSurfaceFieldCount>;
 
-    GraphCompilerImpl(const MaterialResource& resource, std::string prefix,
-                      bool vertex, bool layer, Surface incoming,
+    GraphCompilerImpl(const MaterialResource& resource, bool vertex,
                       MaterialAnalysisProgram* analysisProgram = nullptr);
     Surface compile(unsigned int fields = AllMaterialSurfaceFields);
     const std::string& body() const;
     const std::vector<MaterialCompiler::Uniform>& uniforms() const;
-    static Surface initialSurface();
+    static Surface initialSurface(MaterialAnalysisProgram* program);
     static const std::array<const char*, MaterialSurfaceFieldCount>&
     surfaceFields();
     static std::string glslType(int width);
@@ -46,6 +45,7 @@ private:
                                   surface_field_name::LightingWeight,
                                   surface_field_name::LightBlock,
                                   surface_field_name::ReflectionStrength,
+                                  surface_field_name::ReflectionUpwards,
                                   surface_field_name::VertexOffset};
 
     Expression record(Expression expression,
@@ -68,9 +68,7 @@ private:
                                const std::string& key,
                                const std::string& fallback) const;
     const MaterialResource& resource_;
-    std::string prefix_;
     bool vertex_;
-    bool layer_;
     Surface incoming_;
     MaterialAnalysisProgram* analysisProgram_ = nullptr;
     std::unordered_map<std::string, const MaterialDefinition::Node*> nodes_;

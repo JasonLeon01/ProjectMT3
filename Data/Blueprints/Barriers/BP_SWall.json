@@ -1,8 +1,7 @@
 {
   "parent": "Source.MapActors.SWall",
   "attrs": {
-    "material": "Data/Materials/Global/Standard.json",
-    "materialParameters": {
+    "surfaceProperties": {
       "lightBlock": 0.64
     },
     "collisionEnabled": true,
@@ -69,8 +68,7 @@
       "local BP_SWall = {",
       "    collisionEnabled = true,",
       "    defaultRect = {{0, 0, 32, 32}},",
-      "    material = \"Data/Materials/Global/Standard.json\",",
-      "    materialParameters = {lightBlock = 0.64},",
+      "    surfaceProperties = {hue = 0, lightBlock = 0.64, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/blocks/classic-doors-002-single.png\",",
       "    tickable = false,",

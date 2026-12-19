@@ -1,6 +1,9 @@
 #include "GameMapRendererImpl.hpp"
 
 #include <Fog/FogController.hpp>
+#include <Gameplay/Character.hpp>
+#include <Gameplay/Components/EmitterComponent.hpp>
+#include <Emitters/Emitter.hpp>
 #include <Panorama/PanoramaController.hpp>
 #include <Graphics.hpp>
 
@@ -17,7 +20,9 @@ MapRenderer::Sprite GameMapRendererImpl::actorSprite(
     sprite.layer = layer;
     sprite.texture = actor->getSpriteTexture();
     sprite.textureRect = actor->getTextureRect();
+    sprite.isCharacter = ludork::Cast<Character>(actor.get()) != nullptr;
     sprite.transform = actor->getTransform();
+    sprite.surfaceProperties = *actor->getSurfaceProperties();
     sprite.material = actor->getMaterial();
     sprite.colour = {255, 255, 255,
                      static_cast<std::uint8_t>(std::clamp(alpha, 0, 255))};
@@ -38,6 +43,7 @@ void GameMapRendererImpl::buildScene(bool applyCover, int materialRevision) {
     }
     actorOwners.clear();
     spriteHookIds.clear();
+    hasActorDistortion = false;
     if (previewSpritesInstalled) {
         refreshPreviewVisibility();
         for (std::size_t index = 0; index < previewSprites.size(); ++index) {
@@ -48,6 +54,7 @@ void GameMapRendererImpl::buildScene(bool applyCover, int materialRevision) {
             sprite.texture = entry.data.texture;
             sprite.textureRect = entry.data.rect;
             sprite.transform = entry.transform;
+            sprite.surfaceProperties = entry.data.surfaceProperties;
             sprite.material = entry.data.material;
             sprite.materialParameters = entry.data.materialParameters;
             sprite.materialResource = entry.materialResource;
@@ -93,9 +100,13 @@ void GameMapRendererImpl::buildScene(bool applyCover, int materialRevision) {
                 effectHiddenActors.contains(actor.get());
             if (hiddenByEffect) {
                 sprite.presentationOpacity = 0.0f;
-            } else if (actor->getEmitterComponent() != nullptr ||
-                       actor->getBillboardComponent() != nullptr) {
+            } else if (const auto component = actor->getEmitterComponent();
+                       component || actor->getBillboardComponent()) {
                 spriteHookIds.insert(sprite.id);
+                if (component && !hasActorDistortion) {
+                    const auto* emitter = component->drawableEmitter(*actor);
+                    hasActorDistortion = emitter && emitter->hasDistortion();
+                }
             }
             actorOwners.emplace(sprite.id, actor);
             if (actor->lightComp && actor->lightComp->lightRadius > 0.0f) {
@@ -211,9 +222,31 @@ void GameMapRendererImpl::renderFrame(
             overlayTexture = &overlay->getTexture();
         }
     }
-    renderer.renderTo(*canvas, scene, view, options, drawHooks(effects),
-                      overlayTexture);
+    auto& distortion = camera->beginDistortion(view);
+    auto hooks = drawHooks(effects);
+    if (hasActorDistortion) {
+        hooks.drawDistortion = [this, &distortion](std::uint64_t id,
+                                                   const sf::View& world,
+                                                   float opacity) {
+            const auto found = actorOwners.find(id);
+            if (found == actorOwners.end() ||
+                effectHiddenActors.contains(found->second.get())) {
+                return;
+            }
+            const auto& actor = *found->second;
+            const auto component = actor.getEmitterComponent();
+            if (auto* emitter =
+                    component ? component->drawableEmitter(actor) : nullptr) {
+                emitter->drawDistortion(distortion, world,
+                                        opacity * actor.getColor().a / 255.f);
+            }
+        };
+    }
+    renderer.renderTo(*canvas, scene, view, options, hooks, overlayTexture);
     canvas->setView(saved);
+    sf::View world(view.worldRect);
+    world.setRotation(view.rotation);
+    map.drawOneShotDistortion(distortion, world);
 }
 
 void GameMapRendererImpl::prewarm(const sf::Color& ambient, float time) {

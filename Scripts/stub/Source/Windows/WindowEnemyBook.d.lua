@@ -36,6 +36,7 @@
 ---@field animatable         boolean
 ---@field switchInterval     number
 ---@field material           string
+---@field surfaceProperties  Engine.SurfaceProperties
 ---@field materialParameters table<string, any>
 
 ---@class Source.Windows.WindowEnemyBook.Controller: Internal.UIBase.UiController

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <General/SurfaceProperties.hpp>
 #include <Graphics/Materials/MaterialSurfaceField.hpp>
 
 #include <Graphics/Materials/MaterialCompiler.hpp>
@@ -33,7 +34,8 @@ public:
         Smoothstep,
         Lerp,
         VertexClamp,
-        VertexAdd
+        LightBlock,
+        LightingWeight
     };
 
     struct Value {
@@ -48,7 +50,6 @@ public:
         std::vector<std::size_t> inputs;
         Value value;
         std::string parameter;
-        bool layer = false;
         std::vector<int> channels;
     };
 
@@ -59,22 +60,23 @@ public:
         const RuntimeData& data);
     MaterialCompiler::Analysis evaluate(
         const RuntimeData::Map& parameters,
-        const RuntimeData::Map& layerParameters = {}) const;
-    std::string parameterKey(const RuntimeData::Map& parameters,
-                             const RuntimeData::Map& layerParameters) const;
+        const SurfaceProperties& surfaceProperties = {}) const;
+    std::string parameterKey(
+        const RuntimeData::Map& parameters,
+        const SurfaceProperties& surfaceProperties = {}) const;
 
 private:
     static constexpr std::array<int, MaterialSurfaceFieldCount>
-        MaterialSurfaceFieldWidths{3, 1, 3, 1, 1, 1, 2};
+        MaterialSurfaceFieldWidths{3, 1, 3, 1, 1, 1, 0, 2};
 
     Value evaluateInstruction(const Instruction& instruction,
                               const std::vector<Value>& values,
                               const RuntimeData::Map& parameters,
-                              const RuntimeData::Map& layerParameters) const;
+                              const SurfaceProperties& surfaceProperties) const;
     void validate() const;
     std::vector<Instruction> instructions_;
     std::array<std::size_t, MaterialSurfaceFieldCount> outputs_{};
-    std::array<std::vector<std::string>, 2> parameters_;
+    std::vector<std::string> parameters_;
 };
 
 }  // namespace ludork::engine::materials

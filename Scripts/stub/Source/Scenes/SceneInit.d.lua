@@ -53,7 +53,7 @@ function Scene:onQuit() end
 ---@brief Load all independent game data phases and update the progress bar.
 function Scene:loadGameData() end
 
----@brief Prepare material and shader programs and animation caches, then load game data.
+---@brief Prepare shader programs and animation caches, then load game data.
 function Scene:prepareAssets() end
 
 function Scene:onDestroy() end

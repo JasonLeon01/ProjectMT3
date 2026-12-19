@@ -140,6 +140,7 @@ void Camera::setParent(std::shared_ptr<Actor> actor) {
 }
 
 void Camera::setMap(std::shared_ptr<GameMapBase> map) {
+    distortion_.reset();
     map_ = ludork::runtime::detail::canonicalRuntimeOwner(map);
 }
 
@@ -254,6 +255,7 @@ void Camera::clear() {
     ensureLazyRenderTarget();
     syncDisplayScale();
     renderTexture_->clear(sf::Color::Transparent);
+    distortion_.begin({}, {});
 }
 
 void Camera::display() {
@@ -262,9 +264,27 @@ void Camera::display() {
     renderTexture_->display();
 }
 
+ludork::runtime::graphics::GpuDistortionPass& Camera::beginDistortion(
+    const MapRenderer::View& view) {
+    distortion_.begin(view.pixelSize, view.worldRect.size);
+    return distortion_;
+}
+
 void Camera::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     syncDisplayScale();
     states.transform.combine(getTransform());
+    const sf::Texture& scene = renderTexture_->getTexture();
+    if (states.shader) {
+        const sf::Texture& resolved = distortion_.resolve(scene);
+        if (&resolved != &scene) {
+            sf::Sprite sprite = *renderSprite_;
+            sprite.setTexture(resolved);
+            target.draw(sprite, states);
+            return;
+        }
+    } else {
+        states.shader = distortion_.finish(scene);
+    }
     target.draw(*renderSprite_, states);
 }
 
@@ -282,6 +302,7 @@ sf::Vector2u Camera::renderPixelSize() const {
 }
 
 void Camera::rebuildRenderTexture(bool preserveView) const {
+    distortion_.reset();
     const sf::Vector2u size = renderPixelSize();
     std::optional<sf::View> preservedView;
     std::vector<std::optional<sf::View>> preservedCanvasViews;
