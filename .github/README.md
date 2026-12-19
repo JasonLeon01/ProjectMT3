@@ -2,6 +2,10 @@
 
 `Package Game` 在推送 `vX.Y.Z`、`X.Y.Z` 标签或手动运行时调用 `Package Server`。也可以从 Actions 单独手动运行 `Package Server`，选择 `main` 或版本标签。**上述入口只要构建并上传了服务端包，就会立即部署该版本**，无需等待客户端构建。单个平台打包、Windows Standalone 和普通分支推送不会触发部署。
 
+## Windows Standalone 的 MCP 配置
+
+`Build Windows Standalone` 从所选 BuildTools 对应提交的 `Editor/AgentTemplates/` 读取项目指南、任务提示词和客户端模板。解压后，在 `ProjectMT3/Main.proj` 所在目录运行 `.\MCP\Setup.ps1`，即可为 Codex 和 Claude Code 创建本机只读配置。已有配置会保留，合并方法见 [MCP 使用说明](standalone-mcp/README.md)。
+
 ## GitHub 配置
 
 在 **Settings → Secrets and variables → Actions** 配置仓库 Secrets。

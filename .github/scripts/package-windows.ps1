@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)][string] $LudorkDirectory,
     [Parameter(Mandatory)][string] $OutputDirectory,
     [ValidateSet('package', 'standalone')][string] $Mode = 'package',
-    [string] $CompilerPath
+    [string] $CompilerPath,
+    [string] $AgentTemplatesDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,6 +14,9 @@ $ci = Join-Path $ProjectDirectory '.github/scripts/package-ci.py'
 & python $ci validate-windows-project $ProjectDirectory
 if ($LASTEXITCODE -ne 0) { throw 'Windows CI requires the project MSVC compiler setting.' }
 if ($Mode -eq 'standalone') {
+    if (-not $AgentTemplatesDirectory -or -not (Test-Path -LiteralPath $AgentTemplatesDirectory -PathType Container)) {
+        throw 'Standalone CI requires -AgentTemplatesDirectory from the selected Ludork revision.'
+    }
     if (-not $CompilerPath -or -not [IO.Path]::IsPathFullyQualified($CompilerPath)) {
         throw 'Standalone CI requires -CompilerPath with an absolute clang-cl.exe path.'
     }
@@ -123,6 +127,8 @@ try {
     }
     $metadataOptions = @()
     if ($Mode -eq 'standalone') {
+        & python $ci install-standalone-mcp $AgentTemplatesDirectory $gameDirectory
+        if ($LASTEXITCODE -ne 0) { throw 'Standalone MCP template installation failed.' }
         & python $ci validate-standalone $ProjectDirectory $gameDirectory
         if ($LASTEXITCODE -ne 0) { throw 'Standalone project validation failed.' }
         & (Join-Path $toolchain 'ludork-build.exe') preview validate $gameDirectory

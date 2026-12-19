@@ -20,6 +20,8 @@ import zipfile
 import zlib
 
 GROUPS = ("Assets", "Data", "Scripts")
+MCP_TEMPLATES = ("CodexConfig.toml.template", "ClaudeMcp.json.template")
+MCP_LOCAL_FILES = (".codex/config.toml", ".mcp.json")
 HEADER = struct.Struct("<4sHHIIQQII")
 ENTRY = struct.Struct("<IIQQQII")
 BLOCK = struct.Struct("<III")
@@ -361,6 +363,55 @@ def validate_hap(hap, project):
     print("Validated HAP identity, runtime checksum and packed encrypted resources")
 
 
+def install_standalone_mcp(templates, output):
+    config = json.loads((output / "Main.proj").read_bytes())
+    require(config.get("Cpp") is False, "MCP templates must be installed into the Standalone output")
+    prompts = sorted((templates / "AgentPrompts").glob("*.md"))
+    files = {Path("AGENTS.md"): templates / "AGENTS.md.template"}
+    files.update({Path("AgentPrompts") / p.name: p for p in prompts})
+    files.update({Path("MCP") / name: templates / name for name in MCP_TEMPLATES})
+    helpers = Path(__file__).resolve().parents[1] / "standalone-mcp"
+    files.update({Path("MCP") / name: helpers / name for name in ("Setup.ps1", "README.md")})
+    for name in ("AGENTS.md", "CLAUDE.md", "AgentPrompts", "MCP", *MCP_LOCAL_FILES):
+        require(not os.path.lexists(output / name), f"Conflicting Standalone file: {name}")
+    for source in files.values():
+        require(source.is_file() and not source.is_symlink() and source.stat().st_size,
+                f"Missing or invalid Standalone MCP input: {source}")
+    for relative, source in files.items():
+        target = output / relative
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(source, target)
+
+    # Use Claude's relative import because the Windows artifact is distributed as a ZIP.
+    (output / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8", newline="\n")
+    with (output / ".gitignore").open("a", encoding="utf-8", newline="\n") as ignore:
+        ignore.write("\n" + "".join(f"/{name}\n" for name in MCP_LOCAL_FILES))
+    print(f"Installed Ludork MCP guide, {len(prompts)} task prompts and portable client templates")
+
+
+def validate_standalone_mcp(output):
+    import tomllib
+
+    guide = (output / "AGENTS.md").read_text(encoding="utf-8")
+    prompts = {p.name for p in (output / "AgentPrompts").glob("*.md") if p.is_file() and p.stat().st_size}
+    linked = set(re.findall(r"\]\(AgentPrompts/([^)]+\.md)\)", guide))
+    require(len(prompts) >= 9 and prompts == linked, "Missing or unlisted Ludork task prompts")
+    require((output / "CLAUDE.md").read_text(encoding="utf-8").strip() == "@AGENTS.md",
+            "CLAUDE.md must reference the packaged AGENTS.md")
+    ignore = (output / ".gitignore").read_text(encoding="utf-8").splitlines()
+    for name in MCP_LOCAL_FILES:
+        require(not os.path.lexists(output / name) and f"/{name}" in ignore,
+                f"Machine-specific MCP settings must stay local: {name}")
+    mcp = output / "MCP"
+    expected = {"command": "@LUDORK_EDITOR@", "args": ["--mcp", "--project", "@LUDORK_PROJECT@"]}
+    codex = tomllib.loads((mcp / "CodexConfig.toml.template").read_text(encoding="utf-8"))
+    claude = json.loads((mcp / "ClaudeMcp.json.template").read_bytes())
+    require(codex == {"mcp_servers": {"ludork": expected}}
+            and claude == {"mcpServers": {"ludork": {"type": "stdio", **expected}}},
+            "Expected portable, read-only Ludork MCP templates")
+    require((mcp / "Setup.ps1").is_file() and (mcp / "README.md").is_file(), "Missing MCP setup files")
+
+
 def validate_standalone(project, output):
     config = json.loads((project / "Main.proj").read_text(encoding="utf-8-sig"))
     config["Cpp"] = False
@@ -383,6 +434,7 @@ def validate_standalone(project, output):
     for name in ("Engine", "Application", "Server", "build", "bin", "Intermediate", "Cache", "Save", ".git"):
         require(not (output / name).exists(), f"Development/local directory in standalone project: {name}")
     require(not (output / "EditorCache/ProjectExport.json").exists(), "Source export state remains in Standalone project")
+    validate_standalone_mcp(output)
     print("Validated editable Standalone project and preserved project settings")
 
 
@@ -497,6 +549,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("server-url")
+    mcp = sub.add_parser("install-standalone-mcp")
+    mcp.add_argument("templates", type=Path)
+    mcp.add_argument("output", type=Path)
     windows_parser = sub.add_parser("validate-windows-project")
     windows_parser.add_argument("project", type=Path)
     windows_parser.add_argument("--standalone", action="store_true")
@@ -519,6 +574,8 @@ def main():
     args = parser.parse_args()
     if args.command == "server-url":
         print(server_url())
+    elif args.command == "install-standalone-mcp":
+        install_standalone_mcp(args.templates, args.output)
     elif args.command == "package-server":
         package_server(args.project, args.output)
     elif args.command == "validate-windows-project":

@@ -47,6 +47,16 @@ jobs:
         with:
           ref: ${{ needs.check.outputs.project_sha }}
           persist-credentials: false
+      - name: Get MCP templates from the selected Ludork BuildTools revision
+        uses: actions/checkout@v7
+        with:
+          repository: JasonLeon01/Ludork
+          ref: ${{ needs.check.outputs.windows_sha }}
+          token: ${{ secrets.LUDORK_ACTIONS_TOKEN || github.token }}
+          persist-credentials: false
+          path: .github/ludork
+          sparse-checkout: /Editor/AgentTemplates/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -76,6 +86,7 @@ jobs:
             -LudorkDirectory (Join-Path $env:RUNNER_TEMP 'ludork') `
             -OutputDirectory (Join-Path $env:RUNNER_TEMP 'projectmt3-standalone') `
             -Mode standalone `
+            -AgentTemplatesDirectory (Join-Path $env:GITHUB_WORKSPACE '.github/ludork/Editor/AgentTemplates') `
             -CompilerPath (Join-Path $env:ProgramFiles 'LLVM/bin/clang-cl.exe')
       - name: Upload standalone project
         uses: actions/upload-artifact@v7
