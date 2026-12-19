@@ -4,6 +4,9 @@ This project recreates the game in the sibling Mota directory using Ludork. Mota
 
 - Do not run `git add`, `git commit`, or `git rebase` on your own initiative. Preserve existing working tree changes.
 - Limit changes to the request and leave unrelated content untouched. Reuse existing logic where possible, and remove temporary test code when finished.
+- Follow Ludork's HarmonyOS API 22 restrictions in all first-party C++ code, including PreviewHost, even in C++20 mode.
+  - Use `<algorithm>` with iterator pairs and explicit predicates or comparators instead of `std::ranges` algorithms and member projections.
+  - Never capture structured binding names directly in lambdas, explicitly or implicitly. For `const auto& [name, value]`, use `[&fieldName = name]` for a synchronous lookup or `[fieldName = name]` for an owned copy.
 - Do not reimplement native features in Lua. Before using or adding a standard math function, inspect the current engine API, stubs, and native implementation to confirm its parameters, return types, and boundary semantics, then reuse it directly.
 - Use existing window backgrounds and borders, declarative UI assets, and handwritten Controllers. Preserve the original dimensions and positions of icons and breath assets.
 - Follow the existing asset layout: animation images in `Assets/Animations`, item/equipment icons in `Assets/Icons`, static system UI images (including HUD utility icons) in `Assets/System`, and animation definitions in `Data/Animations`. Declarative assets and Controllers must share the same image path instead of duplicating a system UI image under `Assets/Icons`.
