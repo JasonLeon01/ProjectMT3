@@ -1,0 +1,11 @@
+{
+  "type": "curve",
+  "name": "Ripple",
+  "defaultValue": 0.17,
+  "keys": [
+    {"time": 0, "value": 0.17},
+    {"time": 0.24, "value": 0.62},
+    {"time": 0.52, "value": 0.87},
+    {"time": 1, "value": 1.1}
+  ]
+}

@@ -28,9 +28,9 @@ function Battler:setAttr(name, value) end
 ---@param delta integer | number
 function Battler:addAttr(name, delta) end
 
----@param scene          GlobalCore.SceneBase
+---@param scene          Source.Gameplay.GameplayScene
 ---@param targetPosition sf.Vector2f
----@return GlobalCore.Animation | nil
+---@return number duration
 function Battler:playAttackAnimationAt(scene, targetPosition) end
 
 return Battler

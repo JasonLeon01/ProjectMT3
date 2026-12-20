@@ -124,6 +124,13 @@ function Window:open(player, enemy, onFinished) end
 ---@param attackSkill?  boolean
 function Window:performAttack(attacker, defender, critical, remainingHits, attackSkill) end
 
+---@param playerTarget boolean
+---@param animationKey string
+---@param particleKey  string
+---@return number hitTime
+---@return number duration
+function Window:playAttackEffect(playerTarget, animationKey, particleKey) end
+
 function Window:playBreathAnimation() end
 
 ---@param attacker      Source.Windows.WindowBattle.BattlerState

@@ -72,16 +72,28 @@ function Battler:addAttr(name, delta)
 end
 
 function Battler:playAttackAnimationAt(scene, targetPosition)
-    if not bool(self.attributes.ANIMATION_KEY) then
-        return nil
-    end
-    local animationData = Data.GetAnimation(self.attributes.ANIMATION_KEY)
-    local Animation = GlobalCore.Animation
-    local animation = Animation.new(animationData, true)
     local halfCell = Engine.GetCellSize() * 0.5
-    animation:setPosition(sf.Vector2f.new(targetPosition.x + halfCell, targetPosition.y + halfCell))
-    scene:addAnim(animation)
-    return animation
+    local offset = sf.Vector2f.new(halfCell, halfCell)
+    local centre = targetPosition + offset
+    local duration = 0.0
+    if bool(self.attributes.animationKey) then
+        local animation = GlobalCore.Animation.new(Data.GetAnimation(self.attributes.animationKey), true)
+        animation:setPosition(centre)
+        scene:addAnim(animation)
+        duration = animation:getVisualDuration()
+    end
+    if bool(self.attributes.particleKey) then
+        local sourcePosition
+        if Class.isInstance(self, Engine.Actor) then
+            ---@cast self Engine.Actor
+            sourcePosition = self:getPosition() + offset
+        end
+        local emissionDuration = scene
+            :getGameMap()
+            :playParticleOnce(self.attributes.particleKey, centre, nil, sourcePosition)
+        duration = math.max(duration, emissionDuration)
+    end
+    return duration
 end
 
 return class(Battler)

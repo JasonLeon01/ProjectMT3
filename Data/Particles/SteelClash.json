@@ -1,0 +1,83 @@
+{
+  "type": "particle",
+  "name": "SteelClash",
+  "simulationRate": 60,
+  "seed": 840,
+  "timeTags": [{"tag": "dmg", "time": 0.0}],
+  "soundTracks": [
+    {"name": "HitSound", "events": [{"time": 0.0, "asset": "/Game/Assets/Sounds/mting-5.wav"}]}
+  ],
+  "tracks": [
+    {
+      "name": "Halo",
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 1}],
+      "lifetime": [0.166667, 0.166667],
+      "speed": [0, 0],
+      "sizeMin": [68, 68],
+      "sizeMax": [68, 68],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/Glow.png",
+      "blend": "add",
+      "colourMin": [155, 200, 255, 140],
+      "colourMax": [155, 200, 255, 140],
+      "curves": {"alpha": "Combat/Flash", "sizeX": "Combat/Impact", "sizeY": "Combat/Impact"}
+    },
+    {
+      "name": "Steel",
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 1}],
+      "lifetime": [0.088, 0.088],
+      "speed": [0, 0],
+      "sizeMin": [40, 34],
+      "sizeMax": [40, 34],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/mting-742.png",
+      "curves": {"alpha": "Combat/Flash", "sizeX": "Combat/Impact", "sizeY": "Combat/Impact"}
+    },
+    {
+      "name": "Fracture",
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 1}],
+      "lifetime": [0.166667, 0.166667],
+      "speed": [0, 0],
+      "sizeMin": [45, 38],
+      "sizeMax": [45, 38],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/mting-743.png",
+      "curves": {"alpha": "Combat/Flash", "sizeX": "Combat/Ripple", "sizeY": "Combat/Ripple"}
+    },
+    {
+      "name": "Sparks",
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "capacity": 15,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 15}],
+      "lifetime": [0.08833, 0.175],
+      "speed": [115, 210],
+      "sizeMin": [7, 20],
+      "sizeMax": [9, 27],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/Spark.png",
+      "blend": "add",
+      "direction": -84,
+      "spread": 100,
+      "colourMin": [153, 202, 255, 255],
+      "colourMax": [240, 255, 255, 255],
+      "textureRect": [450, 40, 352, 840],
+      "alignment": "velocityY",
+      "damping": 3,
+      "curves": {"alpha": "Combat/Fade", "sizeX": "Combat/Shrink", "sizeY": "Combat/Shrink"}
+    }
+  ]
+}

@@ -57,12 +57,20 @@
       "comment": "Special member IDs mapped to integer parameters, boolean flags or the Reborn Blueprint class path.",
       "defaultValue": {}
     },
-    "ANIMATION_KEY": {
+    "animationKey": {
       "type": {
         "enum": "Enums.Animation",
         "valueType": "string"
       },
-      "comment": "The animation played when the enemy attacks.",
+      "comment": "The frame animation played at the target when the enemy attacks.",
+      "defaultValue": ""
+    },
+    "particleKey": {
+      "type": {
+        "enum": "Enums.Particle",
+        "valueType": "string"
+      },
+      "comment": "The particle effect played once at the target when the enemy attacks.",
       "defaultValue": ""
     },
     "CritAnimationKey": {
@@ -71,6 +79,14 @@
         "valueType": "string"
       },
       "comment": "The animation played on a critical attack.",
+      "defaultValue": ""
+    },
+    "CritParticleKey": {
+      "type": {
+        "enum": "Enums.Particle",
+        "valueType": "string"
+      },
+      "comment": "The particle effect played once at the target on a critical attack.",
       "defaultValue": ""
     }
   },
@@ -86,8 +102,10 @@
       "breathLimit": 25,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E01_hongseshilaimu": {
       "name": "{E01_HONGSESHILAIMU}",
@@ -100,8 +118,10 @@
       "breathLimit": 25,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E02_bianfu": {
       "name": "{E02_BIANFU}",
@@ -114,8 +134,10 @@
       "breathLimit": 27,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E03_shuishushi": {
       "name": "{E03_SHUISHUSHI}",
@@ -130,8 +152,10 @@
       "special": {
         "Magic": ""
       },
-      "ANIMATION_KEY": "06_shui",
-      "CritAnimationKey": "07_shui2"
+      "animationKey": "06_shui",
+      "particleKey": "",
+      "CritAnimationKey": "",
+      "CritParticleKey": "Geyser"
     },
     "E04_shouwei": {
       "name": "{E04_SHOUWEI}",
@@ -144,8 +168,10 @@
       "breathLimit": 33,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E05_leishushi": {
       "name": "{E05_LEISHUSHI}",
@@ -160,8 +186,10 @@
       "special": {
         "Magic": ""
       },
-      "ANIMATION_KEY": "10_lei",
-      "CritAnimationKey": "11_lei2"
+      "animationKey": "10_lei",
+      "particleKey": "",
+      "CritAnimationKey": "",
+      "CritParticleKey": "Stormbolt"
     },
     "E06_kulou": {
       "name": "{E06_KULOU}",
@@ -174,8 +202,10 @@
       "breathLimit": 40,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E07_heiseshilaimu": {
       "name": "{E07_HEISESHILAIMU}",
@@ -188,8 +218,10 @@
       "breathLimit": 29,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E08_shilaimuren": {
       "name": "{E08_SHILAIMUREN}",
@@ -205,8 +237,10 @@
         "MultiHit": 2,
         "Mucus": 1
       },
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E09_sangshi": {
       "name": "{E09_SANGSHI}",
@@ -219,8 +253,10 @@
       "breathLimit": 28,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "17_zhua",
-      "CritAnimationKey": "18_zhua2"
+      "animationKey": "",
+      "particleKey": "Rake",
+      "CritAnimationKey": "",
+      "CritParticleKey": "CrossRake"
     },
     "E10_dabianfu": {
       "name": "{E10_DABIANFU}",
@@ -235,8 +271,10 @@
       "special": {
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E11_shitouguai": {
       "name": "{E11_SHITOUGUAI}",
@@ -249,8 +287,10 @@
       "breathLimit": 35,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E12_qishi": {
       "name": "{E12_QISHI}",
@@ -265,8 +305,10 @@
       "special": {
         "SureKill": ""
       },
-      "ANIMATION_KEY": "02_jian",
-      "CritAnimationKey": "03_jian2"
+      "animationKey": "",
+      "particleKey": "AmberSlash",
+      "CritAnimationKey": "",
+      "CritParticleKey": "AmberCleave"
     },
     "E13_shuangshoujianshi": {
       "name": "{E13_SHUANGSHOUJIANSHI}",
@@ -281,8 +323,10 @@
       "special": {
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "02_jian",
-      "CritAnimationKey": "03_jian2"
+      "animationKey": "",
+      "particleKey": "AmberSlash",
+      "CritAnimationKey": "",
+      "CritParticleKey": "AmberCleave"
     },
     "E14_kuloushibing": {
       "name": "{E14_KULOUSHIBING}",
@@ -297,8 +341,10 @@
       "special": {
         "First": ""
       },
-      "ANIMATION_KEY": "02_jian",
-      "CritAnimationKey": "03_jian2"
+      "animationKey": "",
+      "particleKey": "AmberSlash",
+      "CritAnimationKey": "",
+      "CritParticleKey": "AmberCleave"
     },
     "E15_kuloujiazhoushi": {
       "name": "{E15_KULOUJIAZHOUSHI}",
@@ -311,8 +357,10 @@
       "breathLimit": 33,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E16_zhongjishouwei": {
       "name": "{E16_ZHONGJISHOUWEI}",
@@ -325,8 +373,10 @@
       "breathLimit": 36,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E17_tieqishi": {
       "name": "{E17_TIEQISHI}",
@@ -341,8 +391,10 @@
       "special": {
         "SureKill": ""
       },
-      "ANIMATION_KEY": "19_2jian",
-      "CritAnimationKey": "20_2jian2"
+      "animationKey": "",
+      "particleKey": "Crescent",
+      "CritAnimationKey": "",
+      "CritParticleKey": "PiercingStar"
     },
     "E18_hongbianfu": {
       "name": "{E18_HONGBIANFU}",
@@ -357,8 +409,10 @@
       "special": {
         "MultiHit": 3
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E19_zhangyuzai": {
       "name": "{E19_ZHANGYUZAI}",
@@ -371,8 +425,10 @@
       "breathLimit": 37,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E20_shilaimukuangren": {
       "name": "{E20_SHILAIMUKUANGREN}",
@@ -388,8 +444,10 @@
         "MultiHit": 2,
         "Mucus": 2
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E21_shilaimuwang": {
       "name": "{E21_SHILAIMUWANG}",
@@ -402,8 +460,10 @@
       "breathLimit": 25,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E22_yanshushi": {
       "name": "{E22_YANSHUSHI}",
@@ -419,8 +479,10 @@
         "Magic": "",
         "DeathCurse": ""
       },
-      "ANIMATION_KEY": "21_huo",
-      "CritAnimationKey": "22_huo2"
+      "animationKey": "21_huo",
+      "particleKey": "",
+      "CritAnimationKey": "22_huo2",
+      "CritParticleKey": ""
     },
     "E23_sangshijianshi": {
       "name": "{E23_SANGSHIJIANSHI}",
@@ -435,8 +497,10 @@
       "special": {
         "First": ""
       },
-      "ANIMATION_KEY": "19_2jian",
-      "CritAnimationKey": "20_2jian2"
+      "animationKey": "",
+      "particleKey": "Crescent",
+      "CritAnimationKey": "",
+      "CritParticleKey": "PiercingStar"
     },
     "E24_gongbing": {
       "name": "{E24_GONGBING}",
@@ -452,8 +516,10 @@
         "Ambush": "\u0022arrow.png\u0022",
         "First": ""
       },
-      "ANIMATION_KEY": "24_gongjian",
-      "CritAnimationKey": "25_gongjian2"
+      "animationKey": "24_gongjian",
+      "particleKey": "",
+      "CritAnimationKey": "25_gongjian2",
+      "CritParticleKey": ""
     },
     "E25_moyushilaimu": {
       "name": "{E25_MOYUSHILAIMU}",
@@ -469,8 +535,10 @@
         "First": "",
         "Berserk": ""
       },
-      "ANIMATION_KEY": "19_2jian",
-      "CritAnimationKey": "20_2jian2"
+      "animationKey": "",
+      "particleKey": "Crescent",
+      "CritAnimationKey": "",
+      "CritParticleKey": "PiercingStar"
     },
     "E26_shixuebianfu": {
       "name": "{E26_SHIXUEBIANFU}",
@@ -486,8 +554,10 @@
         "Vampire": 0.33,
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E27_kulouxiaoduizhang": {
       "name": "{E27_KULOUXIAODUIZHANG}",
@@ -502,8 +572,10 @@
       "special": {
         "First": ""
       },
-      "ANIMATION_KEY": "19_2jian",
-      "CritAnimationKey": "20_2jian2"
+      "animationKey": "",
+      "particleKey": "Crescent",
+      "CritAnimationKey": "",
+      "CritParticleKey": "PiercingStar"
     },
     "E28_fengwushi": {
       "name": "{E28_FENGWUSHI}",
@@ -519,8 +591,10 @@
         "Magic": "",
         "Domain": 1
       },
-      "ANIMATION_KEY": "27_feng",
-      "CritAnimationKey": "28_feng2"
+      "animationKey": "",
+      "particleKey": "WindCutter",
+      "CritAnimationKey": "28_feng2",
+      "CritParticleKey": ""
     },
     "E29_xieyanshilaimu": {
       "name": "{E29_XIEYANSHILAIMU}",
@@ -535,8 +609,10 @@
       "special": {
         "EvilEye": ""
       },
-      "ANIMATION_KEY": "29_xieyan",
-      "CritAnimationKey": "30_xieyan2"
+      "animationKey": "",
+      "particleKey": "EvilEye",
+      "CritAnimationKey": "",
+      "CritParticleKey": "EvilEyeNova"
     },
     "E30_baiyiwei": {
       "name": "{E30_BAIYIWEI}",
@@ -553,8 +629,10 @@
         "Flank": "",
         "Frost": ""
       },
-      "ANIMATION_KEY": "31_bing",
-      "CritAnimationKey": "32_bing2"
+      "animationKey": "31_bing",
+      "particleKey": "",
+      "CritAnimationKey": "",
+      "CritParticleKey": "Glacier"
     },
     "E31_huiqishi": {
       "name": "{E31_HUIQISHI}",
@@ -569,8 +647,10 @@
       "special": {
         "SureKill": ""
       },
-      "ANIMATION_KEY": "19_2jian",
-      "CritAnimationKey": "20_2jian2"
+      "animationKey": "",
+      "particleKey": "Crescent",
+      "CritAnimationKey": "",
+      "CritParticleKey": "PiercingStar"
     },
     "E32_youmingfashi": {
       "name": "{E32_YOUMINGFASHI}",
@@ -585,8 +665,10 @@
       "special": {
         "Magic": ""
       },
-      "ANIMATION_KEY": "34_heimofa",
-      "CritAnimationKey": "35_heimofa2"
+      "animationKey": "34_heimofa",
+      "particleKey": "",
+      "CritAnimationKey": "",
+      "CritParticleKey": "VoidBloom"
     },
     "E33_shilaimu": {
       "name": "{E33_SHILAIMU}",
@@ -599,8 +681,10 @@
       "breathLimit": 33,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E34_dashilaimu": {
       "name": "{E34_DASHILAIMU}",
@@ -613,8 +697,10 @@
       "breathLimit": 37,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "00_kongshou",
-      "CritAnimationKey": "01_kongshou2"
+      "animationKey": "00_kongshou",
+      "particleKey": "",
+      "CritAnimationKey": "01_kongshou2",
+      "CritParticleKey": ""
     },
     "E35_bianfu": {
       "name": "{E35_BIANFU}",
@@ -629,8 +715,10 @@
       "special": {
         "Vampire": 0.25
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E36_fashi": {
       "name": "{E36_FASHI}",
@@ -645,8 +733,10 @@
       "special": {
         "Magic": ""
       },
-      "ANIMATION_KEY": "36_mofa",
-      "CritAnimationKey": "37_mofa2"
+      "animationKey": "36_mofa",
+      "particleKey": "",
+      "CritAnimationKey": "37_mofa2",
+      "CritParticleKey": ""
     },
     "E37_dusangshi": {
       "name": "{E37_DUSANGSHI}",
@@ -661,8 +751,10 @@
       "special": {
         "Poisoning": 1
       },
-      "ANIMATION_KEY": "17_zhua",
-      "CritAnimationKey": "18_zhua2"
+      "animationKey": "",
+      "particleKey": "Rake",
+      "CritAnimationKey": "",
+      "CritParticleKey": "CrossRake"
     },
     "E38_dubianfu": {
       "name": "{E38_DUBIANFU}",
@@ -679,8 +771,10 @@
         "Vampire": 0.3,
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E39_kuloutoumu": {
       "name": "{E39_KULOUTOUMU}",
@@ -695,8 +789,10 @@
       "special": {
         "Weaken": 2
       },
-      "ANIMATION_KEY": "38_3jian",
-      "CritAnimationKey": "39_3jian2"
+      "animationKey": "",
+      "particleKey": "Quickdraw",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SolarCleave"
     },
     "E40_kulou": {
       "name": "{E40_KULOU}",
@@ -711,8 +807,10 @@
       "special": {
         "First": ""
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E41_jiantouguai": {
       "name": "{E41_JIANTOUGUAI}",
@@ -725,8 +823,10 @@
       "breathLimit": 40,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E42_shouren": {
       "name": "{E42_SHOUREN}",
@@ -739,8 +839,10 @@
       "breathLimit": 32,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "17_zhua",
-      "CritAnimationKey": "18_zhua2"
+      "animationKey": "",
+      "particleKey": "Rake",
+      "CritAnimationKey": "",
+      "CritParticleKey": "CrossRake"
     },
     "E43_xieshilaimu": {
       "name": "{E43_XIESHILAIMU}",
@@ -755,8 +857,10 @@
       "special": {
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E44_gaojigongbing": {
       "name": "{E44_GAOJIGONGBING}",
@@ -771,8 +875,10 @@
       "special": {
         "Ambush": "\u0022arrow.png\u0022"
       },
-      "ANIMATION_KEY": "24_gongjian",
-      "CritAnimationKey": "25_gongjian2"
+      "animationKey": "24_gongjian",
+      "particleKey": "",
+      "CritAnimationKey": "25_gongjian2",
+      "CritParticleKey": ""
     },
     "E45_shuairuojinweibing": {
       "name": "{E45_SHUAIRUOJINWEIBING}",
@@ -788,8 +894,10 @@
         "Weaken": 1,
         "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E46_kuangbaojinweibing"
       },
-      "ANIMATION_KEY": "41_daji",
-      "CritAnimationKey": "42_daji2"
+      "animationKey": "",
+      "particleKey": "SonicPunch",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SeismicBlow"
     },
     "E46_kuangbaojinweibing": {
       "name": "{E46_KUANGBAOJINWEIBING}",
@@ -805,8 +913,10 @@
         "Vampire": 0.3,
         "SureKill": ""
       },
-      "ANIMATION_KEY": "41_daji",
-      "CritAnimationKey": "42_daji2"
+      "animationKey": "",
+      "particleKey": "SonicPunch",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SeismicBlow"
     },
     "E47_kuairen": {
       "name": "{E47_KUAIREN}",
@@ -821,8 +931,10 @@
       "special": {
         "MultiHit": 3
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E48_qingyiwei": {
       "name": "{E48_QINGYIWEI}",
@@ -839,8 +951,10 @@
         "Flank": "",
         "Frost": ""
       },
-      "ANIMATION_KEY": "43_lvyi1",
-      "CritAnimationKey": "44_lvyi2"
+      "animationKey": "43_lvyi1",
+      "particleKey": "",
+      "CritAnimationKey": "",
+      "CritParticleKey": "Starfall"
     },
     "E49_mowangshiwei": {
       "name": "{E49_MOWANGSHIWEI}",
@@ -856,8 +970,10 @@
         "First": "",
         "Thunder": 1
       },
-      "ANIMATION_KEY": "45_huangmowang",
-      "CritAnimationKey": "46_huangmowang2"
+      "animationKey": "",
+      "particleKey": "ForkedLightning",
+      "CritAnimationKey": "",
+      "CritParticleKey": "Skybreaker"
     },
     "E50_xunjiequan": {
       "name": "{E50_XUNJIEQUAN}",
@@ -872,8 +988,10 @@
       "special": {
         "First": ""
       },
-      "ANIMATION_KEY": "17_zhua",
-      "CritAnimationKey": "18_zhua2"
+      "animationKey": "",
+      "particleKey": "Rake",
+      "CritAnimationKey": "",
+      "CritParticleKey": "CrossRake"
     },
     "E51_gangtieguai": {
       "name": "{E51_GANGTIEGUAI}",
@@ -888,8 +1006,10 @@
       "special": {
         "Hard": ""
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E52_gaojishouwei": {
       "name": "{E52_GAOJISHOUWEI}",
@@ -902,8 +1022,10 @@
       "breathLimit": 88,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E53_tieguai": {
       "name": "{E53_TIEGUAI}",
@@ -918,8 +1040,10 @@
       "special": {
         "Hard": ""
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E54_shuiyinren": {
       "name": "{E54_SHUIYINREN}",
@@ -935,8 +1059,10 @@
         "MultiHit": 2,
         "Mucus": 2
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E55_zhongjiefashi": {
       "name": "{E55_ZHONGJIEFASHI}",
@@ -951,8 +1077,10 @@
       "special": {
         "Magic": ""
       },
-      "ANIMATION_KEY": "36_mofa",
-      "CritAnimationKey": "37_mofa2"
+      "animationKey": "36_mofa",
+      "particleKey": "",
+      "CritAnimationKey": "37_mofa2",
+      "CritParticleKey": ""
     },
     "E56_buwendingjixie": {
       "name": "{E56_BUWENDINGJIXIE}",
@@ -968,8 +1096,10 @@
         "First": "",
         "Berserk": ""
       },
-      "ANIMATION_KEY": "41_daji",
-      "CritAnimationKey": "42_daji2"
+      "animationKey": "",
+      "particleKey": "SonicPunch",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SeismicBlow"
     },
     "E57_zhuangjiakulou": {
       "name": "{E57_ZHUANGJIAKULOU}",
@@ -984,8 +1114,10 @@
       "special": {
         "First": ""
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E58_zhongxingbianfu": {
       "name": "{E58_ZHONGXINGBIANFU}",
@@ -1000,8 +1132,10 @@
       "special": {
         "Vampire": 0.3
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E59_qishishilaimu": {
       "name": "{E59_QISHISHILAIMU}",
@@ -1016,8 +1150,10 @@
       "special": {
         "First": ""
       },
-      "ANIMATION_KEY": "47_bingshilaimu",
-      "CritAnimationKey": "48_bingshilaimu2"
+      "animationKey": "47_bingshilaimu",
+      "particleKey": "",
+      "CritAnimationKey": "48_bingshilaimu2",
+      "CritParticleKey": ""
     },
     "E60_duzhangyu": {
       "name": "{E60_DUZHANGYU}",
@@ -1033,8 +1169,10 @@
         "Poisoning": 1,
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E61_lieyansangshi": {
       "name": "{E61_LIEYANSANGSHI}",
@@ -1049,8 +1187,10 @@
       "special": {
         "Ember": "Data.Blueprints.Barriers.BP_Barrier_50"
       },
-      "ANIMATION_KEY": "17_zhua",
-      "CritAnimationKey": "18_zhua2"
+      "animationKey": "",
+      "particleKey": "Rake",
+      "CritAnimationKey": "",
+      "CritParticleKey": "CrossRake"
     },
     "E62_dongsigu": {
       "name": "{E62_DONGSIGU}",
@@ -1066,8 +1206,10 @@
         "First": "",
         "Glacial": "Data.Blueprints.Barriers.BP_SWall_Ice"
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E63_zhengguijinweibing": {
       "name": "{E63_ZHENGGUIJINWEIBING}",
@@ -1083,8 +1225,10 @@
         "Weaken": 3,
         "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E64_tiejiajinweibing"
       },
-      "ANIMATION_KEY": "41_daji",
-      "CritAnimationKey": "42_daji2"
+      "animationKey": "",
+      "particleKey": "SonicPunch",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SeismicBlow"
     },
     "E64_tiejiajinweibing": {
       "name": "{E64_TIEJIAJINWEIBING}",
@@ -1100,8 +1244,10 @@
         "Vampire": 0.4,
         "SureKill": ""
       },
-      "ANIMATION_KEY": "41_daji",
-      "CritAnimationKey": "42_daji2"
+      "animationKey": "",
+      "particleKey": "SonicPunch",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SeismicBlow"
     },
     "E65_jinweiqishi": {
       "name": "{E65_JINWEIQISHI}",
@@ -1117,8 +1263,10 @@
         "SureKill": "",
         "ArmorBreak": ""
       },
-      "ANIMATION_KEY": "38_3jian",
-      "CritAnimationKey": "39_3jian2"
+      "animationKey": "",
+      "particleKey": "Quickdraw",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SolarCleave"
     },
     "E66_guihuo": {
       "name": "{E66_GUIHUO}",
@@ -1134,8 +1282,10 @@
         "Magic": "",
         "Burn": ""
       },
-      "ANIMATION_KEY": "21_huo",
-      "CritAnimationKey": "22_huo2"
+      "animationKey": "21_huo",
+      "particleKey": "",
+      "CritAnimationKey": "22_huo2",
+      "CritParticleKey": ""
     },
     "E67_shourenshibing": {
       "name": "{E67_SHOURENSHIBING}",
@@ -1148,8 +1298,10 @@
       "breathLimit": 32,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "19_2jian",
-      "CritAnimationKey": "20_2jian2"
+      "animationKey": "",
+      "particleKey": "Crescent",
+      "CritAnimationKey": "",
+      "CritParticleKey": "PiercingStar"
     },
     "E68_yanwushi": {
       "name": "{E68_YANWUSHI}",
@@ -1166,8 +1318,10 @@
         "Domain": 1,
         "BurstFlame": "Data.Blueprints.Barriers.BP_Barrier_50"
       },
-      "ANIMATION_KEY": "50_huoyan",
-      "CritAnimationKey": "51_huoyan2"
+      "animationKey": "",
+      "particleKey": "Eruption",
+      "CritAnimationKey": "",
+      "CritParticleKey": "FireRing"
     },
     "E69_hongyimowang": {
       "name": "{E69_HONGYIMOWANG}",
@@ -1183,8 +1337,10 @@
         "Magic": "",
         "AuraField": ""
       },
-      "ANIMATION_KEY": "52_mowang",
-      "CritAnimationKey": "53_mowang2"
+      "animationKey": "52_mowang",
+      "particleKey": "",
+      "CritAnimationKey": "53_mowang2",
+      "CritParticleKey": ""
     },
     "E70_xixueguibojue": {
       "name": "{E70_XIXUEGUIBOJUE}",
@@ -1200,8 +1356,10 @@
         "Vampire": 0.5,
         "MultiHit": 3
       },
-      "ANIMATION_KEY": "54_xixuegui",
-      "CritAnimationKey": "55_xixuegui2"
+      "animationKey": "54_xixuegui",
+      "particleKey": "",
+      "CritAnimationKey": "55_xixuegui2",
+      "CritParticleKey": ""
     },
     "E71_zhongchuikulou": {
       "name": "{E71_ZHONGCHUIKULOU}",
@@ -1216,8 +1374,10 @@
       "special": {
         "Berserk": ""
       },
-      "ANIMATION_KEY": "41_daji",
-      "CritAnimationKey": "42_daji2"
+      "animationKey": "",
+      "particleKey": "SonicPunch",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SeismicBlow"
     },
     "E72_fengsugou": {
       "name": "{E72_FENGSUGOU}",
@@ -1232,8 +1392,10 @@
       "special": {
         "Vampire": 0.2
       },
-      "ANIMATION_KEY": "17_zhua",
-      "CritAnimationKey": "18_zhua2"
+      "animationKey": "",
+      "particleKey": "Rake",
+      "CritAnimationKey": "",
+      "CritParticleKey": "CrossRake"
     },
     "E73_daxingbianfu": {
       "name": "{E73_DAXINGBIANFU}",
@@ -1249,8 +1411,10 @@
         "Vampire": 0.5,
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E74_shuairuozhangyu": {
       "name": "{E74_SHUAIRUOZHANGYU}",
@@ -1266,8 +1430,10 @@
         "Weaken": 2,
         "MultiHit": 3
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E75_jihanwushi": {
       "name": "{E75_JIHANWUSHI}",
@@ -1284,8 +1450,10 @@
         "Domain": 1,
         "Snowland": "Data.Blueprints.Barriers.BP_SWall_Ice"
       },
-      "ANIMATION_KEY": "47_bingshilaimu",
-      "CritAnimationKey": "48_bingshilaimu2"
+      "animationKey": "47_bingshilaimu",
+      "particleKey": "",
+      "CritAnimationKey": "48_bingshilaimu2",
+      "CritParticleKey": ""
     },
     "E76_chushouzhiwu": {
       "name": "{E76_CHUSHOUZHIWU}",
@@ -1301,8 +1469,10 @@
         "Weaken": 1,
         "MultiHit": 6
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E77_gaojiefashi": {
       "name": "{E77_GAOJIEFASHI}",
@@ -1318,8 +1488,10 @@
         "Magic": "",
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "36_mofa",
-      "CritAnimationKey": "37_mofa2"
+      "animationKey": "36_mofa",
+      "particleKey": "",
+      "CritAnimationKey": "37_mofa2",
+      "CritParticleKey": ""
     },
     "E78_kuloujianshi": {
       "name": "{E78_KULOUJIANSHI}",
@@ -1335,8 +1507,10 @@
         "First": "",
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "38_3jian",
-      "CritAnimationKey": "39_3jian2"
+      "animationKey": "",
+      "particleKey": "Quickdraw",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SolarCleave"
     },
     "E79_judabazhaoyu": {
       "name": "{E79_JUDABAZHAOYU}",
@@ -1353,8 +1527,10 @@
         "MultiHit": 3,
         "Mucus": 1
       },
-      "ANIMATION_KEY": "60_juzhua",
-      "CritAnimationKey": "61_juzhua2"
+      "animationKey": "60_juzhua",
+      "particleKey": "",
+      "CritAnimationKey": "61_juzhua2",
+      "CritParticleKey": ""
     },
     "E80_molong": {
       "name": "{E80_MOLONG}",
@@ -1369,8 +1545,10 @@
       "special": {
         "Vampire": 0.25
       },
-      "ANIMATION_KEY": "60_juzhua",
-      "CritAnimationKey": "61_juzhua2"
+      "animationKey": "60_juzhua",
+      "particleKey": "",
+      "CritAnimationKey": "61_juzhua2",
+      "CritParticleKey": ""
     },
     "E81_silingqishi": {
       "name": "{E81_SILINGQISHI}",
@@ -1386,8 +1564,10 @@
         "Vampire": 0.25,
         "SureKill": ""
       },
-      "ANIMATION_KEY": "38_3jian",
-      "CritAnimationKey": "39_3jian2"
+      "animationKey": "",
+      "particleKey": "Quickdraw",
+      "CritAnimationKey": "",
+      "CritParticleKey": "SolarCleave"
     },
     "E82_xuefashi": {
       "name": "{E82_XUEFASHI}",
@@ -1403,8 +1583,10 @@
         "Vampire": 0.5,
         "Magic": ""
       },
-      "ANIMATION_KEY": "54_xixuegui",
-      "CritAnimationKey": "55_xixuegui2"
+      "animationKey": "54_xixuegui",
+      "particleKey": "",
+      "CritAnimationKey": "55_xixuegui2",
+      "CritParticleKey": ""
     },
     "E83_shilaimuxiuluo": {
       "name": "{E83_SHILAIMUXIULUO}",
@@ -1420,8 +1602,10 @@
         "MultiHit": 4,
         "Mucus": 3
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E84_fengkuangchushou": {
       "name": "{E84_FENGKUANGCHUSHOU}",
@@ -1436,8 +1620,10 @@
       "special": {
         "MultiHit": 6
       },
-      "ANIMATION_KEY": "12_daji",
-      "CritAnimationKey": "13_daji2"
+      "animationKey": "12_daji",
+      "particleKey": "",
+      "CritAnimationKey": "13_daji2",
+      "CritParticleKey": ""
     },
     "E85_huangjiaqiangbing": {
       "name": "{E85_HUANGJIAQIANGBING}",
@@ -1450,8 +1636,10 @@
       "breathLimit": 270,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "19_2jian",
-      "CritAnimationKey": "20_2jian2"
+      "animationKey": "",
+      "particleKey": "Crescent",
+      "CritAnimationKey": "",
+      "CritParticleKey": "PiercingStar"
     },
     "E86_longfu": {
       "name": "{E86_LONGFU}",
@@ -1466,8 +1654,10 @@
       "special": {
         "MultiHit": 2
       },
-      "ANIMATION_KEY": "04_bianfu",
-      "CritAnimationKey": "05_bianfu2"
+      "animationKey": "04_bianfu",
+      "particleKey": "",
+      "CritAnimationKey": "05_bianfu2",
+      "CritParticleKey": ""
     },
     "E87_jianshenfabi": {
       "name": "{E87_JIANSHENFABI}",
@@ -1482,8 +1672,10 @@
       "special": {
         "Ambush": "\u0022arrow.png\u0022"
       },
-      "ANIMATION_KEY": "64_jianshen",
-      "CritAnimationKey": "65_jianshen2"
+      "animationKey": "64_jianshen",
+      "particleKey": "",
+      "CritAnimationKey": "65_jianshen2",
+      "CritParticleKey": ""
     },
     "E88_doushengaoba": {
       "name": "{E88_DOUSHENGAOBA}",
@@ -1496,8 +1688,10 @@
       "breathLimit": 388,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "68_doushen",
-      "CritAnimationKey": "69_doushen2"
+      "animationKey": "",
+      "particleKey": "MeteorStrike",
+      "CritAnimationKey": "69_doushen2",
+      "CritParticleKey": ""
     },
     "E89_jianwang": {
       "name": "{E89_JIANWANG}",
@@ -1512,8 +1706,10 @@
       "special": {
         "MultiHit": 4
       },
-      "ANIMATION_KEY": "62_jianwang",
-      "CritAnimationKey": "63_jianwang2"
+      "animationKey": "62_jianwang",
+      "particleKey": "",
+      "CritAnimationKey": "63_jianwang2",
+      "CritParticleKey": ""
     },
     "E90_jianshenshashi": {
       "name": "{E90_JIANSHENSHASHI}",
@@ -1526,8 +1722,10 @@
       "breathLimit": 318,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "66_jianshen",
-      "CritAnimationKey": "67_jianshen2"
+      "animationKey": "",
+      "particleKey": "Dawnblade",
+      "CritAnimationKey": "67_jianshen2",
+      "CritParticleKey": ""
     },
     "E91_moshenxieduo": {
       "name": "{E91_MOSHENXIEDUO}",
@@ -1542,8 +1740,10 @@
       "special": {
         "Magic": ""
       },
-      "ANIMATION_KEY": "70_moshen",
-      "CritAnimationKey": "71_moshen2"
+      "animationKey": "70_moshen",
+      "particleKey": "",
+      "CritAnimationKey": "71_moshen2",
+      "CritParticleKey": ""
     },
     "E92_yonghengzhiyao": {
       "name": "{E92_YONGHENGZHIYAO}",
@@ -1558,8 +1758,10 @@
       "special": {
         "Magic": ""
       },
-      "ANIMATION_KEY": "56_damofa",
-      "CritAnimationKey": "57_damofa2"
+      "animationKey": "56_damofa",
+      "particleKey": "",
+      "CritAnimationKey": "57_damofa2",
+      "CritParticleKey": ""
     },
     "ZHANWEI": {
       "name": "占位用挡路怪",
@@ -1572,8 +1774,10 @@
       "breathLimit": 1,
       "drops": {},
       "special": {},
-      "ANIMATION_KEY": "10_lei",
-      "CritAnimationKey": "11_lei2"
+      "animationKey": "10_lei",
+      "particleKey": "",
+      "CritAnimationKey": "",
+      "CritParticleKey": "Stormbolt"
     },
     "E42_shouren_archer": {
       "name": "{E42_SHOUREN_ARCHER}",
@@ -1588,8 +1792,10 @@
       "special": {
         "Ambush": "\u0022arrow.png\u0022"
       },
-      "ANIMATION_KEY": "24_gongjian",
-      "CritAnimationKey": "25_gongjian2"
+      "animationKey": "24_gongjian",
+      "particleKey": "",
+      "CritAnimationKey": "25_gongjian2",
+      "CritParticleKey": ""
     }
   }
 }

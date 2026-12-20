@@ -315,10 +315,8 @@ function MovementSpecials.Commit(player, pathPositions)
             instantSources[#instantSources + 1] = source
             if not seenEnemies[source.enemy] then
                 seenEnemies[source.enemy] = true
-                local animation = source.enemy:playAttackAnimationAt(scene, playerPosition)
-                if animation ~= nil then
-                    animationLength = math.max(animationLength, animation:getVisualDuration())
-                end
+                local duration = source.enemy:playAttackAnimationAt(scene, playerPosition)
+                animationLength = math.max(animationLength, duration)
             end
         end
     end

@@ -1,0 +1,12 @@
+{
+  "type": "curve",
+  "name": "Sweep",
+  "defaultValue": 0,
+  "keys": [
+    {"time": 0, "value": 0},
+    {"time": 0.19, "value": 0.39},
+    {"time": 0.4, "value": 0.71},
+    {"time": 0.69, "value": 0.94},
+    {"time": 1, "value": 1}
+  ]
+}

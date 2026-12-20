@@ -1,0 +1,11 @@
+{
+  "type": "curve",
+  "name": "Flash",
+  "defaultValue": 1,
+  "keys": [
+    {"time": 0, "value": 1},
+    {"time": 0.24, "value": 0.94},
+    {"time": 0.53, "value": 0.38},
+    {"time": 1, "value": 0}
+  ]
+}

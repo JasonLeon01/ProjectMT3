@@ -93,8 +93,10 @@ local function createState(actor, player)
         breath = player and attributes.breath or 0,
         breathLimit = attributes.breathLimit,
         fatigue = 0,
-        animationKey = attributes.ANIMATION_KEY,
+        animationKey = attributes.animationKey,
+        particleKey = attributes.particleKey,
         CritAnimationKey = attributes.CritAnimationKey,
+        CritParticleKey = attributes.CritParticleKey,
         attackSkillAnimationKey = attackSkillAnimationKey,
         defenseSkillAnimationKey = defenseSkillAnimationKey,
         attackSkillFatiguePlus = attackSkillFatiguePlus,
@@ -567,6 +569,49 @@ function Controller:criticalAttack(attacker, defender, remainingHits)
     self:performAttack(attacker, defender, true, remainingHits)
 end
 
+---@param tags      Engine.AnimationTimeTag[]
+---@param earliest? number
+---@return number | nil
+local function damageTime(tags, earliest)
+    for _, tag in ipairs(tags) do
+        if tag.tag == "dmg" and (earliest == nil or tag.time < earliest) then
+            earliest = tag.time
+        end
+    end
+    return earliest
+end
+
+function Controller:playAttackEffect(playerTarget, animationKey, particleKey)
+    local duration = 0.0
+    ---@type number | nil
+    local hitTime
+    if bool(animationKey) then
+        local animation = Animation.new(GlobalData.GetAnimation(animationKey), false)
+        local portrait = playerTarget and self.ui.controls.PlayerPortrait or self.ui.controls.EnemyPortrait
+        animation:setPosition(portrait:getGlobalBounds():getCenter())
+        self.ui.controls.Content:addAnim(animation)
+        duration = animation:getVisualDuration()
+        hitTime = damageTime(animation:getAllTimeTags())
+    end
+    if bool(particleKey) then
+        local view = playerTarget and self.ui.controls.PlayerHitEffect or self.ui.controls.EnemyHitEffect
+        if view:getParticle() ~= particleKey then
+            view:setParticle(particleKey)
+        end
+        local emitter = assert(view:getEmitter(), "Missing battle particle emitter: " .. particleKey)
+        emitter:restart()
+        local configuration = emitter:getConfiguration()
+        hitTime = damageTime(configuration.timeTags, hitTime)
+        -- Match map one-shots. Fading sparks and ribbon tails do not delay the next attack.
+        for _, track in ipairs(configuration.tracks) do
+            if track.enabled and track.subEmitter == nil then
+                duration = math.max(duration, track.delay + track.duration)
+            end
+        end
+    end
+    return hitTime or 0, duration
+end
+
 function Controller:performAttack(attacker, defender, critical, remainingHits, attackSkill)
     local damage, base = self:calculateDamage(attacker, defender, critical, attackSkill)
     local defenseSkill = false
@@ -578,33 +623,19 @@ function Controller:performAttack(attacker, defender, critical, remainingHits, a
         defenseSkill = true
         self._defenseSkillSelected = false
     end
-    local key
+    local animationKey, particleKey = attacker.animationKey, attacker.particleKey
     if base == 0 then
-        key = "09_datie"
+        animationKey, particleKey = "", "SteelClash"
     elseif damage == 0 and not defenseSkill then
-        key = "08_miss"
-    elseif attackSkill then
-        key = bool(attacker.attackSkillAnimationKey) and attacker.attackSkillAnimationKey or attacker.animationKey
-    elseif defenseSkill then
-        key = bool(defender.defenseSkillAnimationKey) and defender.defenseSkillAnimationKey or attacker.animationKey
-    elseif critical then
-        key = attacker.CritAnimationKey
-    else
-        key = attacker.animationKey
+        animationKey, particleKey = "08_miss", ""
+    elseif attackSkill and bool(attacker.attackSkillAnimationKey) then
+        animationKey, particleKey = attacker.attackSkillAnimationKey, ""
+    elseif defenseSkill and bool(defender.defenseSkillAnimationKey) then
+        animationKey, particleKey = defender.defenseSkillAnimationKey, ""
+    elseif critical and not defenseSkill then
+        animationKey, particleKey = attacker.CritAnimationKey, attacker.CritParticleKey
     end
-    local animation = Animation.new(GlobalData.GetAnimation(key), false)
-    local portrait = defender.isPlayer and self.ui.controls.PlayerPortrait or self.ui.controls.EnemyPortrait
-    local position = portrait:getGlobalBounds():getCenter()
-    animation:setPosition(position)
-    self.ui.controls["Content"]:addAnim(animation)
-    ---@type number
-    local hitTime = 0
-    for _, tag in ipairs(animation:getAllTimeTags()) do
-        if tag.tag == "dmg" then
-            hitTime = tag.time
-            break
-        end
-    end
+    local hitTime, duration = self:playAttackEffect(defender.isPlayer, animationKey, particleKey)
     local function hit()
         self:receiveAttack(attacker, defender, damage, critical, attackSkill, defenseSkill)
     end
@@ -613,7 +644,7 @@ function Controller:performAttack(attacker, defender, critical, remainingHits, a
     else
         self:schedule(hitTime, hit)
     end
-    local visualWait = math.max(hitTime, animation:getVisualDuration())
+    local visualWait = math.max(hitTime, duration)
     local chain = remainingHits - 1 > 0
     ---@type number
     local delay = visualWait
@@ -841,6 +872,11 @@ function Controller:cancel()
     end
     self._watchStops = {}
     self.ui.controls["Content"]:clearAnims()
+    for _, view in ipairs({ self.ui.controls.PlayerHitEffect, self.ui.controls.EnemyHitEffect }) do
+        if bool(view:getParticle()) then
+            view:setParticle("")
+        end
+    end
     self._particles:clear()
     for _, kind in ipairs({ "Lit", "Dim" }) do
         for index = 1, self:getBreathBox(kind):getCount() do

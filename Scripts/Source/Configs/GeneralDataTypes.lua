@@ -44,8 +44,10 @@ EnemyAttributeSet.ATTRIBUTE_NAMES = {
     "breathLimit",
     "drops",
     "special",
-    "ANIMATION_KEY",
+    "animationKey",
+    "particleKey",
     "CritAnimationKey",
+    "CritParticleKey",
 }
 EnemyAttributeSet.SCHEMA = {
     name = { type = "string", default = "NEW ENEMY" },
@@ -72,9 +74,16 @@ EnemyAttributeSet.SCHEMA = {
         },
         default = {},
     },
-    ANIMATION_KEY = {
+    animationKey = {
         type = {
             enum = "Enums.Animation",
+            valueType = "string",
+        },
+        default = "",
+    },
+    particleKey = {
+        type = {
+            enum = "Enums.Particle",
             valueType = "string",
         },
         default = "",
@@ -82,6 +91,13 @@ EnemyAttributeSet.SCHEMA = {
     CritAnimationKey = {
         type = {
             enum = "Enums.Animation",
+            valueType = "string",
+        },
+        default = "",
+    },
+    CritParticleKey = {
+        type = {
+            enum = "Enums.Particle",
             valueType = "string",
         },
         default = "",
@@ -160,8 +176,10 @@ PlayerAttributeSet.ATTRIBUTE_NAMES = {
     "breath",
     "breathLimit",
     "MAGIC",
-    "ANIMATION_KEY",
+    "animationKey",
+    "particleKey",
     "CritAnimationKey",
+    "CritParticleKey",
 }
 PlayerAttributeSet.SCHEMA = {
     name = { type = "string", default = "" },
@@ -183,9 +201,16 @@ PlayerAttributeSet.SCHEMA = {
     breath = { type = "int", default = 0 },
     breathLimit = { type = "int", default = 0 },
     MAGIC = { type = "int", default = 0 },
-    ANIMATION_KEY = {
+    animationKey = {
         type = {
             enum = "Enums.Animation",
+            valueType = "string",
+        },
+        default = "",
+    },
+    particleKey = {
+        type = {
+            enum = "Enums.Particle",
             valueType = "string",
         },
         default = "",
@@ -193,6 +218,13 @@ PlayerAttributeSet.SCHEMA = {
     CritAnimationKey = {
         type = {
             enum = "Enums.Animation",
+            valueType = "string",
+        },
+        default = "",
+    },
+    CritParticleKey = {
+        type = {
+            enum = "Enums.Particle",
             valueType = "string",
         },
         default = "",

@@ -1,0 +1,11 @@
+{
+  "type": "curve",
+  "name": "Impact",
+  "defaultValue": 0.42,
+  "keys": [
+    {"time": 0, "value": 0.42},
+    {"time": 0.19, "value": 1},
+    {"time": 0.44, "value": 1.06},
+    {"time": 1, "value": 1.22}
+  ]
+}

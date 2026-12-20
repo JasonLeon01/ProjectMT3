@@ -1,0 +1,118 @@
+{
+  "type": "particle",
+  "name": "Crescent",
+  "simulationRate": 60,
+  "seed": 850,
+  "timeTags": [{"tag": "dmg", "time": 0.0}],
+  "soundTracks": [
+    {"name": "HitSound", "events": [{"time": 0.0, "asset": "/Game/Assets/Sounds/mting-21.wav"}]}
+  ],
+  "tracks": [
+    {
+      "name": "Halo",
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 1}],
+      "lifetime": [0.166667, 0.166667],
+      "speed": [0, 0],
+      "sizeMin": [61, 61],
+      "sizeMax": [61, 61],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/Glow.png",
+      "blend": "add",
+      "colourMin": [255, 112, 33, 155],
+      "colourMax": [255, 112, 33, 155],
+      "curves": {"alpha": "Combat/Flash", "sizeX": "Combat/Impact", "sizeY": "Combat/Impact"}
+    },
+    {
+      "name": "Afterglow",
+      "duration": 0.09,
+      "loop": false,
+      "blend": "add",
+      "rotationOffset": 130,
+      "ribbon": {
+        "type": "arc",
+        "radius": 25,
+        "startAngle": 70,
+        "endAngle": -70,
+        "width": 10,
+        "tailTime": 0.098,
+        "maxPoints": 40,
+        "softness": 0.49,
+        "innerColour": [255, 59, 10, 40],
+        "outerColour": [255, 151, 17, 255]
+      },
+      "curves": {"progress": "Combat/Sweep", "width": "Combat/Edge", "alpha": "Combat/Fade"}
+    },
+    {
+      "name": "Blade",
+      "duration": 0.09,
+      "loop": false,
+      "blend": "alpha",
+      "rotationOffset": 130,
+      "ribbon": {
+        "type": "arc",
+        "radius": 25,
+        "startAngle": 70,
+        "endAngle": -70,
+        "width": 5,
+        "tailTime": 0.085,
+        "maxPoints": 40,
+        "softness": 0.13,
+        "innerColour": [255, 117, 24, 100],
+        "outerColour": [255, 251, 184, 255]
+      },
+      "curves": {
+        "progress": "Combat/Sweep",
+        "width": "Combat/Edge",
+        "alpha": "Combat/Fade",
+        "distortion": "Combat/Fade"
+      },
+      "distortion": {"enabled": true, "type": "radial", "strength": 1.6}
+    },
+    {
+      "name": "Sweep",
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 1}],
+      "lifetime": [0.132, 0.132],
+      "speed": [0, 0],
+      "sizeMin": [55, 40],
+      "sizeMax": [55, 40],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/mting-585.png",
+      "blend": "add",
+      "colourMin": [255, 255, 255, 160],
+      "colourMax": [255, 255, 255, 160],
+      "offset": [-2, 4],
+      "curves": {"alpha": "Combat/Flash", "sizeX": "Combat/Ripple", "sizeY": "Combat/Ripple"}
+    },
+    {
+      "name": "Sparks",
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "capacity": 7,
+      "rate": 0,
+      "bursts": [{"time": 0.018, "count": 7}],
+      "lifetime": [0.08833, 0.175],
+      "speed": [124, 218],
+      "sizeMin": [7, 15],
+      "sizeMax": [9, 22],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/Spark.png",
+      "blend": "add",
+      "direction": -65,
+      "spread": 140,
+      "colourMin": [255, 150, 38, 222],
+      "colourMax": [255, 247, 174, 222],
+      "textureRect": [450, 40, 352, 840],
+      "alignment": "velocityY",
+      "damping": 3,
+      "curves": {"alpha": "Combat/Fade", "sizeX": "Combat/Shrink", "sizeY": "Combat/Shrink"}
+    }
+  ]
+}

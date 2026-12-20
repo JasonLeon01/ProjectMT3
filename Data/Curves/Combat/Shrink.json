@@ -1,0 +1,11 @@
+{
+  "type": "curve",
+  "name": "Shrink",
+  "defaultValue": 1,
+  "keys": [
+    {"time": 0, "value": 1},
+    {"time": 0.41, "value": 0.92},
+    {"time": 0.78, "value": 0.52},
+    {"time": 1, "value": 0.09}
+  ]
+}

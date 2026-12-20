@@ -1,0 +1,12 @@
+{
+  "type": "curve",
+  "name": "Flare",
+  "defaultValue": 0.1,
+  "keys": [
+    {"time": 0, "value": 0.1},
+    {"time": 0.12, "value": 0.85},
+    {"time": 0.35, "value": 1},
+    {"time": 0.7, "value": 0.78},
+    {"time": 1, "value": 0}
+  ]
+}

@@ -2,13 +2,38 @@
 
 ---@enum Enums.Particle
 local Particle = {
+    AmberCleave = "AmberCleave",
+    AmberSlash = "AmberSlash",
     AmbushHit = "AmbushHit",
     Burn = "Burn",
+    Crescent = "Crescent",
+    CrossRake = "CrossRake",
     CrystalShatter = "CrystalShatter",
+    Dawnblade = "Dawnblade",
+    Eruption = "Eruption",
+    EvilEye = "EvilEye",
+    EvilEyeNova = "EvilEyeNova",
+    FireRing = "FireRing",
+    ForkedLightning = "ForkedLightning",
+    Geyser = "Geyser",
+    Glacier = "Glacier",
+    MeteorStrike = "MeteorStrike",
+    PiercingStar = "PiercingStar",
+    Quickdraw = "Quickdraw",
+    Rake = "Rake",
     ResidentAura = "ResidentAura",
+    SeismicBlow = "SeismicBlow",
+    Skybreaker = "Skybreaker",
     Smoke = "Smoke",
+    SolarCleave = "SolarCleave",
+    SonicPunch = "SonicPunch",
     Sparks = "Sparks",
+    Starfall = "Starfall",
+    SteelClash = "SteelClash",
+    Stormbolt = "Stormbolt",
     UiSparkle = "UiSparkle",
+    VoidBloom = "VoidBloom",
+    WindCutter = "WindCutter",
 }
 
 return Particle

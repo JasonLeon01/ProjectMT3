@@ -1,0 +1,12 @@
+{
+  "type": "curve",
+  "name": "Edge",
+  "defaultValue": 0.15,
+  "keys": [
+    {"time": 0, "value": 0.15},
+    {"time": 0.13, "value": 1},
+    {"time": 0.38, "value": 0.82},
+    {"time": 0.74, "value": 0.37},
+    {"time": 1, "value": 0}
+  ]
+}

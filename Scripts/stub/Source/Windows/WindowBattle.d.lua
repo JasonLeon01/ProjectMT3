@@ -34,7 +34,9 @@
 ---@field breathLimit              integer
 ---@field fatigue                  integer
 ---@field animationKey             string
+---@field particleKey              string
 ---@field CritAnimationKey         string
+---@field CritParticleKey          string
 ---@field attackSkillAnimationKey  string
 ---@field defenseSkillAnimationKey string
 ---@field attackSkillFatiguePlus   integer
@@ -155,6 +157,12 @@ function Controller:normalAttack(attacker, defender, remainingHits) end
 ---@param defender      Source.Windows.WindowBattle.BattlerState
 ---@param remainingHits integer
 function Controller:criticalAttack(attacker, defender, remainingHits) end
+---@param playerTarget boolean
+---@param animationKey string
+---@param particleKey  string
+---@return number hitTime
+---@return number duration
+function Controller:playAttackEffect(playerTarget, animationKey, particleKey) end
 ---@param attacker      Source.Windows.WindowBattle.BattlerState
 ---@param defender      Source.Windows.WindowBattle.BattlerState
 ---@param critical      boolean

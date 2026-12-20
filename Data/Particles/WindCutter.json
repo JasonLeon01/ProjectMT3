@@ -1,0 +1,109 @@
+{
+  "type": "particle",
+  "name": "WindCutter",
+  "simulationRate": 60,
+  "seed": 858,
+  "timeTags": [{"tag": "dmg", "time": 0.0}],
+  "soundTracks": [
+    {"name": "HitSound", "events": [{"time": 0.0, "asset": "/Game/Assets/Sounds/mting-36.wav"}]}
+  ],
+  "tracks": [
+    {
+      "name": "Halo",
+      "duration": 0.2,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 1}],
+      "lifetime": [0.2, 0.2],
+      "speed": [0, 0],
+      "sizeMin": [65, 65],
+      "sizeMax": [65, 65],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/Glow.png",
+      "blend": "add",
+      "colourMin": [96, 241, 138, 200],
+      "colourMax": [96, 241, 138, 200],
+      "curves": {"alpha": "Combat/Flash", "sizeX": "Combat/Impact", "sizeY": "Combat/Impact"}
+    },
+    {
+      "name": "Gust",
+      "duration": 0.2,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 1}],
+      "lifetime": [0.143, 0.143],
+      "speed": [0, 0],
+      "sizeMin": [45, 66],
+      "sizeMax": [45, 66],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/mting-700.png",
+      "curves": {"alpha": "Combat/Flash", "sizeX": "Combat/Impact", "sizeY": "Combat/Impact"}
+    },
+    {
+      "name": "Shear",
+      "duration": 0.114,
+      "loop": false,
+      "blend": "alpha",
+      "rotationOffset": 4,
+      "ribbon": {
+        "type": "arc",
+        "radius": 28,
+        "startAngle": -64,
+        "endAngle": 64,
+        "width": 8,
+        "tailTime": 0.09,
+        "maxPoints": 40,
+        "softness": 0.13,
+        "innerColour": [82, 187, 113, 100],
+        "outerColour": [210, 255, 178, 255]
+      },
+      "curves": {
+        "progress": "Combat/Sweep",
+        "width": "Combat/Edge",
+        "alpha": "Combat/Fade",
+        "distortion": "Combat/Fade"
+      },
+      "distortion": {"enabled": true, "type": "radial", "strength": 1.7}
+    },
+    {
+      "name": "Breakup",
+      "duration": 0.2,
+      "loop": false,
+      "capacity": 1,
+      "rate": 0,
+      "bursts": [{"time": 0.056, "count": 1}],
+      "lifetime": [0.144, 0.144],
+      "speed": [62, 62],
+      "sizeMin": [39, 69],
+      "sizeMax": [39, 69],
+      "rotation": [0, 0],
+      "texture": "/Game/Assets/Particles/mting-702.png",
+      "direction": 0,
+      "spread": 0,
+      "curves": {"alpha": "Combat/Fade", "sizeX": "Combat/Ripple", "sizeY": "Combat/Ripple"}
+    },
+    {
+      "name": "Flecks",
+      "duration": 0.2,
+      "loop": false,
+      "capacity": 20,
+      "rate": 0,
+      "bursts": [{"time": 0, "count": 20}],
+      "lifetime": [0.126, 0.232],
+      "speed": [87, 184],
+      "sizeMin": [2, 2],
+      "sizeMax": [6, 4],
+      "rotation": [0, 360],
+      "texture": "/Game/Assets/Animations/mting-538.png",
+      "direction": 0,
+      "spread": 54,
+      "angularVelocity": [-290, 290],
+      "colourMin": [75, 174, 98, 255],
+      "colourMax": [230, 255, 175, 255],
+      "gravity": [0, 0],
+      "curves": {"alpha": "Combat/Fade", "sizeX": "Combat/Shrink", "sizeY": "Combat/Shrink"}
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "curve",
+  "name": "QuarterToFullHeight",
+  "defaultValue": 0.25,
+  "keys": [
+    {"time": 0, "value": 0.25, "interpolation": "linear"},
+    {"time": 1, "value": 1, "interpolation": "linear"}
+  ]
+}

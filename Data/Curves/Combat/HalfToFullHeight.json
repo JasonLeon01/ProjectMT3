@@ -1,0 +1,9 @@
+{
+  "type": "curve",
+  "name": "HalfToFullHeight",
+  "defaultValue": 0.5,
+  "keys": [
+    {"time": 0, "value": 0.5, "interpolation": "linear"},
+    {"time": 1, "value": 1, "interpolation": "linear"}
+  ]
+}

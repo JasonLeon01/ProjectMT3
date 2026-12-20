@@ -23,6 +23,7 @@
 ---@field EnemyFATIGUEValue          Engine.PlainText
 ---@field EnemyHPLabel               Engine.PlainText
 ---@field EnemyHPValue               Engine.PlainText
+---@field EnemyHitEffect             Engine.EmitterView
 ---@field EnemyName                  Engine.PlainText
 ---@field EnemyNameArea              Engine.Canvas
 ---@field EnemyPortrait              Engine.CharacterView
@@ -38,6 +39,7 @@
 ---@field PlayerFATIGUEValue         Engine.PlainText
 ---@field PlayerHPLabel              Engine.PlainText
 ---@field PlayerHPValue              Engine.PlainText
+---@field PlayerHitEffect            Engine.EmitterView
 ---@field PlayerName                 Engine.PlainText
 ---@field PlayerNameArea             Engine.Canvas
 ---@field PlayerPortrait             Engine.CharacterView

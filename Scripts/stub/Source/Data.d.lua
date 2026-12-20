@@ -47,15 +47,18 @@
 ---@field breathMinus  integer
 
 ---@class Source.Data.GeneralEnemyData: Source.Data.GeneralMemberData
----@field MAXHP         integer
----@field ATK           integer
----@field DEF           integer
----@field EXP           integer
----@field GOLD          integer
----@field breathLimit   integer
----@field drops         table<string, sf.Vector2i>
----@field special       Source.Data.EnemySpecialValues
----@field ANIMATION_KEY string
+---@field MAXHP            integer
+---@field ATK              integer
+---@field DEF              integer
+---@field EXP              integer
+---@field GOLD             integer
+---@field breathLimit      integer
+---@field drops            table<string, sf.Vector2i>
+---@field special          Source.Data.EnemySpecialValues
+---@field animationKey     string
+---@field particleKey      string
+---@field CritAnimationKey string
+---@field CritParticleKey  string
 
 ---@class Source.Data.GeneralItemData: Source.Data.GeneralMemberData
 ---@field usable boolean
