@@ -49,7 +49,7 @@ void bind_FileInputStream(lua_glue::StateView lua) {
         docs[1]
     );
     LUASF_STUB_DOC(docs[3]);
-    LUASF_STUB_FUNCTION("sf.FileInputStream", "read", "fun(self: sf.FileInputStream, size: integer): integer|nil, any");
+    LUASF_STUB_FUNCTION("sf.FileInputStream", "read", "fun(self: sf.FileInputStream, size: integer): integer | nil, any");
     lua_glue::BindCallable(type_sf__FileInputStream, "read",
         [lua](sf::FileInputStream& self, std::size_t size) {
             std::vector<std::byte> data_buffer(size);
@@ -69,7 +69,7 @@ void bind_FileInputStream(lua_glue::StateView lua) {
         docs[3]
     );
     LUASF_STUB_DOC(docs[4]);
-    LUASF_STUB_FUNCTION("sf.FileInputStream", "seek", "fun(self: sf.FileInputStream, position: integer): integer|nil");
+    LUASF_STUB_FUNCTION("sf.FileInputStream", "seek", "fun(self: sf.FileInputStream, position: integer): integer | nil");
     lua_glue::BindCallable(type_sf__FileInputStream, "seek",
         [lua](sf::FileInputStream& self, lua_sf::LuaIntegral<std::size_t> position) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.seek(position.value()));
@@ -77,7 +77,7 @@ void bind_FileInputStream(lua_glue::StateView lua) {
         docs[4]
     );
     LUASF_STUB_DOC(docs[5]);
-    LUASF_STUB_FUNCTION("sf.FileInputStream", "tell", "fun(self: sf.FileInputStream): integer|nil");
+    LUASF_STUB_FUNCTION("sf.FileInputStream", "tell", "fun(self: sf.FileInputStream): integer | nil");
     lua_glue::BindCallable(type_sf__FileInputStream, "tell",
         [lua](sf::FileInputStream& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.tell());
@@ -85,7 +85,7 @@ void bind_FileInputStream(lua_glue::StateView lua) {
         docs[5]
     );
     LUASF_STUB_DOC(docs[6]);
-    LUASF_STUB_FUNCTION("sf.FileInputStream", "getSize", "fun(self: sf.FileInputStream): integer|nil");
+    LUASF_STUB_FUNCTION("sf.FileInputStream", "getSize", "fun(self: sf.FileInputStream): integer | nil");
     lua_glue::BindCallable(type_sf__FileInputStream, "getSize",
         [lua](sf::FileInputStream& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.getSize());

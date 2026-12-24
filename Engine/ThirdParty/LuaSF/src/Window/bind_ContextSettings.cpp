@@ -166,7 +166,7 @@ void bind_ContextSettings(lua_glue::StateView lua) {
     LUASF_STUB_FIELD("stencilBits", "integer");
     LUASF_STUB_FIELD("antiAliasingLevel", "integer");
     LUASF_STUB_FIELD("sRgbCapable", "boolean");
-    LUASF_STUB_FIELD("backend", "nil|sf.OpenGLSettings|sf.OpenGLESSettings|sf.VulkanSettings|sf.DirectXSettings|sf.MetalSettings");
+    LUASF_STUB_FIELD("backend", "nil | sf.OpenGLSettings | sf.OpenGLESSettings | sf.VulkanSettings | sf.DirectXSettings | sf.MetalSettings");
     LUASF_STUB_FUNCTION("sf.ContextSettings", "new", "fun(): sf.ContextSettings");
     lua_glue::BindCallable(type_sf__ContextSettings, "new",
         []() {
@@ -199,7 +199,7 @@ void bind_ContextSettings(lua_glue::StateView lua) {
     );
     lua_glue::BindAttr<bool>(type_sf__ContextSettings, "sRgbCapable", &sf::ContextSettings::sRgbCapable);
     lua_glue::BindAttr<std::variant<std::monostate, sf::OpenGLSettings, sf::OpenGLESSettings, sf::VulkanSettings, sf::DirectXSettings, sf::MetalSettings>>(type_sf__ContextSettings, "backend", &sf::ContextSettings::backend);
-    LUASF_STUB_ALIAS("sf.ContextSettings.BackendSettings", "nil|sf.OpenGLSettings|sf.OpenGLESSettings|sf.VulkanSettings|sf.DirectXSettings|sf.MetalSettings");
+    LUASF_STUB_ALIAS("sf.ContextSettings.BackendSettings", "nil | sf.OpenGLSettings | sf.OpenGLESSettings | sf.VulkanSettings | sf.DirectXSettings | sf.MetalSettings");
     LUASF_STUB_FUNCTION("sf.ContextSettings", "copy", "fun(self: sf.ContextSettings): sf.ContextSettings");
     LUASF_STUB_FUNCTION("sf.ContextSettings", "deepcopy", "fun(self: sf.ContextSettings): sf.ContextSettings");
 }

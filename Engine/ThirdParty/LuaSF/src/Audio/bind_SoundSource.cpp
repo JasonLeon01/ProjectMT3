@@ -198,7 +198,7 @@ void bind_SoundSource(lua_glue::StateView lua) {
         docs[16]
     );
     LUASF_STUB_DOC(docs[17]);
-    LUASF_STUB_FUNCTION("sf.SoundSource", "setEffectProcessor", "fun(self: sf.SoundSource, effectProcessor: sf.SoundSource.EffectProcessor|nil)");
+    LUASF_STUB_FUNCTION("sf.SoundSource", "setEffectProcessor", "fun(self: sf.SoundSource, effectProcessor: sf.SoundSource.EffectProcessor | nil)");
     lua_glue::BindCallable(type_sf__SoundSource, "setEffectProcessor",
         [](sf::SoundSource& self, lua_glue::Object effectProcessor) {
             self.setEffectProcessor(lua_sf::callback::from_object<sf::SoundSource::EffectProcessor, lua_sf::callback::InterleavedFloatTransformCodec>(effectProcessor, lua_sf::callback::CallbackOptions{"sf::SoundSource::setEffectProcessor.effectProcessor", true}));
@@ -399,5 +399,5 @@ void bind_SoundSource(lua_glue::StateView lua) {
     lua_glue::BindAttr<sf::Angle>(type_sf__SoundSource__Cone, "outerAngle", &sf::SoundSource::Cone::outerAngle);
     lua_glue::BindAttr<float>(type_sf__SoundSource__Cone, "outerGain", &sf::SoundSource::Cone::outerGain);
     LUASF_STUB_DOC(docs[46]);
-    LUASF_STUB_ALIAS("sf.SoundSource.EffectProcessor", "fun(inputFrames: number[]|nil, inputFrameCount: integer, outputFrames: number[], outputFrameCount: integer, frameChannelCount: integer): {inputFrameCount: integer, outputFrameCount: integer, outputFrames: number[]?}");
+    LUASF_STUB_ALIAS("sf.SoundSource.EffectProcessor", "fun(inputFrames: number[] | nil, inputFrameCount: integer, outputFrames: number[], outputFrameCount: integer, frameChannelCount: integer): { inputFrameCount: integer, outputFrameCount: integer, outputFrames: number[]? }");
 }

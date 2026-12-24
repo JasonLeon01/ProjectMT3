@@ -1,6 +1,8 @@
 #include "ShaderCacheImpl.hpp"
+#include "ShaderCacheRecord.hpp"
+#include <Runtime/StructuredArchive.hpp>
 
-#include <Runtime/CacheFileLock.hpp>
+#include <FileLock.hpp>
 #include <Runtime/CacheFiles.hpp>
 #include <Runtime/AssetStore.hpp>
 #include <Runtime/AssetPath.hpp>
@@ -23,20 +25,7 @@
 namespace ludork::runtime::graphics {
 namespace {
 
-const RuntimeData& field(const RuntimeData& value, const std::string& name) {
-    static const RuntimeData missing;
-    const auto* map = value.getIf<RuntimeData::Map>();
-    if (!map) {
-        return missing;
-    }
-    const auto found = map->find(name);
-    return found == map->end() ? missing : found->second;
-}
-
-std::string textField(const RuntimeData& value, const std::string& name) {
-    const auto* text = field(value, name).getIf<std::string>();
-    return text ? *text : std::string{};
-}
+using cache_record::field;
 
 bool validHash(const std::string& value) {
     return value.size() == 64 &&
@@ -56,15 +45,16 @@ RuntimeData bindingRecord(const RuntimeData& record) {
 }
 
 bool validBindings(const RuntimeData& record) {
-    const auto* aliases = field(record, "aliases").getIf<RuntimeData::Array>();
+    const auto* aliases =
+        cache_record::find<RuntimeData::Array>(record, "aliases");
     const auto* transforms =
-        field(record, "samplerTransforms").getIf<RuntimeData::Array>();
-    const auto* matrix = field(record, "glslMatrixLayout").getIf<bool>();
+        cache_record::find<RuntimeData::Array>(record, "samplerTransforms");
+    const auto* matrix = cache_record::find<bool>(record, "glslMatrixLayout");
     if (!aliases || !transforms || !matrix ||
-        textField(record, "source").empty() ||
-        textField(record, "entry").empty() ||
-        !validHash(textField(record, "sourceHash")) ||
-        !validHash(textField(record, "targetContentHash"))) {
+        cache_record::text(record, "source").empty() ||
+        cache_record::text(record, "entry").empty() ||
+        !validHash(cache_record::text(record, "sourceHash")) ||
+        !validHash(cache_record::text(record, "targetContentHash"))) {
         return false;
     }
     for (const auto* entries : {aliases, transforms}) {
@@ -79,7 +69,7 @@ bool validBindings(const RuntimeData& record) {
             }
         }
     }
-    return textField(record, "bindingsHash") ==
+    return cache_record::text(record, "bindingsHash") ==
            ludork::standard::sha256(stringifyJSON(bindingRecord(record)));
 }
 
@@ -107,7 +97,7 @@ void appendBindings(const RuntimeData& record,
                     sf::rhi::ShaderOptions& options) {
     const auto appendPairs = [&](const char* name, const auto& append) {
         for (const auto& pair :
-             *field(record, name).getIf<RuntimeData::Array>()) {
+             *cache_record::find<RuntimeData::Array>(record, name)) {
             const auto& values = *pair.getIf<RuntimeData::Array>();
             append(*values[0].getIf<std::string>(),
                    *values[1].getIf<std::string>());
@@ -141,8 +131,9 @@ void appendBindings(const RuntimeData& record,
                 "Shader stages disagree on sampler coordinates: " + name);
         }
     });
-    options.glslMatrixLayout = options.glslMatrixLayout ||
-                               *field(record, "glslMatrixLayout").getIf<bool>();
+    options.glslMatrixLayout =
+        options.glslMatrixLayout ||
+        *cache_record::find<bool>(record, "glslMatrixLayout");
 }
 
 std::string targetExtension(sf::GraphicsBackend backend) {
@@ -175,25 +166,26 @@ ShaderTranslator::Language targetLanguage(sf::GraphicsBackend backend) {
 
 void ShaderCache::Impl::verifyInputs(const std::vector<Program>& inputs,
                                      const std::atomic<bool>& stop) {
-    std::map<std::string, std::string> inputHashes;
+    std::map<Program::InputPaths, std::string> inputHashes;
     for (const auto& input : inputs) {
-        for (const auto& [name, hash] : input.inputHashes) {
+        for (const auto& [paths, hash] : input.inputHashes) {
             const auto [position, inserted] =
-                inputHashes.try_emplace(name, hash);
+                inputHashes.try_emplace(paths, hash);
             if (!inserted && position->second != hash) {
                 throw std::runtime_error(
                     "Shader inputs changed during preparation; restart "
                     "initialisation: " +
-                    name);
+                    paths.first);
             }
         }
     }
-    const std::vector<std::pair<std::string, std::string>> checks(
+    const std::vector<std::pair<Program::InputPaths, std::string>> checks(
         inputHashes.begin(), inputHashes.end());
     ludork::standard::parallelFiles(checks.size(), [&](std::size_t i) {
         checkCancelled(stop);
-        const auto& [name, hash] = checks[i];
-        const auto current = assetStore().readFirst({name, name + "c"});
+        const auto& [paths, hash] = checks[i];
+        const auto& [name, encrypted] = paths;
+        const auto current = assetStore().readFirst({name, encrypted});
         if (!current) {
             throw std::runtime_error(
                 "Shader input disappeared during preparation: " + name);
@@ -219,37 +211,49 @@ void ShaderCache::Impl::checkCancelled(const std::atomic<bool>& stop) {
 void ShaderCache::Impl::prewarm(
     const std::shared_ptr<sf::rhi::Device>& device,
     const std::shared_ptr<sf::Shader>& shader,
-    const sf::ContextSettings& settings,
-    const std::vector<sf::BlendMode>& extraBlendModes,
+    [[maybe_unused]] const sf::ContextSettings& settings,
+    [[maybe_unused]] const std::vector<sf::BlendMode>& extraBlendModes,
     std::vector<PrewarmTarget>& targets) {
     if (!sf::rhi::getShader(*shader)->getOptions().transformOutputs.empty()) {
         return;
     }
     if (targets.empty()) {
+        const auto addTarget = [&](bool srgb, unsigned int stencil,
+                                   unsigned int sampleCount) {
+            auto texture = device->createTexture({2, 2}, srgb);
+            if (!texture) {
+                throw std::runtime_error(
+                    "Cannot create shader preparation target texture");
+            }
+            sf::ContextSettings targetSettings;
+            targetSettings.stencilBits = stencil;
+            targetSettings.antiAliasingLevel = sampleCount;
+            targetSettings.sRgbCapable = srgb;
+            auto target = device->createRenderTarget(texture, targetSettings);
+            if (!target) {
+                throw std::runtime_error(
+                    "Cannot create shader preparation render target");
+            }
+            targets.push_back({std::move(texture), std::move(target)});
+        };
+#ifdef __EMSCRIPTEN__
+        // WebGL binds the linked program without drawing. Framebuffer and
+        // blend state do not create separate shader pipelines.
+        addTarget(false, 0, 0);
+#else
         const std::set<unsigned int> samples{0, settings.antiAliasingLevel};
         for (const bool srgb : {false, true}) {
             for (const unsigned int stencil : {0u, 8u}) {
                 for (const auto sampleCount : samples) {
-                    auto texture = device->createTexture({2, 2}, srgb);
-                    if (!texture) {
-                        throw std::runtime_error(
-                            "Cannot create shader preparation target texture");
-                    }
-                    sf::ContextSettings targetSettings;
-                    targetSettings.stencilBits = stencil;
-                    targetSettings.antiAliasingLevel = sampleCount;
-                    targetSettings.sRgbCapable = srgb;
-                    auto target =
-                        device->createRenderTarget(texture, targetSettings);
-                    if (!target) {
-                        throw std::runtime_error(
-                            "Cannot create shader preparation render target");
-                    }
-                    targets.push_back({std::move(texture), std::move(target)});
+                    addTarget(srgb, stencil, sampleCount);
                 }
             }
         }
+#endif
     }
+#ifdef __EMSCRIPTEN__
+    const sf::BlendMode blends[]{sf::BlendAlpha};
+#else
     std::vector<sf::BlendMode> blends{sf::BlendAlpha,    sf::BlendAdd,
                                       sf::BlendMultiply, sf::BlendMin,
                                       sf::BlendMax,      sf::BlendNone};
@@ -258,6 +262,7 @@ void ShaderCache::Impl::prewarm(
             blends.push_back(blend);
         }
     }
+#endif
     for (const auto& target : targets) {
         for (const auto& blend : blends) {
             sf::rhi::DrawSettings draw;
@@ -361,11 +366,11 @@ void ShaderCache::Impl::prepare(
     const auto directory = userDataRoot / "Assets" / "Shaders";
     static_cast<void>(physical(userDataRoot, "/Game/Assets/Shaders"));
     std::filesystem::create_directories(directory);
-    CacheFileLock fileLock(directory / ".ShaderCache.lock", stop);
+    standard::FileLock fileLock(directory / ".ShaderCache.lock", stop);
     const auto recordPath =
         directory / (encryptMetadata ? "ShaderCache.ldc" : "ShaderCache.json");
     RuntimeData previous = readRecord(recordPath);
-    if (!field(previous, "programs").getIf<RuntimeData::Map>()) {
+    if (!cache_record::find<RuntimeData::Map>(previous, "programs")) {
         previous =
             readRecord(directory / (encryptMetadata ? "ShaderCache.json"
                                                     : "ShaderCache.ldc"));
@@ -387,7 +392,7 @@ void ShaderCache::Impl::prepare(
         return value;
     };
     if (const auto* outputs =
-            field(previous, "outputs").getIf<RuntimeData::Map>()) {
+            cache_record::find<RuntimeData::Map>(previous, "outputs")) {
         std::vector<std::string> paths;
         for (const auto& [logical, hash] : *outputs) {
             if (logical.starts_with("/Game/Assets/Shaders/") &&
@@ -508,7 +513,7 @@ void ShaderCache::Impl::prepare(
             ShaderTranslator::fingerprint() + extension);
         const auto& old = field(field(previous, "programs"), programKey);
         const bool sameTranslation =
-            textField(old, "translation") == translationIdentity;
+            cache_record::text(old, "translation") == translationIdentity;
         bool needsTranslation = !sameTranslation;
         auto& stages = plan.stages;
         for (const auto& source : program.source.stages) {
@@ -528,21 +533,23 @@ void ShaderCache::Impl::prepare(
             stage.target = targetPath(source.name, stage.encrypted, extension,
                                       programKey, variant);
             const auto* savedEncrypted =
-                field(saved, "targetEncrypted").getIf<bool>();
+                cache_record::find<bool>(saved, "targetEncrypted");
             const auto* finalEncrypted =
-                field(saved, "encrypted").getIf<bool>();
+                cache_record::find<bool>(saved, "encrypted");
             if (savedEncrypted) {
                 stage.savedTarget = targetPath(source.name, *savedEncrypted,
                                                extension, programKey, variant);
-                if (textField(saved, "target") == stage.savedTarget) {
-                    stage.targetFile = verified(stage.savedTarget,
-                                                textField(saved, "targetHash"));
+                if (cache_record::text(saved, "target") == stage.savedTarget) {
+                    stage.targetFile =
+                        verified(stage.savedTarget,
+                                 cache_record::text(saved, "targetHash"));
                     if (backend == sf::GraphicsBackend::DirectX &&
                         finalEncrypted && !*finalEncrypted &&
-                        textField(saved, "path") ==
+                        cache_record::text(saved, "path") ==
                             stage.savedTarget + ".dxbc") {
-                        stage.binaryFile = verified(textField(saved, "path"),
-                                                    textField(saved, "hash"));
+                        stage.binaryFile =
+                            verified(cache_record::text(saved, "path"),
+                                     cache_record::text(saved, "hash"));
                         if (stage.binaryFile &&
                             !stage.binaryFile->bytes.starts_with("DXBC")) {
                             stage.binaryFile = nullptr;
@@ -552,18 +559,19 @@ void ShaderCache::Impl::prepare(
             }
             const bool metadataValid =
                 validBindings(saved) &&
-                textField(saved, "source") == source.name &&
-                textField(saved, "sourceHash") == stage.sourceHash;
-            stage.output.entryPoint = textField(saved, "entry");
-            stage.contentHash = textField(saved, "targetContentHash");
+                cache_record::text(saved, "source") == source.name &&
+                cache_record::text(saved, "sourceHash") == stage.sourceHash;
+            stage.output.entryPoint = cache_record::text(saved, "entry");
+            stage.contentHash = cache_record::text(saved, "targetContentHash");
             if (backend == sf::GraphicsBackend::DirectX) {
                 if (metadataValid || stage.binaryFile) {
                     stage.compilation = compilationIdentity(
                         compiler, source.stage, stage.output.entryPoint,
                         stage.contentHash);
                 }
-                if (textField(old, "compiler") != compiler ||
-                    textField(saved, "compilation") != stage.compilation) {
+                if (cache_record::text(old, "compiler") != compiler ||
+                    cache_record::text(saved, "compilation") !=
+                        stage.compilation) {
                     stage.binaryFile = nullptr;
                 }
                 needsCompilation = needsCompilation || !stage.binaryFile;
@@ -638,45 +646,40 @@ void ShaderCache::Impl::prepare(
             if (!generated) {
                 values = *saved.getIf<RuntimeData::Map>();
             }
-            values.insert_or_assign("source", RuntimeData(source.name));
-            values.insert_or_assign("sourceHash",
-                                    RuntimeData(stage.sourceHash));
-            values.insert_or_assign("target", RuntimeData(stage.target));
-            values.insert_or_assign("targetHash", RuntimeData(targetHash));
-            values.insert_or_assign("targetEncrypted",
-                                    RuntimeData(stage.encrypted));
-            values.insert_or_assign("targetContentHash",
-                                    RuntimeData(stage.contentHash));
-            values.insert_or_assign("entry", RuntimeData(output.entryPoint));
-            values.insert_or_assign("path", RuntimeData(finalPath));
-            values.insert_or_assign("hash", RuntimeData(hash));
-            values.insert_or_assign("encrypted", RuntimeData(finalEncrypted));
-            values.insert_or_assign("compilation",
-                                    RuntimeData(stage.compilation));
+            const StructuredArchive::Writer writer(values, "Shader stage");
+            writer.field("source", source.name);
+            writer.field("sourceHash", stage.sourceHash);
+            writer.field("target", stage.target);
+            writer.field("targetHash", targetHash);
+            writer.field("targetEncrypted", stage.encrypted);
+            writer.field("targetContentHash", stage.contentHash);
+            writer.field("entry", output.entryPoint);
+            writer.field("path", finalPath);
+            writer.field("hash", hash);
+            writer.field("encrypted", finalEncrypted);
+            writer.field("compilation", stage.compilation);
             if (generated) {
                 RuntimeData::Array aliases, transforms;
+                aliases.reserve(output.uniformAliases.size());
                 for (const auto& alias : output.uniformAliases) {
-                    aliases.emplace_back(
-                        RuntimeData::Array{RuntimeData(alias.name),
-                                           RuntimeData(alias.translatedName)});
+                    aliases.push_back(StructuredArchive::tuple(
+                        "aliases", alias.name, alias.translatedName));
                 }
+                transforms.reserve(output.samplerCoordinateTransforms.size());
                 for (const auto& transform :
                      output.samplerCoordinateTransforms) {
-                    transforms.emplace_back(
-                        RuntimeData::Array{RuntimeData(transform.name),
-                                           RuntimeData(transform.uniformName)});
+                    transforms.push_back(StructuredArchive::tuple(
+                        "samplerTransforms", transform.name,
+                        transform.uniformName));
                 }
-                values.insert_or_assign("aliases",
-                                        RuntimeData(std::move(aliases)));
-                values.insert_or_assign("samplerTransforms",
-                                        RuntimeData(std::move(transforms)));
-                values.insert_or_assign("glslMatrixLayout",
-                                        RuntimeData(output.glslMatrixLayout));
+                writer.field("aliases", RuntimeData(std::move(aliases)));
+                writer.field("samplerTransforms",
+                             RuntimeData(std::move(transforms)));
+                writer.field("glslMatrixLayout", output.glslMatrixLayout);
             }
-            values.insert_or_assign(
-                "bindingsHash",
-                RuntimeData(ludork::standard::sha256(
-                    stringifyJSON(bindingRecord(RuntimeData(values))))));
+            writer.field("bindingsHash",
+                         ludork::standard::sha256(stringifyJSON(
+                             bindingRecord(RuntimeData(values)))));
             RuntimeData record(std::move(values));
             appendBindings(record, result.options);
             stageRecords.emplace(std::to_string(static_cast<int>(source.stage)),
@@ -691,11 +694,13 @@ void ShaderCache::Impl::prepare(
         result.shader = create(configured, result.bytes);
         prewarmProgram(input, result.shader);
         prepared.emplace(programKey, std::move(result));
-        records.emplace(programKey,
-                        RuntimeData(RuntimeData::Map{
-                            {"translation", RuntimeData(translationIdentity)},
-                            {"compiler", RuntimeData(compiler)},
-                            {"stages", RuntimeData(std::move(stageRecords))}}));
+        RuntimeData::Map programFields;
+        const StructuredArchive::Writer programWriter(programFields,
+                                                      "Shader program");
+        programWriter.field("translation", translationIdentity);
+        programWriter.field("compiler", compiler);
+        programWriter.field("stages", RuntimeData(std::move(stageRecords)));
+        records.emplace(programKey, RuntimeData(std::move(programFields)));
         progress(restoreStart + (0.9 - restoreStart) *
                                     static_cast<double>(++completed) /
                                     static_cast<double>(inputs.size()));
@@ -706,7 +711,7 @@ void ShaderCache::Impl::prepare(
     verifyInputs(inputs, stop);
     std::set<std::filesystem::path> obsolete;
     if (const auto* oldOutputs =
-            field(previous, "outputs").getIf<RuntimeData::Map>()) {
+            cache_record::find<RuntimeData::Map>(previous, "outputs")) {
         for (const auto& [logical, hashValue] : *oldOutputs) {
             if (outputHashes.contains(logical) ||
                 !logical.starts_with("/Game/Assets/Shaders/") ||
@@ -725,9 +730,11 @@ void ShaderCache::Impl::prepare(
     if (std::filesystem::is_regular_file(alternateRecord)) {
         obsolete.insert(alternateRecord);
     }
-    const RuntimeData record(
-        RuntimeData::Map{{"programs", RuntimeData(std::move(records))},
-                         {"outputs", RuntimeData(std::move(outputHashes))}});
+    RuntimeData::Map cache;
+    const StructuredArchive::Writer writer(cache, "Shader cache");
+    writer.field("programs", RuntimeData(std::move(records)));
+    writer.field("outputs", RuntimeData(std::move(outputHashes)));
+    const RuntimeData record(std::move(cache));
     std::vector<Output> outputs;
     for (auto& [path, bytes] : changed) {
         outputs.push_back({path, std::move(bytes), {}});

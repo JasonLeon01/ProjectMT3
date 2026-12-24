@@ -104,7 +104,7 @@ local _METADATA = {
         },
         frameEncoding = {
             type = "string",
-            default = "base64+zlib",
+            default = "base64",
         },
         frames = {
             type = { list = { union = { "string", "sf.Image" } } },

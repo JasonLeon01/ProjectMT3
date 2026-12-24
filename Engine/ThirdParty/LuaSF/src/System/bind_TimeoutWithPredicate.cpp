@@ -27,7 +27,7 @@ void bind_TimeoutWithPredicate(lua_glue::StateView lua) {
     LUASF_STUB_CLASS("sf.TimeoutWithPredicate");
     LUASF_STUB_DOC(docs[1]);
     LUASF_STUB_FUNCTION("sf.TimeoutWithPredicate", "new", "fun(timeout: sf.Time): sf.TimeoutWithPredicate");
-    LUASF_STUB_OVERLOAD("sf.TimeoutWithPredicate", "new", "fun(predicate: fun(): boolean, period?: sf.Time): sf.TimeoutWithPredicate");
+    LUASF_STUB_OVERLOAD("sf.TimeoutWithPredicate", "new", "fun(predicate: (fun(): boolean), period?: sf.Time): sf.TimeoutWithPredicate");
     lua_glue::BindCallable(type_sf__TimeoutWithPredicate, "new",
         [](sf::Time timeout) {
             return lua_sf::makeLuaSharedObject<sf::TimeoutWithPredicate>(timeout);

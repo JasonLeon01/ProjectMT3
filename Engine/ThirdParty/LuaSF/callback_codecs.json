@@ -10,7 +10,7 @@
       "canonicalType": "std::function<void(const float*, unsigned int&, float*, unsigned int&, unsigned int)>",
       "codec": "lua_sf::callback::InterleavedFloatTransformCodec",
       "luaType": "sf.SoundSource.EffectProcessor",
-      "luaSignature": "fun(inputFrames: number[]|nil, inputFrameCount: integer, outputFrames: number[], outputFrameCount: integer, frameChannelCount: integer): {inputFrameCount: integer, outputFrameCount: integer, outputFrames: number[]?}",
+      "luaSignature": "fun(inputFrames: number[] | nil, inputFrameCount: integer, outputFrames: number[], outputFrameCount: integer, frameChannelCount: integer): { inputFrameCount: integer, outputFrameCount: integer, outputFrames: number[]? }",
       "allowNil": true,
       "threadPolicy": "nativeTryEnter",
       "directions": [
@@ -85,7 +85,7 @@
       "canonicalType": "std::function<void(const sf::Text::ShapedGlyph&, std::uint32_t&, sf::Color&, sf::Color&, float&)>",
       "codec": "lua_sf::callback::GlyphPreProcessorCodec",
       "luaType": "sf.Text.GlyphPreProcessor",
-      "luaSignature": "fun(shapedGlyph: sf.Text.ShapedGlyph, style: integer, fillColor: sf.Color, outlineColor: sf.Color, outlineThickness: number): {style: integer?, fillColor: sf.Color?, outlineColor: sf.Color?, outlineThickness: number?}|nil",
+      "luaSignature": "fun(shapedGlyph: sf.Text.ShapedGlyph, style: integer, fillColor: sf.Color, outlineColor: sf.Color, outlineThickness: number): { style: integer?, fillColor: sf.Color?, outlineColor: sf.Color?, outlineThickness: number? } | nil",
       "allowNil": true,
       "threadPolicy": "blockingEnter",
       "directions": [
@@ -191,8 +191,8 @@
       },
       "canonicalType": "std::function<bool(void*, std::size_t&)>",
       "codec": "lua_sf::callback::SftpUploadBufferCodec",
-      "luaType": "fun(capacity: integer): string|integer[]|{keepGoing: boolean?, data: string|integer[]?}|boolean|nil",
-      "luaSignature": "fun(capacity: integer): string|integer[]|{keepGoing: boolean?, data: string|integer[]?}|boolean|nil",
+      "luaType": "fun(capacity: integer): string | integer[] | { keepGoing: boolean?, data: string | integer[]? } | boolean | nil",
+      "luaSignature": "fun(capacity: integer): string | integer[] | { keepGoing: boolean?, data: string | integer[]? } | boolean | nil",
       "allowNil": false,
       "threadPolicy": "blockingEnter",
       "directions": [

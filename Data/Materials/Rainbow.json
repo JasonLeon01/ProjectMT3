@@ -435,749 +435,10 @@
   },
   "type": "material",
   "compiledContent": {
-    "vertex": [
-      "#version 150 core",
-      "in vec4 sf_Vertex;",
-      "in vec4 sf_Color;",
-      "in vec4 sf_MultiTexCoord0;",
-      "uniform mat4 sf_ModelViewProjectionMatrix;",
-      "uniform mat4 sf_TextureMatrix;",
-      "uniform mat4 u_worldTransform;",
-      "out vec2 v_texCoord;",
-      "out vec4 v_tint;",
-      "out vec2 v_localPosition;",
-      "out vec2 v_worldPosition;",
-      "out vec4 v_tileSample;",
-      "",
-      "uniform float u_time;",
-      "uniform vec2 u_textureSize;",
-      "uniform vec4 u_textureRect;",
-      "uniform float u_tile;",
-      "uniform float u_cellSize;",
-      "struct MaterialSurface {",
-      "    vec3 BaseColor;",
-      "    float Alpha;",
-      "    vec3 Emission;",
-      "    float LightingWeight;",
-      "    float LightBlock;",
-      "    float ReflectionStrength;",
-      "    bool ReflectionUpwards;",
-      "    vec2 VertexOffset;",
-      "};",
-      "vec3 hueShift(vec3 color, float degrees) {",
-      "    if (abs(degrees) < 0.0001) return color;",
-      "    vec4 K = vec4(0.0, -0.3333333333, 0.6666666667, -1.0);",
-      "    vec4 p = mix(vec4(color.bg, K.wz), vec4(color.gb, K.xy), step(color.b, color.g));",
-      "    vec4 q = mix(vec4(p.xyw, color.r), vec4(color.r, p.yzx), step(p.x, color.r));",
-      "    float d = q.x - min(q.w, q.y);",
-      "    vec3 hsv = vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 0.0000001)), d / (q.x + 0.0000001), q.x);",
-      "    hsv.x = fract(hsv.x + degrees / 360.0);",
-      "    vec3 rgb = abs(fract(hsv.xxx + vec3(0.0, 0.6666666667, 0.3333333333)) * 6.0 - 3.0);",
-      "    return hsv.z * mix(vec3(1.0), clamp(rgb - 1.0, 0.0, 1.0), hsv.y);",
-      "}",
-      "",
-      "void main() {",
-      "    v_texCoord = (sf_TextureMatrix * sf_MultiTexCoord0).xy;",
-      "    v_tileSample = vec4(sf_MultiTexCoord0.xy, sf_TextureMatrix[0][0], sf_TextureMatrix[1][1]);",
-      "    v_tint = sf_Color;",
-      "    v_localPosition = sf_Vertex.xy;",
-      "    v_worldPosition = (u_worldTransform * sf_Vertex).xy;",
-      "    MaterialSurface surface;",
-      "    surface.VertexOffset = vec2(0.0);",
-      "    surface.VertexOffset = clamp(surface.VertexOffset,-vec2(0.0,0.0),vec2(0.0,0.0));",
-      "",
-      "    vec4 position = sf_Vertex;",
-      "    position.xy += surface.VertexOffset;",
-      "    gl_Position = sf_ModelViewProjectionMatrix * position;",
-      "    v_worldPosition = (u_worldTransform * position).xy;",
-      "}",
-      ""
-    ],
-    "usesLocalPosition": false,
-    "analysis": {
-      "version": 2,
-      "instructions": [
-        {
-          "operation": 0,
-          "width": 2,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": [
-            0,
-            0
-          ]
-        },
-        {
-          "operation": 20,
-          "width": 2,
-          "parameter": "",
-          "inputs": [
-            0
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0,
-            0
-          ]
-        },
-        {
-          "operation": 22,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 21,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": [
-            0
-          ]
-        },
-        {
-          "operation": 2,
-          "width": 2,
-          "parameter": "",
-          "inputs": [
-            4
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            1
-          ]
-        },
-        {
-          "operation": 2,
-          "width": 2,
-          "parameter": "",
-          "inputs": [
-            6
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 2,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 17,
-          "width": 2,
-          "parameter": "",
-          "inputs": [
-            8,
-            5,
-            7
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 4,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            9
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [
-            0
-          ],
-          "constant": []
-        },
-        {
-          "operation": 4,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            9
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [
-            1
-          ],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.34999999403953552
-          ]
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            11,
-            12
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 10,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            10,
-            13
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            6.2831802368164062
-          ]
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            14,
-            15
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": true,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            2
-          ]
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            17,
-            18
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 10,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            16,
-            19
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 9,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            20
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.5
-          ]
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            22,
-            21
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.5
-          ]
-        },
-        {
-          "operation": 10,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            24,
-            23
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            2.0940001010894775
-          ]
-        },
-        {
-          "operation": 10,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            20,
-            26
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 9,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            27
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.5
-          ]
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            29,
-            28
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.5
-          ]
-        },
-        {
-          "operation": 10,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            31,
-            30
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            4.189000129699707
-          ]
-        },
-        {
-          "operation": 10,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            20,
-            33
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 9,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            34
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.5
-          ]
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            36,
-            35
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.5
-          ]
-        },
-        {
-          "operation": 10,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            38,
-            37
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 3,
-          "width": 3,
-          "parameter": "",
-          "inputs": [
-            25,
-            32,
-            39
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0.5
-          ]
-        },
-        {
-          "operation": 2,
-          "width": 3,
-          "parameter": "",
-          "inputs": [
-            41
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 3,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 19,
-          "width": 3,
-          "parameter": "",
-          "inputs": [
-            43,
-            40,
-            42
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": [
-            0
-          ]
-        },
-        {
-          "operation": 2,
-          "width": 3,
-          "parameter": "",
-          "inputs": [
-            45
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            1
-          ]
-        },
-        {
-          "operation": 2,
-          "width": 3,
-          "parameter": "",
-          "inputs": [
-            47
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 17,
-          "width": 3,
-          "parameter": "",
-          "inputs": [
-            44,
-            46,
-            48
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 3,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": [
-            0
-          ]
-        },
-        {
-          "operation": 0,
-          "width": 0,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": []
-        }
-      ],
-      "outputs": [
-        49,
-        50,
-        51,
-        2,
-        3,
-        52,
-        53,
-        1
-      ]
-    },
     "uniforms": {
+      "transmission": [],
       "source": [],
-      "color": [],
-      "transmission": []
+      "color": []
     },
     "source": [
       "#version 150 core",
@@ -1477,6 +738,687 @@
       "}",
       ""
     ],
+    "usesLocalPosition": false,
+    "analysis": {
+      "instructions": [
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 2,
+          "constant": [
+            0,
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 20,
+          "zero": false,
+          "inputs": [
+            0
+          ],
+          "width": 2,
+          "constant": [
+            0,
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 22,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 21,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 2,
+          "zero": false,
+          "inputs": [
+            4
+          ],
+          "width": 2,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            1
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 2,
+          "zero": false,
+          "inputs": [
+            6
+          ],
+          "width": 2,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 2,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 17,
+          "zero": false,
+          "inputs": [
+            8,
+            5,
+            7
+          ],
+          "width": 2,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [
+            0
+          ],
+          "parameter": "",
+          "operation": 4,
+          "zero": false,
+          "inputs": [
+            9
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [
+            1
+          ],
+          "parameter": "",
+          "operation": 4,
+          "zero": false,
+          "inputs": [
+            9
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.34999999403953552
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            11,
+            12
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 10,
+          "zero": false,
+          "inputs": [
+            10,
+            13
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            6.2831802368164062
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            14,
+            15
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": true
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            2
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            17,
+            18
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 10,
+          "zero": false,
+          "inputs": [
+            16,
+            19
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 9,
+          "zero": false,
+          "inputs": [
+            20
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.5
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            22,
+            21
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.5
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 10,
+          "zero": false,
+          "inputs": [
+            24,
+            23
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            2.0940001010894775
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 10,
+          "zero": false,
+          "inputs": [
+            20,
+            26
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 9,
+          "zero": false,
+          "inputs": [
+            27
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.5
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            29,
+            28
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.5
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 10,
+          "zero": false,
+          "inputs": [
+            31,
+            30
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            4.189000129699707
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 10,
+          "zero": false,
+          "inputs": [
+            20,
+            33
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 9,
+          "zero": false,
+          "inputs": [
+            34
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.5
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            36,
+            35
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.5
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 10,
+          "zero": false,
+          "inputs": [
+            38,
+            37
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 3,
+          "zero": false,
+          "inputs": [
+            25,
+            32,
+            39
+          ],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0.5
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 2,
+          "zero": false,
+          "inputs": [
+            41
+          ],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 19,
+          "zero": false,
+          "inputs": [
+            43,
+            40,
+            42
+          ],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 2,
+          "zero": false,
+          "inputs": [
+            45
+          ],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            1
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 2,
+          "zero": false,
+          "inputs": [
+            47
+          ],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 17,
+          "zero": false,
+          "inputs": [
+            44,
+            46,
+            48
+          ],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 3,
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 1,
+          "constant": [
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 0,
+          "constant": [],
+          "time": false
+        }
+      ],
+      "outputs": [
+        49,
+        50,
+        51,
+        2,
+        3,
+        52,
+        53,
+        1
+      ],
+      "version": 1
+    },
     "transmission": [
       "#version 150 core",
       "out vec4 fragmentColor;",
@@ -1592,6 +1534,64 @@
       "    float block = clamp(surface.LightBlock, 0.0, 1.0);",
       "    float weight = clamp(surface.LightingWeight, 0.0, 1.0);",
       "    fragmentColor = vec4(vec3(1.0 - alpha * block), 1.0);",
+      "}",
+      ""
+    ],
+    "vertex": [
+      "#version 150 core",
+      "in vec4 sf_Vertex;",
+      "in vec4 sf_Color;",
+      "in vec4 sf_MultiTexCoord0;",
+      "uniform mat4 sf_ModelViewProjectionMatrix;",
+      "uniform mat4 sf_TextureMatrix;",
+      "uniform mat4 u_worldTransform;",
+      "out vec2 v_texCoord;",
+      "out vec4 v_tint;",
+      "out vec2 v_localPosition;",
+      "out vec2 v_worldPosition;",
+      "out vec4 v_tileSample;",
+      "",
+      "uniform float u_time;",
+      "uniform vec2 u_textureSize;",
+      "uniform vec4 u_textureRect;",
+      "uniform float u_tile;",
+      "uniform float u_cellSize;",
+      "struct MaterialSurface {",
+      "    vec3 BaseColor;",
+      "    float Alpha;",
+      "    vec3 Emission;",
+      "    float LightingWeight;",
+      "    float LightBlock;",
+      "    float ReflectionStrength;",
+      "    bool ReflectionUpwards;",
+      "    vec2 VertexOffset;",
+      "};",
+      "vec3 hueShift(vec3 color, float degrees) {",
+      "    if (abs(degrees) < 0.0001) return color;",
+      "    vec4 K = vec4(0.0, -0.3333333333, 0.6666666667, -1.0);",
+      "    vec4 p = mix(vec4(color.bg, K.wz), vec4(color.gb, K.xy), step(color.b, color.g));",
+      "    vec4 q = mix(vec4(p.xyw, color.r), vec4(color.r, p.yzx), step(p.x, color.r));",
+      "    float d = q.x - min(q.w, q.y);",
+      "    vec3 hsv = vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 0.0000001)), d / (q.x + 0.0000001), q.x);",
+      "    hsv.x = fract(hsv.x + degrees / 360.0);",
+      "    vec3 rgb = abs(fract(hsv.xxx + vec3(0.0, 0.6666666667, 0.3333333333)) * 6.0 - 3.0);",
+      "    return hsv.z * mix(vec3(1.0), clamp(rgb - 1.0, 0.0, 1.0), hsv.y);",
+      "}",
+      "",
+      "void main() {",
+      "    v_texCoord = (sf_TextureMatrix * sf_MultiTexCoord0).xy;",
+      "    v_tileSample = vec4(sf_MultiTexCoord0.xy, sf_TextureMatrix[0][0], sf_TextureMatrix[1][1]);",
+      "    v_tint = sf_Color;",
+      "    v_localPosition = sf_Vertex.xy;",
+      "    v_worldPosition = (u_worldTransform * sf_Vertex).xy;",
+      "    MaterialSurface surface;",
+      "    surface.VertexOffset = vec2(0.0);",
+      "    surface.VertexOffset = clamp(surface.VertexOffset,-vec2(0.0,0.0),vec2(0.0,0.0));",
+      "",
+      "    vec4 position = sf_Vertex;",
+      "    position.xy += surface.VertexOffset;",
+      "    gl_Position = sf_ModelViewProjectionMatrix * position;",
+      "    v_worldPosition = (u_worldTransform * position).xy;",
       "}",
       ""
     ]

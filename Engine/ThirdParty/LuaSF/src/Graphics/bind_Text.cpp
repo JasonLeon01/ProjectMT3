@@ -438,7 +438,7 @@ void bind_Text(lua_glue::StateView lua) {
         docs[40]
     );
     LUASF_STUB_DOC(docs[41]);
-    LUASF_STUB_FUNCTION("sf.Text", "setGlyphPreProcessor", "fun(self: sf.Text, glyphPreProcessor: sf.Text.GlyphPreProcessor|nil)");
+    LUASF_STUB_FUNCTION("sf.Text", "setGlyphPreProcessor", "fun(self: sf.Text, glyphPreProcessor: sf.Text.GlyphPreProcessor | nil)");
     lua_glue::BindCallable(type_sf__Text, "setGlyphPreProcessor",
         [](sf::Text& self, lua_glue::Object glyphPreProcessor) {
             self.setGlyphPreProcessor(lua_sf::callback::from_object<sf::Text::GlyphPreProcessor, lua_sf::callback::GlyphPreProcessorCodec>(glyphPreProcessor, lua_sf::callback::CallbackOptions{"sf::Text::setGlyphPreProcessor.glyphPreProcessor", true}));
@@ -612,5 +612,5 @@ void bind_Text(lua_glue::StateView lua) {
         }
     );
     LUASF_STUB_DOC(docs[76]);
-    LUASF_STUB_ALIAS("sf.Text.GlyphPreProcessor", "fun(shapedGlyph: sf.Text.ShapedGlyph, style: integer, fillColor: sf.Color, outlineColor: sf.Color, outlineThickness: number): {style: integer?, fillColor: sf.Color?, outlineColor: sf.Color?, outlineThickness: number?}|nil");
+    LUASF_STUB_ALIAS("sf.Text.GlyphPreProcessor", "fun(shapedGlyph: sf.Text.ShapedGlyph, style: integer, fillColor: sf.Color, outlineColor: sf.Color, outlineThickness: number): { style: integer?, fillColor: sf.Color?, outlineColor: sf.Color?, outlineThickness: number? } | nil");
 }

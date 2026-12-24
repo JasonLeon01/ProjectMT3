@@ -1,9 +1,11 @@
-#include <optional>
 #include <chrono>
+#include <optional>
 #ifdef __EMSCRIPTEN__
 #include "BrowserStorageGuard.hpp"
 #endif
 #include <DataFile.hpp>
+#include <FileAccess.hpp>
+#include <FileOperations.hpp>
 #include <StringUtils.hpp>
 #include <LudorkGenerated/EncryptedPayloadConstants.hpp>
 #include <LudorkGenerated/ResourceFileConstants.hpp>
@@ -12,14 +14,12 @@
 #include <Utf8Path.hpp>
 
 #include <algorithm>
-#include <array>
 #include <atomic>
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
-#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <system_error>
@@ -29,87 +29,41 @@ namespace ludork::standard {
 
 namespace {
 
-constexpr std::uint64_t NonceOffset = 0xCBF29CE484222325ULL;
-constexpr std::uint64_t NoncePrime = 0x100000001B3ULL;
 constexpr EncryptedPayloadFormat DataFormat{
     .magic = ludork::generated::encrypted::DataMagic,
     .maximumSourceSize = ludork::generated::encrypted::MaximumDataSize,
     .formatName = "data",
 };
 
-bool isRegularFile(const std::filesystem::path& path) {
-    const ReadOnlyFileStatus virtualStatus = readOnlyFileStatus(path);
-    if (virtualStatus.handled) {
-        return virtualStatus.type == ReadOnlyFileType::Regular;
-    }
-    std::error_code error;
-    const bool regular = std::filesystem::is_regular_file(path, error);
-    return regular && !error;
-}
+}  // namespace
 
 bool isEncryptedDataPath(const std::filesystem::path& path) {
     return ludork::standard::lowercase(pathToUtf8(path.extension())) ==
            ludork::generated::resources::EncryptedDataExtension;
 }
 
-std::uint64_t contentNonce(const std::filesystem::path& path,
-                           const std::string& source) {
-    std::uint64_t result = NonceOffset;
-    const std::string pathValue = pathToGenericUtf8(path);
-    for (const unsigned char value : pathValue) {
-        result ^= value;
-        result *= NoncePrime;
+std::optional<std::filesystem::path> encryptedDataAlternative(
+    const std::filesystem::path& path) {
+    if (lowercase(pathToUtf8(path.extension())) !=
+        ludork::generated::resources::DataExtension) {
+        return std::nullopt;
     }
-    result *= NoncePrime;
-    for (const unsigned char value : source) {
-        result ^= value;
-        result *= NoncePrime;
-    }
-    return result;
+    std::filesystem::path encrypted = path;
+    encrypted.replace_extension(
+        ludork::generated::resources::EncryptedDataExtension);
+    return encrypted;
 }
-
-std::vector<std::uint8_t> readFile(const std::filesystem::path& path) {
-    const ReadOnlyFileStatus virtualStatus = readOnlyFileStatus(path);
-    if (virtualStatus.handled) {
-        if (virtualStatus.type != ReadOnlyFileType::Regular) {
-            throw std::runtime_error("Failed to open data file: " +
-                                     pathToUtf8(path));
-        }
-        return readOnlyFileBytes(path);
-    }
-    std::ifstream input(path, std::ios::binary);
-    if (!input) {
-        throw std::runtime_error("Failed to open data file: " +
-                                 pathToUtf8(path));
-    }
-    std::vector<std::uint8_t> contents{
-        std::istreambuf_iterator<char>(input),
-        std::istreambuf_iterator<char>(),
-    };
-    if (!input.eof() && input.fail()) {
-        throw std::runtime_error("Failed to read data file: " +
-                                 pathToUtf8(path));
-    }
-    return contents;
-}
-
-}  // namespace
 
 std::filesystem::path resolveDataPath(const std::filesystem::path& path) {
     if (const auto resolved = resolveReadOnlyDataPath(path)) {
         return *resolved;
     }
-    if (isRegularFile(path)) {
+    if (fileExists(path)) {
         return path;
     }
-    if (ludork::standard::lowercase(pathToUtf8(path.extension())) ==
-        ludork::generated::resources::DataExtension) {
-        std::filesystem::path encrypted = path;
-        encrypted.replace_extension(
-            ludork::generated::resources::EncryptedDataExtension);
-        if (isRegularFile(encrypted)) {
-            return encrypted;
-        }
+    if (auto encrypted = encryptedDataAlternative(path);
+        encrypted && fileExists(*encrypted)) {
+        return *encrypted;
     }
     return path;
 }
@@ -124,16 +78,7 @@ std::filesystem::path logicalDataPath(const std::filesystem::path& path) {
 }
 
 bool dataFileExists(const std::filesystem::path& path) {
-    return isRegularFile(resolveDataPath(path));
-}
-
-bool fileExists(const std::filesystem::path& path) {
-    return isRegularFile(path);
-}
-
-std::string readFileBytes(const std::filesystem::path& path) {
-    const std::vector<std::uint8_t> contents = readFile(path);
-    return {contents.begin(), contents.end()};
+    return fileExists(resolveDataPath(path));
 }
 
 void writeFileBytes(const std::filesystem::path& path, std::string_view bytes) {
@@ -156,6 +101,15 @@ bool isLdcData(std::string_view bytes) {
                       bytes.begin());
 }
 
+std::optional<std::string> decodeBinaryPayload(std::string_view bytes,
+                                               bool encrypted,
+                                               std::string_view context) {
+    if (encrypted || isLdcData(bytes)) {
+        return decodeDataPayload(bytes, context);
+    }
+    return std::nullopt;
+}
+
 void replaceFileBytes(const std::filesystem::path& path,
                       std::string_view bytes) {
     static std::atomic<std::uint64_t> sequence{};
@@ -174,23 +128,20 @@ void replaceFileBytes(const std::filesystem::path& path,
     if (!output) {
         const std::error_code error(errno, std::generic_category());
         throw std::system_error(
-            error, "Cannot create temporary save " + pathToUtf8(temporary));
+            error, "Cannot create temporary file " + pathToUtf8(temporary));
     }
     const bool written =
         std::fwrite(bytes.data(), 1, bytes.size(), output) == bytes.size();
     const bool closed = std::fclose(output) == 0;
-    std::error_code error;
-    if (written && closed) {
-        std::filesystem::rename(temporary, path, error);
-        if (!error) {
-            return;
-        }
-    } else {
-        error = std::make_error_code(std::errc::io_error);
+    const auto error = written && closed
+                           ? replaceFile(temporary, path, {.retry = true})
+                           : std::make_error_code(std::errc::io_error);
+    if (error) {
+        std::error_code ignored;
+        removePhysicalFile(temporary, ignored, {.retry = true});
+        throw std::system_error(error,
+                                "Cannot replace file " + pathToUtf8(path));
     }
-    std::error_code ignored;
-    std::filesystem::remove(temporary, ignored);
-    throw std::system_error(error, "Cannot commit save " + pathToUtf8(path));
 }
 
 void replacePersistentFileBytes(const std::filesystem::path& path,
@@ -220,7 +171,12 @@ void replacePersistentFileBytes(const std::filesystem::path& path,
             replaceFileBytes(path, *previous);
             std::filesystem::last_write_time(path, previousTime);
         } else {
-            std::filesystem::remove(path);
+            std::error_code error;
+            removePhysicalFile(path, error);
+            if (error) {
+                throw std::filesystem::filesystem_error(
+                    "Cannot roll back new file", path, error);
+            }
         }
         throw;
     }
@@ -236,14 +192,14 @@ std::string decodeDataPayload(std::string_view bytes,
 
 std::string encodeDataPayload(const std::filesystem::path& path,
                               const std::string& payload) {
-    return encodeDataPayload(path, payload, 9);
+    return encodeDataPayload(path, payload, BestZlibCompression);
 }
 
 std::string encodeDataPayload(const std::filesystem::path& path,
                               const std::string& payload,
                               int compressionLevel) {
     const std::vector<std::uint8_t> encoded = encodeEncryptedPayload(
-        payload, contentNonce(path, payload), DataFormat, pathToUtf8(path),
+        payload, pathToGenericUtf8(path), DataFormat, pathToUtf8(path),
         "binary data", compressionLevel);
     return {encoded.begin(), encoded.end()};
 }

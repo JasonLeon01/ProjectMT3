@@ -24,17 +24,18 @@ if(NOT LUDORK_WEB_INITIAL_HEAP_MIB STREQUAL "")
     target_link_options(${LUDORK_APPLICATION_TARGET} PRIVATE "-sINITIAL_HEAP=${LUDORK_WEB_INITIAL_HEAP_MIB}MB")
 endif()
 target_link_options(${LUDORK_APPLICATION_TARGET} PRIVATE
-    --emit-symbol-map
+    "$<$<CONFIG:Debug,RelWithDebInfo>:--emit-symbol-map>"
+    -sGL_PREINITIALIZED_CONTEXT=1
     -lidbfs.js -sFORCE_FILESYSTEM=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1048576
     "SHELL:--preload-file \"${LUDORK_WEB_RESOURCE_DIRECTORY}@/Game\"")
 file(GLOB_RECURSE ludork_web_resources CONFIGURE_DEPENDS "${LUDORK_WEB_RESOURCE_DIRECTORY}/*")
 set_property(TARGET ${LUDORK_APPLICATION_TARGET} APPEND PROPERTY LINK_DEPENDS ${ludork_web_resources})
 set(ludork_web_output "${LUDORK_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIG>")
-add_custom_command(OUTPUT "${ludork_web_output}/index.html"
+add_custom_target(LudorkWebHost
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${ludork_web_output}"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
         "${ludork_web_host}/index.html" "${ludork_web_output}/index.html"
+    BYPRODUCTS "${ludork_web_output}/index.html"
     DEPENDS "${ludork_web_host}/index.html"
     VERBATIM)
-add_custom_target(LudorkWebHost DEPENDS "${ludork_web_output}/index.html")
 add_dependencies(${LUDORK_APPLICATION_TARGET} LudorkWebHost)

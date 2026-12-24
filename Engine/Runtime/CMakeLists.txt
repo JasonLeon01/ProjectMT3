@@ -25,7 +25,6 @@ else()
         src/AssetStore.cpp
         src/AssetInputStream.cpp
         src/CacheFiles.cpp
-        src/CacheFileLock.cpp
         src/ResourceFileInfo.cpp
         src/ResourceStorePaths.cpp
         src/LdPakArchive.cpp
@@ -78,9 +77,7 @@ endif()
 target_include_directories(LudorkRuntime
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(LudorkRuntime
-    PUBLIC Ludork::Standard SFML::Graphics
-    PRIVATE zlibstatic)
+target_link_libraries(LudorkRuntime PUBLIC Ludork::Standard SFML::Graphics)
 if(LUDORK_WITH_LUA)
     target_link_libraries(LudorkRuntime
         PUBLIC SFML::Audio SFML::Network

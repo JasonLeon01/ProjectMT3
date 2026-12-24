@@ -322,9 +322,16 @@ function GameMap:addDamageText(text, position, sourceActor)
     end
     local drawPosition = self:worldToMapViewPosition(position)
     damageTextParticle = damageTextParticle or require("Global.CustomParticles.DamageTextParticle")
-    damageTextParticle.new(self._particleSystem, text, drawPosition, self._damageTextConfig, self._damageTextSpeedCurve, function ()
-        return self:isActorVisibleOnMap(sourceActor)
-    end)
+    damageTextParticle.new(
+        self._particleSystem,
+        text,
+        drawPosition,
+        self._damageTextConfig,
+        self._damageTextSpeedCurve,
+        function ()
+            return self:isActorVisibleOnMap(sourceActor)
+        end
+    )
 end
 
 function GameMap:onTick(deltaTime)
@@ -383,7 +390,7 @@ end
 function GameMap:drawMapContent(target, states, applyPlayerCover)
     self:_prepareActorPixelShatterEffects()
     assert(self._renderer ~= nil, "GameMap renderer is unavailable")
-    local layerEffects = next(self._actorPixelShatterEffects) ~= nil and self._drawLayerEffects or nil
+    local layerEffects = bool(self._actorPixelShatterEffects) and self._drawLayerEffects or nil
     self._renderer:drawContent(
         target, states or sf.RenderStates.new(), bool(applyPlayerCover), self._shaderTime, self._materialRevision,
         layerEffects
@@ -416,7 +423,7 @@ function GameMap:show()
     if renderCameraFrame then
         if self._camera ~= nil then
             self:_prepareActorPixelShatterEffects()
-            local layerEffects = next(self._actorPixelShatterEffects) ~= nil and self._drawLayerEffects or nil
+            local layerEffects = bool(self._actorPixelShatterEffects) and self._drawLayerEffects or nil
             local overlayCallback = #self._components > 0 and self._drawOverlay or nil
             assert
                 (self._renderer)

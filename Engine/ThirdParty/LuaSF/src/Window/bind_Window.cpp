@@ -186,7 +186,7 @@ void bind_Window(lua_glue::StateView lua) {
         docs[9]
     );
     LUASF_STUB_DOC(docs[10]);
-    LUASF_STUB_FUNCTION("sf.Window", "pollEvent", "fun(self: sf.Window): sf.Event|nil");
+    LUASF_STUB_FUNCTION("sf.Window", "pollEvent", "fun(self: sf.Window): sf.Event | nil");
     lua_glue::BindCallable(type_sf__Window, "pollEvent",
         [lua](sf::Window& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, static_cast<sf::WindowBase&>(self).pollEvent());
@@ -194,7 +194,7 @@ void bind_Window(lua_glue::StateView lua) {
         docs[10]
     );
     LUASF_STUB_DOC(docs[11]);
-    LUASF_STUB_FUNCTION("sf.Window", "waitEvent", "fun(self: sf.Window, timeout?: sf.Time): sf.Event|nil");
+    LUASF_STUB_FUNCTION("sf.Window", "waitEvent", "fun(self: sf.Window, timeout?: sf.Time): sf.Event | nil");
     lua_glue::BindCallable(type_sf__Window, "waitEvent",
         [lua](sf::Window& self, sf::Time timeout) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, static_cast<sf::WindowBase&>(self).waitEvent(timeout));
@@ -238,7 +238,7 @@ void bind_Window(lua_glue::StateView lua) {
         docs[15]
     );
     LUASF_STUB_DOC(docs[16]);
-    LUASF_STUB_FUNCTION("sf.Window", "setMinimumSize", "fun(self: sf.Window, minimumSize: sf.Vector2u|nil)");
+    LUASF_STUB_FUNCTION("sf.Window", "setMinimumSize", "fun(self: sf.Window, minimumSize: sf.Vector2u | nil)");
     lua_glue::BindCallable(type_sf__Window, "setMinimumSize",
         [](sf::Window& self, lua_glue::Object minimumSize) {
             auto minimumSize_optional = lua_sf::optional_from_object<sf::Vector2u>(minimumSize);
@@ -247,7 +247,7 @@ void bind_Window(lua_glue::StateView lua) {
         docs[16]
     );
     LUASF_STUB_DOC(docs[17]);
-    LUASF_STUB_FUNCTION("sf.Window", "setMaximumSize", "fun(self: sf.Window, maximumSize: sf.Vector2u|nil)");
+    LUASF_STUB_FUNCTION("sf.Window", "setMaximumSize", "fun(self: sf.Window, maximumSize: sf.Vector2u | nil)");
     lua_glue::BindCallable(type_sf__Window, "setMaximumSize",
         [](sf::Window& self, lua_glue::Object maximumSize) {
             auto maximumSize_optional = lua_sf::optional_from_object<sf::Vector2u>(maximumSize);

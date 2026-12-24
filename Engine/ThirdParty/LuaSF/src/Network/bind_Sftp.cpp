@@ -189,7 +189,7 @@ void bind_Sftp(lua_glue::StateView lua) {
         docs[3]
     );
     LUASF_STUB_DOC(docs[4]);
-    LUASF_STUB_FUNCTION("sf.Sftp", "getSessionInfo", "fun(self: sf.Sftp): sf.Sftp.SessionInfo|nil");
+    LUASF_STUB_FUNCTION("sf.Sftp", "getSessionInfo", "fun(self: sf.Sftp): sf.Sftp.SessionInfo | nil");
     lua_glue::BindCallable(type_sf__Sftp, "getSessionInfo",
         [lua](const sf::Sftp& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.getSessionInfo());
@@ -348,7 +348,7 @@ void bind_Sftp(lua_glue::StateView lua) {
         docs[15]
     );
     LUASF_STUB_DOC(docs[16]);
-    LUASF_STUB_FUNCTION("sf.Sftp", "download", "fun(self: sf.Sftp, remotePath: string, callback: fun(data: string, size: integer): boolean, offset?: integer, timeout?: sf.TimeoutWithPredicate): sf.Sftp.Result");
+    LUASF_STUB_FUNCTION("sf.Sftp", "download", "fun(self: sf.Sftp, remotePath: string, callback: (fun(data: string, size: integer): boolean), offset?: integer, timeout?: sf.TimeoutWithPredicate): sf.Sftp.Result");
     lua_glue::BindCallable(type_sf__Sftp, "download",
         [](sf::Sftp& self, std::string remotePath, lua_glue::Object callback, lua_sf::LuaIntegral<std::uint64_t> offset, const sf::TimeoutWithPredicate& timeout) -> sf::Sftp::Result {
             return self.download(std::filesystem::path(remotePath), lua_sf::callback::from_object<std::function<bool(const void*, std::size_t)>, lua_sf::callback::SftpDownloadBufferCodec>(callback, lua_sf::callback::CallbackOptions{"sf::Sftp::download.callback", false}), offset.value(), timeout);
@@ -364,7 +364,7 @@ void bind_Sftp(lua_glue::StateView lua) {
         docs[16]
     );
     LUASF_STUB_DOC(docs[17]);
-    LUASF_STUB_FUNCTION("sf.Sftp", "upload", "fun(self: sf.Sftp, remotePath: string, callback: fun(capacity: integer): string|integer[]|{keepGoing: boolean?, data: string|integer[]?}|boolean|nil, permissions?: any, truncate?: boolean, append?: boolean, offset?: integer, timeout?: sf.TimeoutWithPredicate): sf.Sftp.Result");
+    LUASF_STUB_FUNCTION("sf.Sftp", "upload", "fun(self: sf.Sftp, remotePath: string, callback: (fun(capacity: integer): string | integer[] | { keepGoing: boolean?, data: string | integer[]? } | boolean | nil), permissions?: any, truncate?: boolean, append?: boolean, offset?: integer, timeout?: sf.TimeoutWithPredicate): sf.Sftp.Result");
     lua_glue::BindCallable(type_sf__Sftp, "upload",
         [](sf::Sftp& self, std::string remotePath, lua_glue::Object callback, std::filesystem::perms permissions, bool truncate, bool append, lua_sf::LuaIntegral<std::uint64_t> offset, const sf::TimeoutWithPredicate& timeout) -> sf::Sftp::Result {
             return self.upload(std::filesystem::path(remotePath), lua_sf::callback::from_object<std::function<bool(void*, std::size_t&)>, lua_sf::callback::SftpUploadBufferCodec>(callback, lua_sf::callback::CallbackOptions{"sf::Sftp::upload.callback", false}), permissions, truncate, append, offset.value(), timeout);
@@ -697,19 +697,19 @@ void bind_Sftp(lua_glue::StateView lua) {
     LUASF_STUB_DOC(docs[95]);
     LUASF_STUB_FIELD("path", "string");
     LUASF_STUB_DOC(docs[96]);
-    LUASF_STUB_FIELD("type", "any|nil");
+    LUASF_STUB_FIELD("type", "any | nil");
     LUASF_STUB_DOC(docs[97]);
-    LUASF_STUB_FIELD("size", "integer|nil");
+    LUASF_STUB_FIELD("size", "integer | nil");
     LUASF_STUB_DOC(docs[98]);
-    LUASF_STUB_FIELD("permissions", "any|nil");
+    LUASF_STUB_FIELD("permissions", "any | nil");
     LUASF_STUB_DOC(docs[99]);
-    LUASF_STUB_FIELD("userId", "integer|nil");
+    LUASF_STUB_FIELD("userId", "integer | nil");
     LUASF_STUB_DOC(docs[100]);
-    LUASF_STUB_FIELD("groupId", "integer|nil");
+    LUASF_STUB_FIELD("groupId", "integer | nil");
     LUASF_STUB_DOC(docs[101]);
-    LUASF_STUB_FIELD("accessTime", "any|nil");
+    LUASF_STUB_FIELD("accessTime", "any | nil");
     LUASF_STUB_DOC(docs[102]);
-    LUASF_STUB_FIELD("modificationTime", "any|nil");
+    LUASF_STUB_FIELD("modificationTime", "any | nil");
     LUASF_STUB_FUNCTION("sf.Sftp.Attributes", "new", "fun(): sf.Sftp.Attributes");
     lua_glue::BindCallable(type_sf__Sftp__Attributes, "new",
         []() {

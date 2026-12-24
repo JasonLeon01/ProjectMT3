@@ -66,7 +66,7 @@ void bind_Cursor(lua_glue::StateView lua) {
         docs[1]
     );
     LUASF_STUB_DOC(docs[3]);
-    LUASF_STUB_FUNCTION("sf.Cursor", "createFromPixels", "fun(pixels: any, size: sf.Vector2u, hotspot: sf.Vector2u): sf.Cursor|nil");
+    LUASF_STUB_FUNCTION("sf.Cursor", "createFromPixels", "fun(pixels: any, size: sf.Vector2u, hotspot: sf.Vector2u): sf.Cursor | nil");
     lua_glue::BindCallable(type_sf__Cursor, "createFromPixels",
         [lua](lua_glue::Object pixels, sf::Vector2u size, sf::Vector2u hotspot) -> lua_glue::Object {
             auto pixels_buffer = lua_sf::array_from_object<std::uint8_t>(pixels);
@@ -75,7 +75,7 @@ void bind_Cursor(lua_glue::StateView lua) {
         docs[3]
     );
     LUASF_STUB_DOC(docs[4]);
-    LUASF_STUB_FUNCTION("sf.Cursor", "createFromSystem", "fun(type: sf.Cursor.Type): sf.Cursor|nil");
+    LUASF_STUB_FUNCTION("sf.Cursor", "createFromSystem", "fun(type: sf.Cursor.Type): sf.Cursor | nil");
     lua_glue::BindCallable(type_sf__Cursor, "createFromSystem",
         [lua](sf::Cursor::Type type) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::Cursor::createFromSystem(type));

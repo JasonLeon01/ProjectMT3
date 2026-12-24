@@ -1,6 +1,8 @@
 #include <Runtime/Json.hpp>
 
 #include <DataFile.hpp>
+#include <FileAccess.hpp>
+#include <UnicodeText.hpp>
 #include <Utf8Path.hpp>
 
 #include <cmath>
@@ -14,7 +16,7 @@ namespace {
 
 class JsonParser {
 public:
-    explicit JsonParser(std::string text) : text_(std::move(text)) {}
+    explicit JsonParser(const std::string& text) : text_(text) {}
 
     RuntimeData parse() {
         skipWhitespace();
@@ -173,7 +175,8 @@ private:
                     result.push_back('\t');
                     break;
                 case 'u':
-                    appendUtf8(result, parseUnicodeEscape());
+                    ludork::standard::unicode::appendUtf8(result,
+                                                          parseUnicodeEscape());
                     break;
                 default:
                     fail("Invalid JSON escape sequence");
@@ -222,27 +225,6 @@ private:
         return value;
     }
 
-    static void appendUtf8(std::string& target, char32_t codepoint) {
-        if (codepoint <= 0x7f) {
-            target.push_back(static_cast<char>(codepoint));
-        } else if (codepoint <= 0x7ff) {
-            target.push_back(static_cast<char>(0xc0 | (codepoint >> 6)));
-            target.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
-        } else if (codepoint <= 0xffff) {
-            target.push_back(static_cast<char>(0xe0 | (codepoint >> 12)));
-            target.push_back(
-                static_cast<char>(0x80 | ((codepoint >> 6) & 0x3f)));
-            target.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
-        } else {
-            target.push_back(static_cast<char>(0xf0 | (codepoint >> 18)));
-            target.push_back(
-                static_cast<char>(0x80 | ((codepoint >> 12) & 0x3f)));
-            target.push_back(
-                static_cast<char>(0x80 | ((codepoint >> 6) & 0x3f)));
-            target.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
-        }
-    }
-
     void consumeLiteral(const std::string& literal) {
         if (text_.compare(position_, literal.size(), literal) != 0) {
             fail("Invalid JSON literal");
@@ -288,7 +270,7 @@ private:
                                  std::to_string(position_));
     }
 
-    std::string text_;
+    const std::string& text_;
     std::size_t position_ = 0;
 };
 

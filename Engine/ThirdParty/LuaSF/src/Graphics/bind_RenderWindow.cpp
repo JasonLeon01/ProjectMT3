@@ -212,7 +212,7 @@ void bind_RenderWindow(lua_glue::StateView lua) {
         docs[9]
     );
     LUASF_STUB_DOC(docs[10]);
-    LUASF_STUB_FUNCTION("sf.RenderWindow", "pollEvent", "fun(self: sf.RenderWindow): sf.Event|nil");
+    LUASF_STUB_FUNCTION("sf.RenderWindow", "pollEvent", "fun(self: sf.RenderWindow): sf.Event | nil");
     lua_glue::BindCallable(type_sf__RenderWindow, "pollEvent",
         [lua](sf::RenderWindow& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, static_cast<sf::WindowBase&>(self).pollEvent());
@@ -220,7 +220,7 @@ void bind_RenderWindow(lua_glue::StateView lua) {
         docs[10]
     );
     LUASF_STUB_DOC(docs[11]);
-    LUASF_STUB_FUNCTION("sf.RenderWindow", "waitEvent", "fun(self: sf.RenderWindow, timeout?: sf.Time): sf.Event|nil");
+    LUASF_STUB_FUNCTION("sf.RenderWindow", "waitEvent", "fun(self: sf.RenderWindow, timeout?: sf.Time): sf.Event | nil");
     lua_glue::BindCallable(type_sf__RenderWindow, "waitEvent",
         [lua](sf::RenderWindow& self, sf::Time timeout) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, static_cast<sf::WindowBase&>(self).waitEvent(timeout));
@@ -264,7 +264,7 @@ void bind_RenderWindow(lua_glue::StateView lua) {
         docs[15]
     );
     LUASF_STUB_DOC(docs[16]);
-    LUASF_STUB_FUNCTION("sf.RenderWindow", "setMinimumSize", "fun(self: sf.RenderWindow, minimumSize: sf.Vector2u|nil)");
+    LUASF_STUB_FUNCTION("sf.RenderWindow", "setMinimumSize", "fun(self: sf.RenderWindow, minimumSize: sf.Vector2u | nil)");
     lua_glue::BindCallable(type_sf__RenderWindow, "setMinimumSize",
         [](sf::RenderWindow& self, lua_glue::Object minimumSize) {
             auto minimumSize_optional = lua_sf::optional_from_object<sf::Vector2u>(minimumSize);
@@ -273,7 +273,7 @@ void bind_RenderWindow(lua_glue::StateView lua) {
         docs[16]
     );
     LUASF_STUB_DOC(docs[17]);
-    LUASF_STUB_FUNCTION("sf.RenderWindow", "setMaximumSize", "fun(self: sf.RenderWindow, maximumSize: sf.Vector2u|nil)");
+    LUASF_STUB_FUNCTION("sf.RenderWindow", "setMaximumSize", "fun(self: sf.RenderWindow, maximumSize: sf.Vector2u | nil)");
     lua_glue::BindCallable(type_sf__RenderWindow, "setMaximumSize",
         [](sf::RenderWindow& self, lua_glue::Object maximumSize) {
             auto maximumSize_optional = lua_sf::optional_from_object<sf::Vector2u>(maximumSize);

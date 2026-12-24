@@ -207,7 +207,7 @@ void bind_SoundStream(lua_glue::StateView lua) {
         docs[16]
     );
     LUASF_STUB_DOC(docs[17]);
-    LUASF_STUB_FUNCTION("sf.SoundStream", "setEffectProcessor", "fun(self: sf.SoundStream, effectProcessor: sf.SoundSource.EffectProcessor|nil)");
+    LUASF_STUB_FUNCTION("sf.SoundStream", "setEffectProcessor", "fun(self: sf.SoundStream, effectProcessor: sf.SoundSource.EffectProcessor | nil)");
     lua_glue::BindCallable(type_sf__SoundStream, "setEffectProcessor",
         [](sf::SoundStream& self, lua_glue::Object effectProcessor) {
             self.setEffectProcessor(lua_sf::callback::from_object<sf::SoundSource::EffectProcessor, lua_sf::callback::InterleavedFloatTransformCodec>(effectProcessor, lua_sf::callback::CallbackOptions{"sf::SoundStream::setEffectProcessor.effectProcessor", true}));

@@ -20,7 +20,7 @@ identity=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["iden
 
 # Also checks the packer's derived Bundle ID against the supplied profile.
 printf '%s\n' "$IOS_SIGNING_CERTIFICATE_PASSWORD" | \
-    "$ludork_pack" ios-pack --check --dev --encrypt-data --compile-lua --use-ldpak \
+    "$ludork_pack" ios-pack --check --sign --dev --encrypt-data --compile-lua --use-ldpak \
         --enable-virtual-joystick \
         --ignore-environment --team-id "$APPLE_TEAM_ID" --certificate "$work/signing.p12" \
         --provisioning-profile "$work/profile.mobileprovision" --signing-identity "$identity" "$project" "$work/packed"
@@ -38,7 +38,7 @@ ios_exit() {
 trap ios_exit EXIT
 
 printf '%s\n' "$IOS_SIGNING_CERTIFICATE_PASSWORD" | \
-    "$ludork_pack" ios-pack --dev --encrypt-data --compile-lua --use-ldpak \
+    "$ludork_pack" ios-pack --sign --dev --encrypt-data --compile-lua --use-ldpak \
         --enable-virtual-joystick \
         --ignore-environment --team-id "$APPLE_TEAM_ID" --certificate "$work/signing.p12" \
         --provisioning-profile "$work/profile.mobileprovision" --signing-identity "$identity" "$project" "$work/packed"

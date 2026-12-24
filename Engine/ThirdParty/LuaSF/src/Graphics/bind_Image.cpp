@@ -146,7 +146,7 @@ void bind_Image(lua_glue::StateView lua) {
         docs[12]
     );
     LUASF_STUB_DOC(docs[13]);
-    LUASF_STUB_FUNCTION("sf.Image", "saveToMemory", "fun(self: sf.Image, format: string): integer[]|nil");
+    LUASF_STUB_FUNCTION("sf.Image", "saveToMemory", "fun(self: sf.Image, format: string): integer[] | nil");
     lua_glue::BindCallable(type_sf__Image, "saveToMemory",
         [lua](const sf::Image& self, std::string format) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.saveToMemory(format));

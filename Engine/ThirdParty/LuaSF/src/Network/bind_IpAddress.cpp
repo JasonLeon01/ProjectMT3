@@ -68,7 +68,7 @@ void bind_IpAddress(lua_glue::StateView lua) {
         docs[3]
     );
     LUASF_STUB_DOC(docs[4]);
-    LUASF_STUB_FUNCTION("sf.IpAddress", "resolve", "fun(address: string): sf.IpAddress|nil");
+    LUASF_STUB_FUNCTION("sf.IpAddress", "resolve", "fun(address: string): sf.IpAddress | nil");
     lua_glue::BindCallable(type_sf__IpAddress, "resolve",
         [lua](std::string address) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::IpAddress::resolve(address));
@@ -76,7 +76,7 @@ void bind_IpAddress(lua_glue::StateView lua) {
         docs[4]
     );
     LUASF_STUB_DOC(docs[5]);
-    LUASF_STUB_FUNCTION("sf.IpAddress", "fromString", "fun(address: string): sf.IpAddress|nil");
+    LUASF_STUB_FUNCTION("sf.IpAddress", "fromString", "fun(address: string): sf.IpAddress | nil");
     lua_glue::BindCallable(type_sf__IpAddress, "fromString",
         [lua](std::string address) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::IpAddress::fromString(address));
@@ -132,7 +132,7 @@ void bind_IpAddress(lua_glue::StateView lua) {
         docs[11]
     );
     LUASF_STUB_DOC(docs[12]);
-    LUASF_STUB_FUNCTION("sf.IpAddress", "getLocalAddress", "fun(type?: sf.IpAddress.Type): sf.IpAddress|nil");
+    LUASF_STUB_FUNCTION("sf.IpAddress", "getLocalAddress", "fun(type?: sf.IpAddress.Type): sf.IpAddress | nil");
     lua_glue::BindCallable(type_sf__IpAddress, "getLocalAddress",
         [lua](sf::IpAddress::Type type) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::IpAddress::getLocalAddress(type));
@@ -144,7 +144,7 @@ void bind_IpAddress(lua_glue::StateView lua) {
         docs[12]
     );
     LUASF_STUB_DOC(docs[13]);
-    LUASF_STUB_FUNCTION("sf.IpAddress", "getPublicAddress", "fun(timeout?: sf.Time, type?: sf.IpAddress.Type|nil, secure?: boolean): sf.IpAddress|nil");
+    LUASF_STUB_FUNCTION("sf.IpAddress", "getPublicAddress", "fun(timeout?: sf.Time, type?: sf.IpAddress.Type | nil, secure?: boolean): sf.IpAddress | nil");
     lua_glue::BindCallable(type_sf__IpAddress, "getPublicAddress",
         [lua](sf::Time timeout, lua_glue::Object type, bool secure) -> lua_glue::Object {
             auto type_optional = lua_sf::optional_from_object<sf::IpAddress::Type>(type);

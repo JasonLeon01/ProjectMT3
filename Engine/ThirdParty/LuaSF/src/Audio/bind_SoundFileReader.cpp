@@ -32,7 +32,7 @@ void bind_SoundFileReader(lua_glue::StateView lua) {
     LUASF_STUB_CLASS("sf.SoundFileReader");
     // sf::SoundFileReader is abstract; constructor binding is omitted.
     LUASF_STUB_DOC(docs[1]);
-    LUASF_STUB_FUNCTION("sf.SoundFileReader", "open", "fun(self: sf.SoundFileReader, stream: sf.InputStream): sf.SoundFileReader.Info|nil");
+    LUASF_STUB_FUNCTION("sf.SoundFileReader", "open", "fun(self: sf.SoundFileReader, stream: sf.InputStream): sf.SoundFileReader.Info | nil");
     lua_glue::BindCallable(type_sf__SoundFileReader, "open",
         [lua](sf::SoundFileReader& self, sf::InputStream& stream) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.open(stream));

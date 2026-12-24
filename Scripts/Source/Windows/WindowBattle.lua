@@ -128,7 +128,7 @@ local function createState(actor, player)
         frost = SpecialAbilities.GetMagnitude(abilitySystem, Special.Frost) ~= nil,
         burnHits = 0,
         frozenTurns = 0,
-        hitCount = math.max(1, SpecialAbilities.GetMagnitude(abilitySystem, Special.MultiHit) or 1)
+        hitCount = math.max(1, SpecialAbilities.GetMagnitude(abilitySystem, Special.MultiHit) or 1),
     }
 end
 
@@ -142,16 +142,16 @@ function Controller:init(scene)
             kind = Engine.ActionKind.JoystickAxis,
             code = sf.Joystick.Axis.PovX,
             threshold = -50,
-            comparison = Engine.AxisComparison.Less
-        })
+            comparison = Engine.AxisComparison.Less,
+        }),
     }
     self._defenseSkillKeys = {
         Engine.InputActionKey.new({
             kind = Engine.ActionKind.JoystickAxis,
             code = sf.Joystick.Axis.PovX,
             threshold = 50,
-            comparison = Engine.AxisComparison.Greater
-        })
+            comparison = Engine.AxisComparison.Greater,
+        }),
     }
     self._criticalSelected = false
     self._attackSkillSelected = false
@@ -168,23 +168,18 @@ function Controller:bind()
     for _, side in ipairs({ "Player", "Enemy" }) do
         self._fatigueColours[side] = self.ui.controls[side .. "FATIGUEValue"]:getColour():copy()
     end
-    local critical = self:bindCallback(Controller.requestCritical)
-    local attackSkill = self:bindCallback(Controller.requestAttackSkill)
-    local defenseSkill = self:bindCallback(Controller.requestDefenseSkill)
-    local retreat = self:bindCallback(Controller.requestRetreat)
-    for name, action in pairs({
-        AttackSkillButton = attackSkill,
-        CriticalButton = critical,
-        DefenseSkillButton = defenseSkill,
-        RetreatButton = retreat
+    for name, method in pairs({
+        AttackSkillButton = Controller.requestAttackSkill,
+        CriticalButton = Controller.requestCritical,
+        DefenseSkillButton = Controller.requestDefenseSkill,
+        RetreatButton = Controller.requestRetreat,
     }) do
-        local button = self.ui.controls[name]
-        ---@cast button Engine.Button
-        self._actionButtonColours[name] = button:getColour():copy()
-        button:setCanReceiveFocus(false)
-        button:addClickCallback(action)
-        button:addConfirmCallback(action)
-        button:addKeyDownCallback(self:bindCallback(Controller.onKeyDown))
+        local action = self:bindCallback(method)
+        self._actionButtonColours[name] = self.ui.controls[name]:getColour():copy()
+        self.ui.controls[name]:setCanReceiveFocus(false)
+        self.ui.controls[name]:addClickCallback(action)
+        self.ui.controls[name]:addConfirmCallback(action)
+        self.ui.controls[name]:addKeyDownCallback(self:bindCallback(Controller.onKeyDown))
     end
     local touchPosition = self.ui.controls["RetreatTouchArea"]:getPosition()
         - self.ui.controls["RetreatButtonArea"]:getPosition()
@@ -328,7 +323,7 @@ end
 function Controller:refreshAttributeDelta(side, state, field)
     local delta = state[field] - state["initial" .. field]
     local name = side .. field .. "Delta"
-    local label = self.ui.controls[name]
+    local label = assert(self.ui.controls[name])
     ---@cast label Engine.PlainText
     label:setVisible(delta ~= 0)
     label:setColour(delta > 0 and sf.Color.Green or sf.Color.Red)
@@ -339,8 +334,8 @@ end
 function Controller:layoutAttributeDeltas()
     for _, side in ipairs({ "Player", "Enemy" }) do
         for _, field in ipairs({ "ATK", "DEF" }) do
-            local value = self.ui.controls[side .. field .. "Value"]
-            local label = self.ui.controls[side .. field .. "Delta"]
+            local value = assert(self.ui.controls[side .. field .. "Value"])
+            local label = assert(self.ui.controls[side .. field .. "Delta"])
             ---@cast value Engine.PlainText
             ---@cast label Engine.PlainText
             local bounds = value:getGlobalBounds()
@@ -402,16 +397,19 @@ function Controller:applyExternalDamage(player, damage)
     return state.HP
 end
 
+---@param generation integer
+---@param action     fun()
+local function battleAction(generation, action)
+    ---@param controller Source.Windows.WindowBattle.Controller
+    return function (controller)
+        if controller._running and controller._generation == generation then
+            action()
+        end
+    end
+end
+
 function Controller:schedule(delay, action)
-    local generation = self._generation
-    self._scene:addTimer(
-        delay,
-        self:bindCallback(function (controller)
-            if controller._running and controller._generation == generation then
-                action()
-            end
-        end)
-    )
+    self._scene:addTimer(delay, self:bindCallback(battleAction(self._generation, action)))
 end
 
 ---@diagnostic disable-next-line: unused, Shared Controller action calculation.
@@ -524,12 +522,10 @@ function Controller:beginTurn(playerTurn, remainingHits)
         self:finish("retreat")
         return
     end
-    local player = self._player
-    local enemy = self._enemy
-    if player == nil or enemy == nil then
+    if self._player == nil or self._enemy == nil then
         return
     end
-    local attacker = playerTurn and player or enemy
+    local attacker = playerTurn and self._player or self._enemy
     if remainingHits == nil and attacker.frozenTurns > 0 then
         attacker.frozenTurns = attacker.frozenTurns - 1
         self:schedule(Battle.attackInterval + Battle.attackExtraDelay, function ()
@@ -537,7 +533,7 @@ function Controller:beginTurn(playerTurn, remainingHits)
         end)
         return
     end
-    local defender = playerTurn and enemy or player
+    local defender = playerTurn and self._enemy or self._player
     local hits = playerTurn and 1 or (remainingHits or attacker.hitCount)
     local attackSkill = false
     local critical = false
@@ -775,9 +771,7 @@ function Controller:refreshActionButton(name, selected, enabled)
 end
 
 function Controller:refreshCritical()
-    local player = self._player
-    local enemy = self._enemy
-    if not self._running or self._retreatRequested or player == nil or enemy == nil then
+    if not self._running or self._retreatRequested or self._player == nil or self._enemy == nil then
         self:refreshActionButton("CriticalButton", false, false)
         self:refreshActionButton("AttackSkillButton", false, false)
         self:refreshActionButton("DefenseSkillButton", false, false)
@@ -785,15 +779,16 @@ function Controller:refreshCritical()
         return
     end
     self:refreshActionButton(
-        "CriticalButton", self._criticalSelected, not self._criticalSelected and self:canCritical(player, enemy)
+        "CriticalButton", self._criticalSelected,
+        not self._criticalSelected and self:canCritical(self._player, self._enemy)
     )
     self:refreshActionButton(
         "AttackSkillButton", self._attackSkillSelected,
-        not self._attackSkillSelected and self:canAttackSkill(player, enemy)
+        not self._attackSkillSelected and self:canAttackSkill(self._player, self._enemy)
     )
     self:refreshActionButton(
         "DefenseSkillButton", self._defenseSkillSelected,
-        not self._defenseSkillSelected and self:canDefenseSkill(player)
+        not self._defenseSkillSelected and self:canDefenseSkill(self._player)
     )
     self.ui.controls["RetreatButton"]:setActive(true)
 end
@@ -802,7 +797,7 @@ function Controller:refreshBreath(side, state)
     local unit = math.floor(state.breathLimit / 6)
     local fraction = state.isPlayer and (unit > 0 and state.breath % unit / unit or 0)
         or (state.breathLimit > 0 and state.breath / state.breathLimit or 0)
-    local bar = self.ui.controls[side .. "BreathBar"]
+    local bar = assert(self.ui.controls[side .. "BreathBar"])
     ---@cast bar Engine.ProgressBar
     bar:setProgress(fraction)
     if state.isPlayer then
@@ -849,15 +844,21 @@ function Controller:playBreathAnimation()
     self:schedule(1.2, function () self:playBreathAnimation() end)
 end
 
-function Controller:finish(result)
-    local callback = self._onFinished
-    local player = assert(self._player)
+---@param controller Source.Windows.WindowBattle.Controller
+---@param result     Source.Windows.WindowBattle.Result
+---@param callback   Source.Windows.WindowBattle.Finished | nil
+---@param player     Source.Windows.WindowBattle.BattlerState
+local function finishBattle(controller, result, callback, player)
     local hp, breath, addedStates = player.HP, player.breath, player.addedStates
     if result == "retreat" then
         GlobalCore.AudioManager.playSound(GameSystem.GetCancelSE())
     end
-    self:cancel()
+    controller:cancel()
     if callback ~= nil then callback(result, hp, breath, addedStates) end
+end
+
+function Controller:finish(result)
+    finishBattle(self, result, self._onFinished, assert(self._player))
 end
 
 function Controller:cancel()

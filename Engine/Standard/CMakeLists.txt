@@ -25,6 +25,9 @@ else()
         src/Core/Compression.cpp
         src/Core/DataFile.cpp
         src/Core/EncryptedPayload.cpp
+        src/Core/FileAccess.cpp
+        src/Core/FileLock.cpp
+        src/Core/FileOperations.cpp
         src/Core/FileWorkers.cpp
         src/Core/Math.cpp
         src/Core/ReadOnlyFileProvider.cpp
@@ -58,6 +61,11 @@ target_include_directories(LudorkStandard
 target_link_libraries(LudorkStandard PRIVATE Threads::Threads zlibstatic utf8proc)
 if(EMSCRIPTEN)
     set(ludork_task_js "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/WebBackgroundTask.js")
+    if(LUDORK_ENABLE_H5MOTA_API)
+        set(ludork_h5mota_js "${CMAKE_CURRENT_SOURCE_DIR}/src/Bindings/H5Mota.js")
+        target_link_options(LudorkStandard INTERFACE "SHELL:--pre-js \"${ludork_h5mota_js}\"")
+        set_property(TARGET LudorkStandard APPEND PROPERTY INTERFACE_LINK_DEPENDS "${ludork_h5mota_js}")
+    endif()
     target_link_options(LudorkStandard INTERFACE
         "SHELL:--js-library \"${ludork_task_js}\""
         "-sJSPI_EXPORTS=ludorkBackgroundTaskEntry")

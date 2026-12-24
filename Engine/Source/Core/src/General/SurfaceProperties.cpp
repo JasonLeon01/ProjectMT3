@@ -1,5 +1,6 @@
 #include <General/SurfaceProperties.hpp>
-#include <Runtime/RuntimeDataReader.hpp>
+#include <LudorkGenerated/UiLimits.hpp>
+#include <Runtime/StructuredArchive.hpp>
 
 #include <algorithm>
 #include <array>
@@ -8,18 +9,18 @@
 
 namespace {
 
+namespace limits = ludork::engine::ui_limits;
+
 struct Field {
-    const char* name;
+    limits::Range range;
     float SurfaceProperties::* member;
-    float minimum;
-    float maximum;
 };
 
 constexpr std::array fields{
-    Field{"hue", &SurfaceProperties::hue, -360.0f, 360.0f},
-    Field{"opacity", &SurfaceProperties::opacity, 0.0f, 1.0f},
-    Field{"lightBlock", &SurfaceProperties::lightBlock, 0.0f, 1.0f},
-    Field{"lightingWeight", &SurfaceProperties::lightingWeight, 0.0f, 1.0f}};
+    Field{limits::hue, &SurfaceProperties::hue},
+    Field{limits::opacity, &SurfaceProperties::opacity},
+    Field{limits::lightBlock, &SurfaceProperties::lightBlock},
+    Field{limits::lightingWeight, &SurfaceProperties::lightingWeight}};
 
 }  // namespace
 
@@ -58,10 +59,11 @@ void SurfaceProperties::setLightingWeight(float value) {
 void SurfaceProperties::validate() const {
     for (const Field& field : fields) {
         const float value = this->*field.member;
-        if (!std::isfinite(value) || value < field.minimum ||
-            value > field.maximum) {
+        if (!std::isfinite(value) || value < field.range.minimum ||
+            value > field.range.maximum) {
             throw std::invalid_argument(
-                std::string("Surface property outside range: ") + field.name);
+                std::string("Surface property outside range: ") +
+                field.range.name.data());
         }
     }
 }
@@ -81,12 +83,11 @@ RuntimeData::Map SurfaceProperties::asDict() const {
     validate();
     RuntimeData::Map values;
     constexpr SurfaceProperties defaults;
+    const ludork::runtime::StructuredArchive::Writer writer(
+        values, "SurfaceProperties");
     for (const Field& field : fields) {
-        if (this->*field.member != defaults.*field.member) {
-            values.emplace(
-                field.name,
-                RuntimeData(static_cast<double>(this->*field.member)));
-        }
+        writer.defaulted(field.range.name.data(), this->*field.member,
+                         defaults.*field.member);
     }
     return values;
 }
@@ -97,13 +98,13 @@ SurfaceProperties SurfaceProperties::fromData(const RuntimeData::Map& data) {
         const auto field =
             std::find_if(fields.begin(), fields.end(),
                          [&fieldName = name](const Field& candidate) {
-                             return fieldName == candidate.name;
+                             return fieldName == candidate.range.name;
                          });
         if (field == fields.end()) {
             throw std::invalid_argument("Unknown surface property: " + name);
         }
         result.*field->member =
-            ludork::runtime::value_reader::requireFloat(value, name);
+            ludork::runtime::StructuredArchive::read<float>(value, name);
     }
     result.validate();
     return result;

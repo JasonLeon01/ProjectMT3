@@ -6,7 +6,7 @@
 
 #include <Runtime/AssetInputStream.hpp>
 #include <Runtime/AssetStore.hpp>
-#include <Runtime/RuntimeDataReader.hpp>
+#include <Runtime/StructuredArchive.hpp>
 #include <SFML/Graphics/Image.hpp>
 #include <Runtime/Graphics/ShaderCache.hpp>
 #include <SFML/Graphics/RHI/Device.hpp>
@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <map>
 #include <stdexcept>
 #include <utility>
 
@@ -24,6 +25,29 @@ bool equalsVec4(const sf::Glsl::Vec4& left, const sf::Glsl::Vec4& right) {
     return left.x == right.x && left.y == right.y && left.z == right.z &&
            left.w == right.w;
 }
+
+#ifdef __EMSCRIPTEN__
+std::shared_ptr<std::uint64_t> sharedUniformRevision(
+    const std::shared_ptr<sf::rhi::ShaderProgram>& shader) {
+    static std::map<std::weak_ptr<sf::rhi::ShaderProgram>,
+                    std::weak_ptr<std::uint64_t>, std::owner_less<>>
+        revisions;
+    static std::size_t registrations = 0;
+    if (++registrations == 64) {
+        std::erase_if(revisions, [](const auto& entry) {
+            return entry.second.expired();
+        });
+        registrations = 0;
+    }
+    auto& entry = revisions[shader];
+    auto revision = entry.lock();
+    if (!revision) {
+        revision = std::make_shared<std::uint64_t>(0);
+        entry = revision;
+    }
+    return revision;
+}
+#endif
 
 }  // namespace
 
@@ -61,8 +85,18 @@ std::shared_ptr<sf::Shader> MaterialProgramCache::bind(
     const MaterialResource& material, const RuntimeData::Map& parameters,
     MaterialCompiler::Pass pass, const Context& context) {
     Impl::Program& program = impl_->program(material, pass);
+#ifdef __EMSCRIPTEN__
+    if (program.uniformRevision != *program.sharedUniformRevision) {
+        program.contextState.initialized = false;
+    }
+    // Invalidate all wrappers before writing. Only a complete bind is reusable.
+    const std::uint64_t revision = ++*program.sharedUniformRevision;
+#endif
     impl_->parameters(program, material, parameters);
     impl_->context(program, context);
+#ifdef __EMSCRIPTEN__
+    program.uniformRevision = revision;
+#endif
     ++impl_->bindCount;
     return program.shader;
 }
@@ -117,8 +151,10 @@ MaterialProgramCache::Impl::Program& MaterialProgramCache::Impl::program(
         // Share the compiled program, but keep scene texture bindings local.
         const auto prepared =
             ludork::runtime::graphics::ShaderCache::load(input);
+        auto shader = sf::rhi::getShader(*prepared);
+        value.sharedUniformRevision = sharedUniformRevision(shader);
         value.shader = std::make_shared<sf::Shader>();
-        sf::rhi::setShader(*value.shader, sf::rhi::getShader(*prepared));
+        sf::rhi::setShader(*value.shader, std::move(shader));
 #else
         value.shader =
             ludork::runtime::graphics::ShaderCache::instantiate(input);
@@ -223,17 +259,14 @@ std::shared_ptr<sf::Texture> MaterialProgramCache::Impl::texture(
 void MaterialProgramCache::Impl::parameters(Program& program,
                                             const MaterialResource& material,
                                             const RuntimeData::Map& overrides) {
+    using ludork::runtime::StructuredArchive;
     const bool hasOverrides = !overrides.empty();
     RuntimeData::Map resolvedMaterial;
     if (hasOverrides) {
         resolvedMaterial = material.resolveParameters(overrides);
     }
     const auto& materialParams = material.parameters();
-#ifdef __EMSCRIPTEN__
-    constexpr bool useCache = false;
-#else
-    constexpr bool useCache = true;
-#endif
+    const bool useCache = program.contextState.initialized;
     for (CachedParameter& cached : program.cachedParameters) {
         const MaterialCompiler::Uniform& uniform = cached.uniform;
         const RuntimeData& value =
@@ -248,15 +281,16 @@ void MaterialProgramCache::Impl::parameters(Program& program,
                 cached.cachedValue = next;
             }
         } else if (uniform.type == schema::value_type::Boolean) {
-            const bool v = *value.getIf<bool>();
+            const bool v =
+                StructuredArchive::read<bool>(value, uniform.parameter);
             const CachedParameter::Value next = v;
             if (!useCache || !equalsCachedValue(cached.cachedValue, next)) {
                 program.shader->setUniform(uniform.name, v);
                 cached.cachedValue = next;
             }
         } else if (uniform.type == schema::value_type::Float) {
-            const float v = ludork::runtime::value_reader::requireFloat(
-                value, uniform.parameter);
+            const float v =
+                StructuredArchive::read<float>(value, uniform.parameter);
             const CachedParameter::Value next = v;
             if (!useCache || !equalsCachedValue(cached.cachedValue, next)) {
                 program.shader->setUniform(uniform.name, v);
@@ -268,7 +302,7 @@ void MaterialProgramCache::Impl::parameters(Program& program,
             float values[4]{};
             for (std::size_t component = 0; component < array.size();
                  ++component) {
-                values[component] = ludork::runtime::value_reader::requireFloat(
+                values[component] = StructuredArchive::read<float>(
                     array[component], uniform.parameter);
             }
             if (array.size() == 2) {
@@ -326,11 +360,7 @@ void MaterialProgramCache::Impl::context(Program& program,
     const ActiveContextUniforms& active = program.activeContext;
     ContextState& state = program.contextState;
     sf::Shader& shader = *program.shader;
-#ifdef __EMSCRIPTEN__
-    const bool force = true;
-#else
     const bool force = !state.initialized;
-#endif
     if (active.texture && force) {
         shader.setUniform("u_texture", sf::Shader::CurrentTexture);
     }
@@ -403,7 +433,7 @@ void MaterialProgramCache::Impl::context(Program& program,
         bindTransform("u_worldTransform", context.worldTransform,
                       state.worldTransform);
     }
-    if (active.worldToLightUV && context.lighting) {
+    if (active.worldToLightUV && (context.lighting || force)) {
         bindTransform("u_worldToLightUV", context.worldToLightUV,
                       state.worldToLightUV);
     }

@@ -84,7 +84,7 @@ void bind_TcpSocket(lua_glue::StateView lua) {
         docs[4]
     );
     LUASF_STUB_DOC(docs[5]);
-    LUASF_STUB_FUNCTION("sf.TcpSocket", "getRemoteAddress", "fun(self: sf.TcpSocket): sf.IpAddress|nil");
+    LUASF_STUB_FUNCTION("sf.TcpSocket", "getRemoteAddress", "fun(self: sf.TcpSocket): sf.IpAddress | nil");
     lua_glue::BindCallable(type_sf__TcpSocket, "getRemoteAddress",
         [lua](const sf::TcpSocket& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.getRemoteAddress());
@@ -169,7 +169,7 @@ void bind_TcpSocket(lua_glue::StateView lua) {
         docs[13]
     );
     LUASF_STUB_DOC(docs[15]);
-    LUASF_STUB_FUNCTION("sf.TcpSocket", "getCurrentCiphersuiteName", "fun(self: sf.TcpSocket): string|nil");
+    LUASF_STUB_FUNCTION("sf.TcpSocket", "getCurrentCiphersuiteName", "fun(self: sf.TcpSocket): string | nil");
     lua_glue::BindCallable(type_sf__TcpSocket, "getCurrentCiphersuiteName",
         [lua](const sf::TcpSocket& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.getCurrentCiphersuiteName());

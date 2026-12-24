@@ -46,8 +46,9 @@ if [ -n "${LUDORK_TOOLS_DIR:-}" ]; then
     fi
 else
     DEVELOPMENT_ROOT=$(CDPATH= cd -- "$PROJECT_DIR/.." && pwd)
-    if [ -x "$DEVELOPMENT_ROOT/.tools/Toolchain/ludork-build" ]; then
-        TOOLCHAIN_DIRECTORY="$DEVELOPMENT_ROOT/.tools/Toolchain"
+    use_tools_dir "$DEVELOPMENT_ROOT/Ludork/.tools"
+    if [ -z "$TOOLCHAIN_DIRECTORY" ]; then
+        use_tools_dir "$DEVELOPMENT_ROOT/.tools"
     fi
     if [ -z "$TOOLCHAIN_DIRECTORY" ]; then
         use_tools_dir "/Applications/Ludork.app/Contents/Resources/BuildTools"

@@ -36,7 +36,7 @@ void bind_GraphicsBackend(lua_glue::StateView lua) {
         {"Metal", sf::GraphicsBackend::Metal}
     });
     LUASF_STUB_DOC(docs[0]);
-    LUASF_STUB_FUNCTION("sf", "setGraphicsBackend", "fun(backend: sf.GraphicsBackend, settings?: nil|sf.OpenGLSettings|sf.OpenGLESSettings|sf.VulkanSettings|sf.DirectXSettings|sf.MetalSettings): boolean");
+    LUASF_STUB_FUNCTION("sf", "setGraphicsBackend", "fun(backend: sf.GraphicsBackend, settings?: nil | sf.OpenGLSettings | sf.OpenGLESSettings | sf.VulkanSettings | sf.DirectXSettings | sf.MetalSettings): boolean");
     lua_glue::BindCallable(sf, "setGraphicsBackend",
         [](sf::GraphicsBackend backend, const std::variant<std::monostate, sf::OpenGLSettings, sf::OpenGLESSettings, sf::VulkanSettings, sf::DirectXSettings, sf::MetalSettings>& settings) -> bool {
             return sf::setGraphicsBackend(backend, settings);
@@ -65,7 +65,7 @@ void bind_GraphicsBackend(lua_glue::StateView lua) {
         docs[2]
     );
     LUASF_STUB_DOC(docs[3]);
-    LUASF_STUB_FUNCTION("sf", "getPipelineCacheData", "fun(): integer[]|nil");
+    LUASF_STUB_FUNCTION("sf", "getPipelineCacheData", "fun(): integer[] | nil");
     lua_glue::BindCallable(sf, "getPipelineCacheData",
         [lua]() -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::getPipelineCacheData());

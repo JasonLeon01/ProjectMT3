@@ -71,7 +71,7 @@ void bind_Http(lua_glue::StateView lua) {
     LUASF_STUB_CLASS("sf.Http");
     LUASF_STUB_DOC(docs[1]);
     LUASF_STUB_FUNCTION("sf.Http", "new", "fun(): sf.Http");
-    LUASF_STUB_OVERLOAD("sf.Http", "new", "fun(host: string, port?: integer, addressType?: sf.IpAddress.Type|nil): sf.Http");
+    LUASF_STUB_OVERLOAD("sf.Http", "new", "fun(host: string, port?: integer, addressType?: sf.IpAddress.Type | nil): sf.Http");
     lua_glue::BindCallable(type_sf__Http, "new",
         []() {
             return lua_sf::makeLuaSharedObject<sf::Http>();
@@ -94,7 +94,7 @@ void bind_Http(lua_glue::StateView lua) {
         docs[2]
     );
     LUASF_STUB_DOC(docs[3]);
-    LUASF_STUB_FUNCTION("sf.Http", "setHost", "fun(self: sf.Http, host: string, port?: integer, addressType?: sf.IpAddress.Type|nil): boolean");
+    LUASF_STUB_FUNCTION("sf.Http", "setHost", "fun(self: sf.Http, host: string, port?: integer, addressType?: sf.IpAddress.Type | nil): boolean");
     lua_glue::BindCallable(type_sf__Http, "setHost",
         [](sf::Http& self, std::string host, lua_sf::LuaIntegral<unsigned short> port, lua_glue::Object addressType) -> bool {
             auto addressType_optional = lua_sf::optional_from_object<sf::IpAddress::Type>(addressType);

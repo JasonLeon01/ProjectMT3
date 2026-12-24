@@ -28,7 +28,7 @@ void bind_InputStream(lua_glue::StateView lua) {
     LUASF_STUB_CLASS("sf.InputStream");
     // sf::InputStream is abstract; constructor binding is omitted.
     LUASF_STUB_DOC(docs[1]);
-    LUASF_STUB_FUNCTION("sf.InputStream", "read", "fun(self: sf.InputStream, size: integer): integer|nil, any");
+    LUASF_STUB_FUNCTION("sf.InputStream", "read", "fun(self: sf.InputStream, size: integer): integer | nil, any");
     lua_glue::BindCallable(type_sf__InputStream, "read",
         [lua](sf::InputStream& self, std::size_t size) {
             std::vector<std::byte> data_buffer(size);
@@ -48,7 +48,7 @@ void bind_InputStream(lua_glue::StateView lua) {
         docs[1]
     );
     LUASF_STUB_DOC(docs[2]);
-    LUASF_STUB_FUNCTION("sf.InputStream", "seek", "fun(self: sf.InputStream, position: integer): integer|nil");
+    LUASF_STUB_FUNCTION("sf.InputStream", "seek", "fun(self: sf.InputStream, position: integer): integer | nil");
     lua_glue::BindCallable(type_sf__InputStream, "seek",
         [lua](sf::InputStream& self, lua_sf::LuaIntegral<std::size_t> position) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.seek(position.value()));
@@ -56,7 +56,7 @@ void bind_InputStream(lua_glue::StateView lua) {
         docs[2]
     );
     LUASF_STUB_DOC(docs[3]);
-    LUASF_STUB_FUNCTION("sf.InputStream", "tell", "fun(self: sf.InputStream): integer|nil");
+    LUASF_STUB_FUNCTION("sf.InputStream", "tell", "fun(self: sf.InputStream): integer | nil");
     lua_glue::BindCallable(type_sf__InputStream, "tell",
         [lua](sf::InputStream& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.tell());
@@ -64,7 +64,7 @@ void bind_InputStream(lua_glue::StateView lua) {
         docs[3]
     );
     LUASF_STUB_DOC(docs[4]);
-    LUASF_STUB_FUNCTION("sf.InputStream", "getSize", "fun(self: sf.InputStream): integer|nil");
+    LUASF_STUB_FUNCTION("sf.InputStream", "getSize", "fun(self: sf.InputStream): integer | nil");
     lua_glue::BindCallable(type_sf__InputStream, "getSize",
         [lua](sf::InputStream& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.getSize());

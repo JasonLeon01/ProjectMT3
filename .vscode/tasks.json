@@ -29,6 +29,7 @@
                 "-B",
                 "${workspaceFolder}/build",
                 "-DCMAKE_BUILD_TYPE=Debug",
+                "-DLUDORK_TOOLCHAIN_DIRECTORY=${workspaceFolder}/../Ludork/.tools/Toolchain",
                 "-DCMAKE_OSX_ARCHITECTURES=arm64",
                 "-DCMAKE_OSX_DEPLOYMENT_TARGET=13.3"
             ],

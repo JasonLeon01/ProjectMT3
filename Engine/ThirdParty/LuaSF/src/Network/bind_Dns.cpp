@@ -114,7 +114,7 @@ void bind_Dns(lua_glue::StateView lua) {
         }
     );
     LUASF_STUB_DOC(docs[8]);
-    LUASF_STUB_FUNCTION("sf.Dns", "resolve", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time|nil): sf.IpAddress[]|nil");
+    LUASF_STUB_FUNCTION("sf.Dns", "resolve", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time | nil): sf.IpAddress[] | nil");
     lua_glue::BindCallable(sf_Dns, "resolve",
         [lua](std::string hostname, lua_glue::Table servers, lua_glue::Object timeout) -> lua_glue::Object {
             auto servers_vector = lua_sf::array_from_object<sf::IpAddress>(servers);
@@ -132,7 +132,7 @@ void bind_Dns(lua_glue::StateView lua) {
         docs[8]
     );
     LUASF_STUB_DOC(docs[9]);
-    LUASF_STUB_FUNCTION("sf.Dns", "queryNs", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time|nil): string[]");
+    LUASF_STUB_FUNCTION("sf.Dns", "queryNs", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time | nil): string[]");
     lua_glue::BindCallable(sf_Dns, "queryNs",
         [lua](std::string hostname, lua_glue::Table servers, lua_glue::Object timeout) -> lua_glue::Object {
             auto servers_vector = lua_sf::array_from_object<sf::IpAddress>(servers);
@@ -150,7 +150,7 @@ void bind_Dns(lua_glue::StateView lua) {
         docs[9]
     );
     LUASF_STUB_DOC(docs[10]);
-    LUASF_STUB_FUNCTION("sf.Dns", "queryMx", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time|nil): sf.Dns.MxRecord[]");
+    LUASF_STUB_FUNCTION("sf.Dns", "queryMx", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time | nil): sf.Dns.MxRecord[]");
     lua_glue::BindCallable(sf_Dns, "queryMx",
         [lua](std::string hostname, lua_glue::Table servers, lua_glue::Object timeout) -> lua_glue::Object {
             auto servers_vector = lua_sf::array_from_object<sf::IpAddress>(servers);
@@ -168,7 +168,7 @@ void bind_Dns(lua_glue::StateView lua) {
         docs[10]
     );
     LUASF_STUB_DOC(docs[11]);
-    LUASF_STUB_FUNCTION("sf.Dns", "querySrv", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time|nil): sf.Dns.SrvRecord[]");
+    LUASF_STUB_FUNCTION("sf.Dns", "querySrv", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time | nil): sf.Dns.SrvRecord[]");
     lua_glue::BindCallable(sf_Dns, "querySrv",
         [lua](std::string hostname, lua_glue::Table servers, lua_glue::Object timeout) -> lua_glue::Object {
             auto servers_vector = lua_sf::array_from_object<sf::IpAddress>(servers);
@@ -186,7 +186,7 @@ void bind_Dns(lua_glue::StateView lua) {
         docs[11]
     );
     LUASF_STUB_DOC(docs[12]);
-    LUASF_STUB_FUNCTION("sf.Dns", "queryTxt", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time|nil): string[][]");
+    LUASF_STUB_FUNCTION("sf.Dns", "queryTxt", "fun(hostname: string, servers?: sf.IpAddress[], timeout?: sf.Time | nil): string[][]");
     lua_glue::BindCallable(sf_Dns, "queryTxt",
         [lua](std::string hostname, lua_glue::Table servers, lua_glue::Object timeout) -> lua_glue::Object {
             auto servers_vector = lua_sf::array_from_object<sf::IpAddress>(servers);
@@ -204,7 +204,7 @@ void bind_Dns(lua_glue::StateView lua) {
         docs[12]
     );
     LUASF_STUB_DOC(docs[13]);
-    LUASF_STUB_FUNCTION("sf.Dns", "getPublicAddress", "fun(timeout?: sf.Time|nil, type?: sf.IpAddress.Type): sf.IpAddress|nil");
+    LUASF_STUB_FUNCTION("sf.Dns", "getPublicAddress", "fun(timeout?: sf.Time | nil, type?: sf.IpAddress.Type): sf.IpAddress | nil");
     lua_glue::BindCallable(sf_Dns, "getPublicAddress",
         [lua](lua_glue::Object timeout, sf::IpAddress::Type type) -> lua_glue::Object {
             auto timeout_optional = lua_sf::optional_from_object<sf::Time>(timeout);

@@ -212,286 +212,26 @@
   },
   "type": "material",
   "compiledContent": {
-    "vertex": [
-      "#version 150 core",
-      "in vec4 sf_Vertex;",
-      "in vec4 sf_Color;",
-      "in vec4 sf_MultiTexCoord0;",
-      "uniform mat4 sf_ModelViewProjectionMatrix;",
-      "uniform mat4 sf_TextureMatrix;",
-      "uniform mat4 u_worldTransform;",
-      "out vec2 v_texCoord;",
-      "out vec4 v_tint;",
-      "out vec2 v_localPosition;",
-      "out vec2 v_worldPosition;",
-      "out vec4 v_tileSample;",
-      "",
-      "uniform float u_time;",
-      "uniform vec2 u_textureSize;",
-      "uniform vec4 u_textureRect;",
-      "uniform float u_tile;",
-      "uniform float u_cellSize;",
-      "struct MaterialSurface {",
-      "    vec3 BaseColor;",
-      "    float Alpha;",
-      "    vec3 Emission;",
-      "    float LightingWeight;",
-      "    float LightBlock;",
-      "    float ReflectionStrength;",
-      "    bool ReflectionUpwards;",
-      "    vec2 VertexOffset;",
-      "};",
-      "vec3 hueShift(vec3 color, float degrees) {",
-      "    if (abs(degrees) < 0.0001) return color;",
-      "    vec4 K = vec4(0.0, -0.3333333333, 0.6666666667, -1.0);",
-      "    vec4 p = mix(vec4(color.bg, K.wz), vec4(color.gb, K.xy), step(color.b, color.g));",
-      "    vec4 q = mix(vec4(p.xyw, color.r), vec4(color.r, p.yzx), step(p.x, color.r));",
-      "    float d = q.x - min(q.w, q.y);",
-      "    vec3 hsv = vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 0.0000001)), d / (q.x + 0.0000001), q.x);",
-      "    hsv.x = fract(hsv.x + degrees / 360.0);",
-      "    vec3 rgb = abs(fract(hsv.xxx + vec3(0.0, 0.6666666667, 0.3333333333)) * 6.0 - 3.0);",
-      "    return hsv.z * mix(vec3(1.0), clamp(rgb - 1.0, 0.0, 1.0), hsv.y);",
-      "}",
-      "",
-      "void main() {",
-      "    v_texCoord = (sf_TextureMatrix * sf_MultiTexCoord0).xy;",
-      "    v_tileSample = vec4(sf_MultiTexCoord0.xy, sf_TextureMatrix[0][0], sf_TextureMatrix[1][1]);",
-      "    v_tint = sf_Color;",
-      "    v_localPosition = sf_Vertex.xy;",
-      "    v_worldPosition = (u_worldTransform * sf_Vertex).xy;",
-      "    MaterialSurface surface;",
-      "    surface.VertexOffset = vec2(0.0);",
-      "    surface.VertexOffset = clamp(surface.VertexOffset,-vec2(0.0,0.0),vec2(0.0,0.0));",
-      "",
-      "    vec4 position = sf_Vertex;",
-      "    position.xy += surface.VertexOffset;",
-      "    gl_Position = sf_ModelViewProjectionMatrix * position;",
-      "    v_worldPosition = (u_worldTransform * position).xy;",
-      "}",
-      ""
-    ],
-    "usesLocalPosition": false,
-    "analysis": {
-      "version": 2,
-      "instructions": [
-        {
-          "operation": 0,
-          "width": 2,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": [
-            0,
-            0
-          ]
-        },
-        {
-          "operation": 20,
-          "width": 2,
-          "parameter": "",
-          "inputs": [
-            0
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": [
-            0,
-            0
-          ]
-        },
-        {
-          "operation": 22,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 21,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 1,
-          "width": 1,
-          "parameter": "reflectionStrength",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 1,
-          "width": -1,
-          "parameter": "reflectionMask",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 4,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 4,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            6
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [
-            0
-          ],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 4,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 4,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            8
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [
-            3
-          ],
-          "constant": []
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            7,
-            9
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 12,
-          "width": 1,
-          "parameter": "",
-          "inputs": [
-            4,
-            10
-          ],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 1,
-          "width": 0,
-          "parameter": "reflectUpwards",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 3,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 1,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": false,
-          "channels": [],
-          "constant": []
-        },
-        {
-          "operation": 0,
-          "width": 3,
-          "parameter": "",
-          "inputs": [],
-          "time": false,
-          "zero": true,
-          "channels": [],
-          "constant": [
-            0,
-            0,
-            0
-          ]
-        }
-      ],
-      "outputs": [
-        13,
-        14,
-        15,
-        2,
-        3,
-        11,
-        12,
-        1
-      ]
-    },
     "uniforms": {
+      "transmission": [],
       "source": [],
       "color": [
         {
-          "name": "m_p0",
+          "type": "float",
           "parameter": "reflectionStrength",
-          "type": "float"
+          "name": "m_p0"
         },
         {
-          "name": "m_p2",
+          "type": "texture",
           "parameter": "reflectionMask",
-          "type": "texture"
+          "name": "m_p2"
         },
         {
-          "name": "m_p1",
+          "type": "bool",
           "parameter": "reflectUpwards",
-          "type": "bool"
+          "name": "m_p1"
         }
-      ],
-      "transmission": []
+      ]
     },
     "source": [
       "#version 150 core",
@@ -766,6 +506,208 @@
       "}",
       ""
     ],
+    "usesLocalPosition": false,
+    "analysis": {
+      "instructions": [
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 2,
+          "constant": [
+            0,
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 20,
+          "zero": false,
+          "inputs": [
+            0
+          ],
+          "width": 2,
+          "constant": [
+            0,
+            0
+          ],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 22,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 21,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "reflectionStrength",
+          "operation": 1,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "reflectionMask",
+          "operation": 1,
+          "zero": false,
+          "inputs": [],
+          "width": -1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 4,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [
+            0
+          ],
+          "parameter": "",
+          "operation": 4,
+          "zero": false,
+          "inputs": [
+            6
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 4,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [
+            3
+          ],
+          "parameter": "",
+          "operation": 4,
+          "zero": false,
+          "inputs": [
+            8
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            7,
+            9
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 12,
+          "zero": false,
+          "inputs": [
+            4,
+            10
+          ],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "reflectUpwards",
+          "operation": 1,
+          "zero": false,
+          "inputs": [],
+          "width": 0,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 3,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": false,
+          "inputs": [],
+          "width": 1,
+          "constant": [],
+          "time": false
+        },
+        {
+          "channels": [],
+          "parameter": "",
+          "operation": 0,
+          "zero": true,
+          "inputs": [],
+          "width": 3,
+          "constant": [
+            0,
+            0,
+            0
+          ],
+          "time": false
+        }
+      ],
+      "outputs": [
+        13,
+        14,
+        15,
+        2,
+        3,
+        11,
+        12,
+        1
+      ],
+      "version": 1
+    },
     "transmission": [
       "#version 150 core",
       "out vec4 fragmentColor;",
@@ -881,6 +823,64 @@
       "    float block = clamp(surface.LightBlock, 0.0, 1.0);",
       "    float weight = clamp(surface.LightingWeight, 0.0, 1.0);",
       "    fragmentColor = vec4(vec3(1.0 - alpha * block), 1.0);",
+      "}",
+      ""
+    ],
+    "vertex": [
+      "#version 150 core",
+      "in vec4 sf_Vertex;",
+      "in vec4 sf_Color;",
+      "in vec4 sf_MultiTexCoord0;",
+      "uniform mat4 sf_ModelViewProjectionMatrix;",
+      "uniform mat4 sf_TextureMatrix;",
+      "uniform mat4 u_worldTransform;",
+      "out vec2 v_texCoord;",
+      "out vec4 v_tint;",
+      "out vec2 v_localPosition;",
+      "out vec2 v_worldPosition;",
+      "out vec4 v_tileSample;",
+      "",
+      "uniform float u_time;",
+      "uniform vec2 u_textureSize;",
+      "uniform vec4 u_textureRect;",
+      "uniform float u_tile;",
+      "uniform float u_cellSize;",
+      "struct MaterialSurface {",
+      "    vec3 BaseColor;",
+      "    float Alpha;",
+      "    vec3 Emission;",
+      "    float LightingWeight;",
+      "    float LightBlock;",
+      "    float ReflectionStrength;",
+      "    bool ReflectionUpwards;",
+      "    vec2 VertexOffset;",
+      "};",
+      "vec3 hueShift(vec3 color, float degrees) {",
+      "    if (abs(degrees) < 0.0001) return color;",
+      "    vec4 K = vec4(0.0, -0.3333333333, 0.6666666667, -1.0);",
+      "    vec4 p = mix(vec4(color.bg, K.wz), vec4(color.gb, K.xy), step(color.b, color.g));",
+      "    vec4 q = mix(vec4(p.xyw, color.r), vec4(color.r, p.yzx), step(p.x, color.r));",
+      "    float d = q.x - min(q.w, q.y);",
+      "    vec3 hsv = vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 0.0000001)), d / (q.x + 0.0000001), q.x);",
+      "    hsv.x = fract(hsv.x + degrees / 360.0);",
+      "    vec3 rgb = abs(fract(hsv.xxx + vec3(0.0, 0.6666666667, 0.3333333333)) * 6.0 - 3.0);",
+      "    return hsv.z * mix(vec3(1.0), clamp(rgb - 1.0, 0.0, 1.0), hsv.y);",
+      "}",
+      "",
+      "void main() {",
+      "    v_texCoord = (sf_TextureMatrix * sf_MultiTexCoord0).xy;",
+      "    v_tileSample = vec4(sf_MultiTexCoord0.xy, sf_TextureMatrix[0][0], sf_TextureMatrix[1][1]);",
+      "    v_tint = sf_Color;",
+      "    v_localPosition = sf_Vertex.xy;",
+      "    v_worldPosition = (u_worldTransform * sf_Vertex).xy;",
+      "    MaterialSurface surface;",
+      "    surface.VertexOffset = vec2(0.0);",
+      "    surface.VertexOffset = clamp(surface.VertexOffset,-vec2(0.0,0.0),vec2(0.0,0.0));",
+      "",
+      "    vec4 position = sf_Vertex;",
+      "    position.xy += surface.VertexOffset;",
+      "    gl_Position = sf_ModelViewProjectionMatrix * position;",
+      "    v_worldPosition = (u_worldTransform * position).xy;",
       "}",
       ""
     ]

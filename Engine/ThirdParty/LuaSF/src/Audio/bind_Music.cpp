@@ -254,7 +254,7 @@ void bind_Music(lua_glue::StateView lua) {
         docs[20]
     );
     LUASF_STUB_DOC(docs[21]);
-    LUASF_STUB_FUNCTION("sf.Music", "setEffectProcessor", "fun(self: sf.Music, effectProcessor: sf.SoundSource.EffectProcessor|nil)");
+    LUASF_STUB_FUNCTION("sf.Music", "setEffectProcessor", "fun(self: sf.Music, effectProcessor: sf.SoundSource.EffectProcessor | nil)");
     lua_glue::BindCallable(type_sf__Music, "setEffectProcessor",
         [](sf::Music& self, lua_glue::Object effectProcessor) {
             static_cast<sf::SoundSource&>(self).setEffectProcessor(lua_sf::callback::from_object<sf::SoundSource::EffectProcessor, lua_sf::callback::InterleavedFloatTransformCodec>(effectProcessor, lua_sf::callback::CallbackOptions{"sf::SoundSource::setEffectProcessor.effectProcessor", true}));

@@ -67,7 +67,7 @@ void bind_PlaybackDevice(lua_glue::StateView lua) {
         docs[8]
     );
     LUASF_STUB_DOC(docs[9]);
-    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "getDefaultDevice", "fun(): string|nil");
+    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "getDefaultDevice", "fun(): string | nil");
     lua_glue::BindCallable(sf_PlaybackDevice, "getDefaultDevice",
         [lua]() -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::PlaybackDevice::getDefaultDevice());
@@ -99,7 +99,7 @@ void bind_PlaybackDevice(lua_glue::StateView lua) {
         docs[12]
     );
     LUASF_STUB_DOC(docs[13]);
-    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "getDevice", "fun(): string|nil");
+    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "getDevice", "fun(): string | nil");
     lua_glue::BindCallable(sf_PlaybackDevice, "getDevice",
         [lua]() -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::PlaybackDevice::getDevice());
@@ -107,7 +107,7 @@ void bind_PlaybackDevice(lua_glue::StateView lua) {
         docs[13]
     );
     LUASF_STUB_DOC(docs[14]);
-    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "getDeviceSampleRate", "fun(): integer|nil");
+    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "getDeviceSampleRate", "fun(): integer | nil");
     lua_glue::BindCallable(sf_PlaybackDevice, "getDeviceSampleRate",
         [lua]() -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, sf::PlaybackDevice::getDeviceSampleRate());
@@ -123,7 +123,7 @@ void bind_PlaybackDevice(lua_glue::StateView lua) {
         docs[15]
     );
     LUASF_STUB_DOC(docs[16]);
-    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "setNotificationCallback", "fun(callback: sf.PlaybackDevice.NotificationCallback|nil)");
+    LUASF_STUB_FUNCTION("sf.PlaybackDevice", "setNotificationCallback", "fun(callback: sf.PlaybackDevice.NotificationCallback | nil)");
     lua_glue::BindCallable(sf_PlaybackDevice, "setNotificationCallback",
         [](lua_glue::Object callback) {
             static const unsigned char callbackOwner{};

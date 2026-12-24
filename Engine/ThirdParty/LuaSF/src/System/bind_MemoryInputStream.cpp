@@ -45,7 +45,7 @@ void bind_MemoryInputStream(lua_glue::StateView lua) {
         docs[1]
     );
     LUASF_STUB_DOC(docs[2]);
-    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "read", "fun(self: sf.MemoryInputStream, size: integer): integer|nil, any");
+    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "read", "fun(self: sf.MemoryInputStream, size: integer): integer | nil, any");
     lua_glue::BindCallable(type_sf__MemoryInputStream, "read",
         [lua](sf::MemoryInputStream& self, std::size_t size) {
             std::vector<std::byte> data_buffer(size);
@@ -65,7 +65,7 @@ void bind_MemoryInputStream(lua_glue::StateView lua) {
         docs[2]
     );
     LUASF_STUB_DOC(docs[3]);
-    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "seek", "fun(self: sf.MemoryInputStream, position: integer): integer|nil");
+    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "seek", "fun(self: sf.MemoryInputStream, position: integer): integer | nil");
     lua_glue::BindCallable(type_sf__MemoryInputStream, "seek",
         [lua](sf::MemoryInputStream& self, lua_sf::LuaIntegral<std::size_t> position) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.seek(position.value()));
@@ -73,7 +73,7 @@ void bind_MemoryInputStream(lua_glue::StateView lua) {
         docs[3]
     );
     LUASF_STUB_DOC(docs[4]);
-    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "tell", "fun(self: sf.MemoryInputStream): integer|nil");
+    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "tell", "fun(self: sf.MemoryInputStream): integer | nil");
     lua_glue::BindCallable(type_sf__MemoryInputStream, "tell",
         [lua](sf::MemoryInputStream& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.tell());
@@ -81,7 +81,7 @@ void bind_MemoryInputStream(lua_glue::StateView lua) {
         docs[4]
     );
     LUASF_STUB_DOC(docs[5]);
-    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "getSize", "fun(self: sf.MemoryInputStream): integer|nil");
+    LUASF_STUB_FUNCTION("sf.MemoryInputStream", "getSize", "fun(self: sf.MemoryInputStream): integer | nil");
     lua_glue::BindCallable(type_sf__MemoryInputStream, "getSize",
         [lua](sf::MemoryInputStream& self) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.getSize());

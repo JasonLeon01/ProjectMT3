@@ -6,9 +6,12 @@
 #include <LudorkGenerated/LdPakFormatConstants.hpp>
 #include <LudorkGenerated/ResourceFileConstants.hpp>
 
+#include <Archive/MemoryReader.hpp>
+#include <Compression.hpp>
+#include <FileOperations.hpp>
+#include <FileAccess.hpp>
+#include <UnicodeText.hpp>
 #include <Utf8Path.hpp>
-
-#include <zlib.h>
 
 #include <algorithm>
 #include <array>
@@ -25,26 +28,6 @@ namespace format = ludork::generated::ldpak;
 
 namespace {
 
-std::uint16_t readU16(const std::uint8_t* value) {
-    return static_cast<std::uint16_t>(value[0]) |
-           static_cast<std::uint16_t>(value[1]) << 8U;
-}
-
-std::uint32_t readU32(const std::uint8_t* value) {
-    return static_cast<std::uint32_t>(value[0]) |
-           static_cast<std::uint32_t>(value[1]) << 8U |
-           static_cast<std::uint32_t>(value[2]) << 16U |
-           static_cast<std::uint32_t>(value[3]) << 24U;
-}
-
-std::uint64_t readU64(const std::uint8_t* value) {
-    std::uint64_t result = 0;
-    for (unsigned int index = 0; index < 8; ++index) {
-        result |= static_cast<std::uint64_t>(value[index]) << (index * 8U);
-    }
-    return result;
-}
-
 std::uint64_t alignArchiveOffset(std::uint64_t value) {
     if (value >
         std::numeric_limits<std::uint64_t>::max() - (format::Alignment - 1)) {
@@ -57,87 +40,9 @@ bool addOverflows(std::uint64_t left, std::uint64_t right) {
     return right > std::numeric_limits<std::uint64_t>::max() - left;
 }
 
-bool validUtf8(const std::string_view value) {
-    std::size_t index = 0;
-    while (index < value.size()) {
-        const unsigned char first = static_cast<unsigned char>(value[index++]);
-        if (first <= 0x7FU) {
-            if (first == 0) {
-                return false;
-            }
-            continue;
-        }
-        unsigned int trailing = 0;
-        std::uint32_t codePoint = 0;
-        std::uint32_t minimum = 0;
-        if ((first & 0xE0U) == 0xC0U) {
-            trailing = 1;
-            codePoint = first & 0x1FU;
-            minimum = 0x80U;
-        } else if ((first & 0xF0U) == 0xE0U) {
-            trailing = 2;
-            codePoint = first & 0x0FU;
-            minimum = 0x800U;
-        } else if ((first & 0xF8U) == 0xF0U) {
-            trailing = 3;
-            codePoint = first & 0x07U;
-            minimum = 0x10000U;
-        } else {
-            return false;
-        }
-        if (index + trailing > value.size()) {
-            return false;
-        }
-        for (unsigned int count = 0; count < trailing; ++count) {
-            const unsigned char next =
-                static_cast<unsigned char>(value[index++]);
-            if ((next & 0xC0U) != 0x80U) {
-                return false;
-            }
-            codePoint = (codePoint << 6U) | (next & 0x3FU);
-        }
-        if (codePoint < minimum || codePoint > 0x10FFFFU ||
-            (codePoint >= 0xD800U && codePoint <= 0xDFFFU)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-void validateSegment(const std::string_view segment,
-                     const std::string& source) {
-    if (segment.empty() || segment == "." || segment == ".." ||
-        segment.find('\\') != std::string_view::npos ||
-        segment.find('\0') != std::string_view::npos) {
-        throw std::runtime_error("Invalid LDPak path: " + source);
-    }
-}
-
-void validateRelativePath(const std::string_view value,
-                          const std::string& source) {
-    if (value.empty() || value.front() == '/' || value.back() == '/') {
-        throw std::runtime_error("Invalid LDPak path: " + source);
-    }
-    std::size_t start = 0;
-    while (start < value.size()) {
-        const std::size_t separator = value.find('/', start);
-        const std::size_t end =
-            separator == std::string_view::npos ? value.size() : separator;
-        validateSegment(value.substr(start, end - start), source);
-        if (separator == std::string_view::npos) {
-            break;
-        }
-        start = separator + 1;
-    }
-}
-
-void validateGroup(const std::string& group) {
-    validateSegment(group, group);
-    if (group.find('/') != std::string::npos ||
-        ludork::runtime::detail::asciiFold(group).ends_with(
-            ludork::generated::resources::PackageExtension)) {
-        throw std::runtime_error("Invalid LDPak group: " + group);
-    }
+bool validPathEncoding(std::string_view value) {
+    return value.find('\0') == std::string_view::npos &&
+           ludork::standard::unicode::isValidUtf8(value);
 }
 
 void readExact(std::ifstream& stream, void* target, std::size_t size,
@@ -175,19 +80,6 @@ void requireZeroRange(std::ifstream& stream, std::uint64_t offset,
     }
 }
 
-std::uint32_t bytesCrc(const std::vector<std::uint8_t>& value) {
-    uLong checksum = crc32(0L, Z_NULL, 0);
-    std::size_t position = 0;
-    while (position < value.size()) {
-        const std::size_t size = std::min<std::size_t>(
-            value.size() - position, std::numeric_limits<uInt>::max());
-        checksum =
-            crc32(checksum, value.data() + position, static_cast<uInt>(size));
-        position += size;
-    }
-    return static_cast<std::uint32_t>(checksum);
-}
-
 std::string parentPath(const std::string& value) {
     const std::size_t separator = value.rfind('/');
     return separator == std::string::npos ? std::string{}
@@ -200,12 +92,13 @@ namespace ludork::runtime::detail {
 
 LdPakArchive::LdPakArchive(const std::filesystem::path& path)
     : impl_(std::make_unique<Impl>()) {
-    std::error_code statusError;
-    const std::filesystem::file_status status =
-        std::filesystem::symlink_status(path, statusError);
-    if (statusError || !std::filesystem::is_regular_file(status) ||
-        ludork::runtime::detail::isLinkLike(path, status,
-                                            "Failed to inspect LDPak path")) {
+    const auto status =
+        standard::inspectFile(path, "Failed to inspect LDPak path");
+    if (std::filesystem::is_symlink(status)) {
+        throw std::runtime_error("LDPak must not be a filesystem link: " +
+                                 standard::pathToUtf8(path));
+    }
+    if (!std::filesystem::is_regular_file(status)) {
         throw std::runtime_error("LDPak file was not found: " +
                                  ludork::standard::pathToUtf8(path));
     }
@@ -228,22 +121,23 @@ LdPakArchive::LdPakArchive(const std::filesystem::path& path)
         throw std::runtime_error("Invalid LDPak magic: " +
                                  ludork::standard::pathToUtf8(path));
     }
+    const standard::MemoryReader headerReader(header);
     const std::uint16_t version =
-        readU16(header.data() + format::HeaderVersionOffset);
+        headerReader.readAt<std::uint16_t>(format::HeaderVersionOffset);
     const std::uint16_t flags =
-        readU16(header.data() + format::HeaderFlagsOffset);
+        headerReader.readAt<std::uint16_t>(format::HeaderFlagsOffset);
     const std::uint32_t groupLength =
-        readU32(header.data() + format::HeaderGroupLengthOffset);
+        headerReader.readAt<std::uint32_t>(format::HeaderGroupLengthOffset);
     const std::uint32_t entryCount =
-        readU32(header.data() + format::HeaderEntryCountOffset);
+        headerReader.readAt<std::uint32_t>(format::HeaderEntryCountOffset);
     const std::uint64_t indexOffset =
-        readU64(header.data() + format::HeaderIndexOffsetOffset);
+        headerReader.readAt<std::uint64_t>(format::HeaderIndexOffsetOffset);
     const std::uint64_t indexSize =
-        readU64(header.data() + format::HeaderIndexSizeOffset);
+        headerReader.readAt<std::uint64_t>(format::HeaderIndexSizeOffset);
     const std::uint32_t indexCrc =
-        readU32(header.data() + format::HeaderIndexCrcOffset);
+        headerReader.readAt<std::uint32_t>(format::HeaderIndexCrcOffset);
     const std::uint32_t reserved =
-        readU32(header.data() + format::HeaderReservedOffset);
+        headerReader.readAt<std::uint32_t>(format::HeaderReservedOffset);
     if (version != format::Version || flags != format::Flags || reserved != 0) {
         throw std::runtime_error("Unsupported LDPak header: " +
                                  ludork::standard::pathToUtf8(path));
@@ -254,10 +148,12 @@ LdPakArchive::LdPakArchive(const std::filesystem::path& path)
     }
     std::string group(groupLength, '\0');
     readExact(stream, group.data(), group.size(), "LDPak group name");
-    if (!validUtf8(group)) {
+    if (!validPathEncoding(group)) {
         throw std::runtime_error("LDPak group is not valid UTF-8");
     }
-    validateGroup(group);
+    if (!validResourceGroup(group)) {
+        throw std::runtime_error("Invalid LDPak group: " + group);
+    }
     const std::string expectedFilename =
         group + ludork::generated::resources::PackageExtension;
     if (ludork::standard::pathToUtf8(path.filename()) != expectedFilename) {
@@ -285,59 +181,52 @@ LdPakArchive::LdPakArchive(const std::filesystem::path& path)
     }
     std::vector<std::uint8_t> index(static_cast<std::size_t>(indexSize));
     readExact(stream, index.data(), index.size(), "LDPak index");
-    if (bytesCrc(index) != indexCrc) {
+    if (standard::crc32Bytes(index) != indexCrc) {
         throw std::runtime_error("LDPak index CRC mismatch: " + group);
     }
 
     std::vector<LdPakEntry> entries;
     entries.reserve(entryCount);
     std::unordered_set<std::string> directoryPaths;
-    std::unordered_map<std::string, std::string> foldedPaths;
-    std::size_t position = 0;
+    FoldedResourcePaths foldedPaths;
+    standard::MemoryReader reader(index, "LDPak index");
     std::string previousPath;
     for (std::uint32_t entryIndex = 0; entryIndex < entryCount; ++entryIndex) {
-        if (index.size() - position < format::EntrySize) {
+        if (reader.remaining() < format::EntrySize) {
             throw std::runtime_error("Truncated LDPak index entry");
         }
-        const std::uint8_t* entryHeader = index.data() + position;
+        const standard::MemoryReader entryHeader(
+            reader.readBytes(format::EntrySize));
         const std::uint32_t pathLength =
-            readU32(entryHeader + format::EntryPathLengthOffset);
+            entryHeader.readAt<std::uint32_t>(format::EntryPathLengthOffset);
         const std::uint32_t entryFlags =
-            readU32(entryHeader + format::EntryFlagsOffset);
+            entryHeader.readAt<std::uint32_t>(format::EntryFlagsOffset);
         const std::uint64_t dataOffset =
-            readU64(entryHeader + format::EntryDataOffsetOffset);
+            entryHeader.readAt<std::uint64_t>(format::EntryDataOffsetOffset);
         const std::uint64_t dataSize =
-            readU64(entryHeader + format::EntryDataSizeOffset);
+            entryHeader.readAt<std::uint64_t>(format::EntryDataSizeOffset);
         const std::uint64_t storedSize =
-            readU64(entryHeader + format::EntryStoredSizeOffset);
+            entryHeader.readAt<std::uint64_t>(format::EntryStoredSizeOffset);
         const std::uint32_t crc =
-            readU32(entryHeader + format::EntryDataCrcOffset);
+            entryHeader.readAt<std::uint32_t>(format::EntryDataCrcOffset);
         const std::uint32_t blockCount =
-            readU32(entryHeader + format::EntryBlockCountOffset);
-        position += format::EntrySize;
-        if (pathLength == 0 || pathLength > index.size() - position) {
+            entryHeader.readAt<std::uint32_t>(format::EntryBlockCountOffset);
+        if (pathLength == 0 || pathLength > reader.remaining()) {
             throw std::runtime_error("Invalid LDPak entry path length");
         }
-        std::string relative(
-            reinterpret_cast<const char*>(index.data() + position), pathLength);
-        position += pathLength;
-        if (!validUtf8(relative)) {
+        std::string relative = reader.readString(pathLength);
+        if (!validPathEncoding(relative)) {
             throw std::runtime_error("LDPak path is not valid UTF-8");
         }
-        validateRelativePath(relative, relative);
+        if (!validResourcePath(relative)) {
+            throw std::runtime_error("Invalid LDPak path: " + relative);
+        }
         if (!previousPath.empty() && previousPath >= relative) {
             throw std::runtime_error(
                 "LDPak index paths are not strictly sorted");
         }
         previousPath = relative;
-        const std::string folded = ludork::runtime::detail::asciiFold(relative);
-        const auto [foldedIterator, foldedInserted] =
-            foldedPaths.emplace(folded, relative);
-        if (!foldedInserted && foldedIterator->second != relative) {
-            throw std::runtime_error(
-                "LDPak paths differ only by case: " + foldedIterator->second +
-                " and " + relative);
-        }
+        registerResourcePath(foldedPaths, relative, "LDPak");
         if (entryFlags & ~format::DirectoryFlag) {
             throw std::runtime_error("Unsupported LDPak entry flags: " +
                                      relative);
@@ -360,7 +249,7 @@ LdPakArchive::LdPakArchive(const std::filesystem::path& path)
         const std::uint64_t expectedBlocks =
             dataSize / format::BlockSize + (dataSize % format::BlockSize != 0);
         if (blockCount != expectedBlocks ||
-            blockCount > (index.size() - position) / format::BlockHeaderSize) {
+            blockCount > reader.remaining() / format::BlockHeaderSize) {
             throw std::runtime_error("Invalid LDPak block count: " + relative);
         }
         LdPakEntry entry{relative, dataOffset, dataSize, storedSize,
@@ -369,14 +258,14 @@ LdPakArchive::LdPakArchive(const std::filesystem::path& path)
         std::uint64_t consumed = 0;
         for (std::uint32_t blockIndex = 0; blockIndex < blockCount;
              ++blockIndex) {
-            const std::uint8_t* blockHeader = index.data() + position;
-            const std::uint32_t blockSize =
-                readU32(blockHeader + format::BlockStoredSizeOffset);
+            const standard::MemoryReader blockHeader(
+                reader.readBytes(format::BlockHeaderSize));
+            const std::uint32_t blockSize = blockHeader.readAt<std::uint32_t>(
+                format::BlockStoredSizeOffset);
             const std::uint32_t blockFlags =
-                readU32(blockHeader + format::BlockFlagsOffset);
+                blockHeader.readAt<std::uint32_t>(format::BlockFlagsOffset);
             const std::uint32_t blockCrc =
-                readU32(blockHeader + format::BlockDataCrcOffset);
-            position += format::BlockHeaderSize;
+                blockHeader.readAt<std::uint32_t>(format::BlockDataCrcOffset);
             const std::uint64_t rawSize = std::min<std::uint64_t>(
                 format::BlockSize,
                 dataSize -
@@ -397,7 +286,7 @@ LdPakArchive::LdPakArchive(const std::filesystem::path& path)
         }
         entries.push_back(std::move(entry));
     }
-    if (position != index.size()) {
+    if (reader.remaining() != 0) {
         throw std::runtime_error("LDPak index contains trailing data");
     }
     for (const LdPakEntry& entry : entries) {
@@ -437,7 +326,7 @@ LdPakArchive::LdPakArchive(const std::filesystem::path& path)
 
     impl_->path = path;
     impl_->group = std::move(group);
-    impl_->modificationTime = ludork::runtime::detail::resourceModificationTime(
+    impl_->modificationTime = standard::physicalModificationTime(
         path, "Failed to read LDPak modification time: ");
     impl_->entries = std::move(entries);
     for (std::size_t entryIndex = 0; entryIndex < impl_->entries.size();

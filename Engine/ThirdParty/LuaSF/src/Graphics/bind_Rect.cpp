@@ -65,7 +65,7 @@ void bind_Rect(lua_glue::StateView lua) {
         docs[5]
     );
     LUASF_STUB_DOC(docs[6]);
-    LUASF_STUB_FUNCTION("sf.IntRect", "findIntersection", "fun(self: sf.IntRect, rectangle: sf.IntRect): sf.IntRect|nil");
+    LUASF_STUB_FUNCTION("sf.IntRect", "findIntersection", "fun(self: sf.IntRect, rectangle: sf.IntRect): sf.IntRect | nil");
     lua_glue::BindCallable(type_sf__Rect_int_, "findIntersection",
         [lua](const sf::Rect<int>& self, const sf::Rect<int>& rectangle) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.findIntersection(rectangle));
@@ -131,7 +131,7 @@ void bind_Rect(lua_glue::StateView lua) {
         docs[5]
     );
     LUASF_STUB_DOC(docs[6]);
-    LUASF_STUB_FUNCTION("sf.FloatRect", "findIntersection", "fun(self: sf.FloatRect, rectangle: sf.FloatRect): sf.FloatRect|nil");
+    LUASF_STUB_FUNCTION("sf.FloatRect", "findIntersection", "fun(self: sf.FloatRect, rectangle: sf.FloatRect): sf.FloatRect | nil");
     lua_glue::BindCallable(type_sf__Rect_float_, "findIntersection",
         [lua](const sf::Rect<float>& self, const sf::Rect<float>& rectangle) -> lua_glue::Object {
             return lua_sf::optional_to_object(lua, self.findIntersection(rectangle));

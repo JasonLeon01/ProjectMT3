@@ -6,157 +6,77 @@
 #include "ResourceFileInfo.hpp"
 #include "ResourceStorePaths.hpp"
 #include <ReadOnlyFileProvider.hpp>
-#include <StringUtils.hpp>
+#include <DataFile.hpp>
+#include <FileAccess.hpp>
+#include <FileReadError.hpp>
 #include <Utf8Path.hpp>
 
 #include <algorithm>
-#include <fstream>
-#include <iterator>
 #include <mutex>
 #include <map>
 #include <shared_mutex>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <unordered_map>
 #include <utility>
 
 namespace ludork::runtime {
 namespace {
 
-bool isIgnoredMetadata(const std::filesystem::path& path,
-                       const std::filesystem::file_status& status) {
-    return std::filesystem::is_regular_file(status) &&
-           path.filename() == ".DS_Store";
-}
-
 void validateGroup(const std::string& group) {
-    if (group.empty() || group == "." || group == ".." ||
-        group.find('/') != std::string::npos ||
-        group.find('\\') != std::string::npos ||
-        group.find('\0') != std::string::npos ||
-        ludork::runtime::detail::asciiFold(group).ends_with(
-            ludork::generated::resources::PackageExtension)) {
+    if (!detail::validResourceGroup(group)) {
         throw std::runtime_error("Invalid Data group: " + group);
     }
 }
 
-std::vector<std::uint8_t> readPhysicalFile(const std::filesystem::path& path) {
-    std::ifstream input(path, std::ios::binary);
-    if (!input) {
-        throw std::runtime_error("Failed to open Data file: " +
-                                 ludork::standard::pathToUtf8(path));
-    }
-    std::vector<std::uint8_t> result{
-        std::istreambuf_iterator<char>(input),
-        std::istreambuf_iterator<char>(),
-    };
-    if (!input.eof() && input.fail()) {
-        throw std::runtime_error("Failed to read Data file: " +
-                                 ludork::standard::pathToUtf8(path));
-    }
-    return result;
-}
-
-void addEntry(
-    std::unordered_map<std::string, data_store_impl::StoreEntry>& entries,
-    std::unordered_map<std::string, std::string>& foldedPaths,
-    const std::string& key, data_store_impl::StoreEntry entry) {
-    if (!entries.emplace(key, std::move(entry)).second) {
-        throw std::runtime_error("Duplicate Data path: " + key);
-    }
-    const std::string folded = ludork::runtime::detail::asciiFold(key);
-    const auto [iterator, inserted] = foldedPaths.emplace(folded, key);
-    if (!inserted && iterator->second != key) {
-        throw std::runtime_error("Data paths differ only by case: " +
-                                 iterator->second + " and " + key);
-    }
+data_store_impl::StoreEntry looseEntry(const std::filesystem::path& path,
+                                       bool directory) {
+    return {path,
+            nullptr,
+            {},
+            {directory,
+             directory ? 0
+                       : detail::resourceFileSize(
+                             path, "Failed to read Data file size: ",
+                             "Data file is too large"),
+             standard::physicalModificationTime(
+                 path, "Failed to read Data modification time: ")}};
 }
 
 void loadLooseTree(
     const std::filesystem::path& dataRoot,
     std::unordered_map<std::string, data_store_impl::StoreEntry>& entries,
-    std::unordered_map<std::string, std::string>& foldedPaths) {
-    addEntry(entries, foldedPaths, ludork::generated::resources::DataGroup,
-             {dataRoot,
-              nullptr,
-              {},
-              {true, 0,
-               ludork::runtime::detail::resourceModificationTime(
-                   dataRoot, "Failed to read Data modification time: ")}});
-
-    std::error_code error;
-    std::filesystem::recursive_directory_iterator iterator(
-        dataRoot, std::filesystem::directory_options::none, error);
-    if (error) {
-        throw std::runtime_error("Failed to enumerate Data: " +
-                                 error.message());
-    }
-    const std::filesystem::recursive_directory_iterator end;
-    while (iterator != end) {
-        const std::filesystem::directory_entry entry = *iterator;
-        const std::filesystem::file_status status = entry.symlink_status(error);
-        if (error) {
-            throw std::runtime_error("Failed to inspect loose Data: " +
-                                     error.message());
-        }
-        if (ludork::runtime::detail::isLinkLike(
-                entry.path(), status,
-                "Failed to inspect Data filesystem entry")) {
-            throw std::runtime_error(
-                "Data symlinks are not supported: " +
-                ludork::standard::pathToUtf8(entry.path()));
-        }
-        if (!isIgnoredMetadata(entry.path(), status)) {
-            const bool directory = std::filesystem::is_directory(status);
-            if (!directory && !std::filesystem::is_regular_file(status)) {
-                throw std::runtime_error(
-                    "Unsupported loose Data entry: " +
-                    ludork::standard::pathToUtf8(entry.path()));
-            }
-            const std::filesystem::path relative =
-                entry.path().lexically_relative(dataRoot);
-            validateGroup(ludork::standard::pathToUtf8(*relative.begin()));
-            const std::string key =
-                ludork::generated::resources::DataPathPrefix +
-                ludork::standard::pathToGenericUtf8(relative);
-            addEntry(entries, foldedPaths, key,
-                     {entry.path(),
-                      nullptr,
-                      {},
-                      {directory,
-                       directory ? 0
-                                 : ludork::runtime::detail::resourceFileSize(
-                                       entry.path(),
-                                       "Failed to read Data file size: ",
-                                       "Data file is too large"),
-                       ludork::runtime::detail::resourceModificationTime(
-                           entry.path(),
-                           "Failed to read Data modification time: ")}});
-        }
-        iterator.increment(error);
-        if (error) {
-            throw std::runtime_error("Failed to enumerate Data: " +
-                                     error.message());
-        }
-    }
+    detail::FoldedResourcePaths& foldedPaths) {
+    detail::addResourceEntry(entries, foldedPaths, "Data",
+                             generated::resources::DataGroup,
+                             looseEntry(dataRoot, true));
+    detail::scanLooseResources(
+        dataRoot, "Data", [&](const detail::LooseResource& item) {
+            validateGroup(item.relative.substr(0, item.relative.find('/')));
+            detail::addResourceEntry(
+                entries, foldedPaths, "Data",
+                generated::resources::DataPathPrefix + item.relative,
+                looseEntry(item.path, item.directory));
+        });
 }
 
 void loadPackage(
     const std::filesystem::path& packagePath,
     std::unordered_map<std::string, data_store_impl::StoreEntry>& entries,
-    std::unordered_map<std::string, std::string>& foldedPaths) {
+    detail::FoldedResourcePaths& foldedPaths) {
     std::shared_ptr<detail::LdPakArchive> archive =
         std::make_shared<detail::LdPakArchive>(packagePath);
     if (archive->group() != ludork::generated::resources::DataGroup) {
         throw std::runtime_error("Data.ldpak must use the Data group");
     }
-    addEntry(
-        entries, foldedPaths, ludork::generated::resources::DataGroup,
+    detail::addResourceEntry(
+        entries, foldedPaths, "Data", ludork::generated::resources::DataGroup,
         {archive->path(), archive, {}, {true, 0, archive->modificationTime()}});
     for (const detail::LdPakEntry& archiveEntry : archive->entries()) {
         validateGroup(archiveEntry.path.substr(0, archiveEntry.path.find('/')));
-        addEntry(
-            entries, foldedPaths,
+        detail::addResourceEntry(
+            entries, foldedPaths, "Data",
             ludork::generated::resources::DataPathPrefix + archiveEntry.path,
             {archive->path(),
              archive,
@@ -225,9 +145,8 @@ std::optional<std::string> normalizeDataPath(
     }
     for (const std::filesystem::path& part : relative) {
         const std::string text = ludork::standard::pathToUtf8(part);
-        if (part == ".." || text.find('\\') != std::string::npos ||
-            text.find(':') != std::string::npos ||
-            text.find('\0') != std::string::npos) {
+        if ((!text.empty() && !detail::validResourceSegment(text)) ||
+            text.find(':') != std::string::npos) {
             return std::nullopt;
         }
     }
@@ -246,18 +165,7 @@ std::optional<data_store_impl::StoreEntry> findLooseEntry(
     if (!entry) {
         return std::nullopt;
     }
-    const bool directory = entry->is_directory();
-    return data_store_impl::StoreEntry{
-        entry->path(),
-        nullptr,
-        {},
-        {directory,
-         directory ? 0
-                   : detail::resourceFileSize(entry->path(),
-                                              "Failed to read Data file size: ",
-                                              "Data file is too large"),
-         detail::resourceModificationTime(
-             entry->path(), "Failed to read Data modification time: ")}};
+    return looseEntry(entry->path(), entry->is_directory());
 }
 
 }  // namespace
@@ -271,7 +179,7 @@ void DataStore::configure(const std::filesystem::path& runtimeRoot,
         runtimeRoot, ludork::generated::resources::DataGroup,
         mode == DataStoreMode::Packed);
     std::unordered_map<std::string, data_store_impl::StoreEntry> loadedEntries;
-    std::unordered_map<std::string, std::string> foldedPaths;
+    detail::FoldedResourcePaths foldedPaths;
     if (mode == DataStoreMode::Loose) {
         loadLooseTree(normalized / ludork::generated::resources::DataGroup,
                       loadedEntries, foldedPaths);
@@ -400,12 +308,9 @@ std::filesystem::path DataStore::resolve(
         throw std::invalid_argument("Path is outside Data");
     }
     std::vector<std::string> candidates{*key};
-    if (ludork::standard::lowercase(ludork::standard::pathToUtf8(
-            path.extension())) == ludork::generated::resources::DataExtension) {
-        std::filesystem::path encrypted = ludork::standard::pathFromUtf8(*key);
-        encrypted.replace_extension(
-            ludork::generated::resources::EncryptedDataExtension);
-        candidates.push_back(ludork::standard::pathToGenericUtf8(encrypted));
+    if (const auto encrypted =
+            standard::encryptedDataAlternative(standard::pathFromUtf8(*key))) {
+        candidates.push_back(standard::pathToGenericUtf8(*encrypted));
     }
     for (const bool user : {true, false}) {
         if (user && !usesUserData(path)) {
@@ -467,11 +372,9 @@ std::vector<std::filesystem::path> DataStore::listDirectory(
         }
         for (const auto& name : names) {
             const std::string text = ludork::standard::pathToUtf8(name);
-            if (text == ".DS_Store") {
-                continue;
-            }
             const auto entry = impl_->find(key + '/' + text, user);
-            if (entry) {
+            if (entry &&
+                (entry->stat.directory || !detail::isResourceMetadata(text))) {
                 children.emplace(text, entry->stat.directory);
             }
         }
@@ -490,12 +393,15 @@ std::vector<std::uint8_t> DataStore::readAll(
     std::shared_lock lock(impl_->mutex);
     const auto entry = impl_->find(path);
     if (!entry || entry->stat.directory) {
-        throw std::runtime_error("Data file not found: " +
-                                 ludork::standard::pathToUtf8(path));
+        throw standard::detail::FileReadError(
+            standard::detail::FileReadStatus::OpenFailed,
+            std::make_error_code(!entry ? std::errc::no_such_file_or_directory
+                                        : std::errc::is_a_directory),
+            "Data file not found: " + ludork::standard::pathToUtf8(path));
     }
     lock.unlock();
     return entry->archive ? entry->archive->readAll(entry->archivePath)
-                          : readPhysicalFile(entry->source);
+                          : standard::readPhysicalFile(entry->source, "Data");
 }
 
 DataStore& dataStore() {
