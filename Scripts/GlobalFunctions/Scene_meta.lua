@@ -36,6 +36,13 @@ local _METADATA = {
                 }
             }
         },
+        GameClear = {
+            type = "function",
+            parameters = {},
+            ["return"] = { "return", ["return"] = { "Engine", "AsyncOperation" } },
+            Latent = true,
+            LatentStates = { "Finished", Finished = { true } },
+        },
         GameOver = {
             type = "function",
             parameters = {},

@@ -2,6 +2,14 @@
 
 `Package Game` 在推送 `vX.Y.Z`、`X.Y.Z` 标签或手动运行时调用 `Package Server`。也可以从 Actions 单独手动运行 `Package Server`，选择 `main` 或版本标签。**上述入口只要构建并上传了服务端包，就会立即部署该版本**，无需等待客户端构建。单个平台打包、Windows Standalone 和普通分支推送不会触发部署。
 
+## WebGL 的 H5Mota 接入
+
+单独运行 `Package WebGL` 或从 `Package Game` 调用时，预检和打包都会启用 `--enable-h5mota-api`。平台登记的游戏名应与 `Scripts/Entry.lua` 中的 `APP_NAME` 一致，当前为 `ProjectMT3`。部署时保留小写的 `main.js`、`project/floors.min.js` 和带哈希的 `Main.*` 文件。
+
+通关事件调用 `GlobalFunctions.Scene.GameClear`，等 `Finished` 分支再返回标题。可复用 `Data/Blueprints/Actors/BP_Actor_GameClear.json`。目前 `Scripts/Source/Configs/H5MotaBoards.lua` 只配置了「生命榜」，提交的 `ending` 固定为 `生命榜`，`hp` 取结算时当前角色的剩余生命值。玩家确认后才会提交，取消或跳过不会提交成绩。
+
+本地测试启用 API 的包时应拦截或模拟 H5Mota 请求，避免产生真实的开局统计和成绩。
+
 ## Windows Standalone 的 MCP 配置
 
 `Build Windows Standalone` 从所选 BuildTools 对应提交的 `Editor/AgentTemplates/` 读取项目指南、任务提示词和客户端模板。解压后，在 `ProjectMT3/Main.proj` 所在目录运行 `.\MCP\Setup.ps1`，即可为 Codex 和 Claude Code 创建本机只读配置。已有配置会保留，合并方法见 [MCP 使用说明](standalone-mcp/README.md)。

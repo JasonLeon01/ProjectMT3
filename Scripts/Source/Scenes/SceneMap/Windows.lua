@@ -36,7 +36,8 @@ local Windows = {
         FLOOR_COMMAND = "floor-command",
         FLOOR_PREVIEW = "floor-preview",
         SAVE_SLOT = "save-slot",
-        PLAYER_NAME = "player-name"
+        PLAYER_NAME = "player-name",
+        H5MOTA_NAME = "h5mota-name"
     },
     _SAVE_PREVIEW_MAX_WIDTH = 224,
     _SAVE_PREVIEW_MAX_HEIGHT = 168
@@ -56,7 +57,8 @@ local function createFocusGroups(manager)
         Windows._FOCUS_GROUP_NAME.FLOOR_COMMAND,
         Windows._FOCUS_GROUP_NAME.FLOOR_PREVIEW,
         Windows._FOCUS_GROUP_NAME.SAVE_SLOT,
-        Windows._FOCUS_GROUP_NAME.PLAYER_NAME
+        Windows._FOCUS_GROUP_NAME.PLAYER_NAME,
+        Windows._FOCUS_GROUP_NAME.H5MOTA_NAME
     }) do
         local group = FocusGroup.new(name)
         groups[name] = group
@@ -246,6 +248,18 @@ function Windows:init(scene)
         window:mount(manager)
         return window
     end)
+    self._windowH5MotaName = LazyWindow.new(function ()
+        local WindowH5MotaName = require("Source.Windows.WindowH5MotaName")
+
+        local window = WindowH5MotaName.new()
+        local group = groups[Windows._FOCUS_GROUP_NAME.H5MOTA_NAME]
+        for _, control in ipairs(window:getFocusControls()) do
+            group:addItem(control)
+        end
+        group.activeOwner = window
+        window:mount(manager)
+        return window
+    end)
     self._windowItem = LazyWindow.new(function ()
         local WindowItem = require("Source.Windows.WindowItem")
 
@@ -418,7 +432,7 @@ function Windows:init(scene)
     end)
     self._blockingWindows = {
         self._windowShop, self._windowAttrShop, self._windowEnemyBook, self._windowEnemyEncyclopedia,
-        self._windowFloorTeleporter, self._windowPlayerName, self._windowItem, self._windowEquip, self._windowSaveLoad,
+        self._windowFloorTeleporter, self._windowPlayerName, self._windowH5MotaName, self._windowItem, self._windowEquip, self._windowSaveLoad,
         self._configWindow, self._windowBattle, self._windowMagicDoor, self._windowBottle, self._windowHotkeys,
         self._windowInscription, self._windowShopRecords
     }
@@ -762,6 +776,18 @@ function Windows:onShopRecordConfirm(mapPath, tag)
     end)
 end
 
+function Windows:dismissH5MotaName()
+    local signature = self._windowH5MotaName:peek()
+    if signature ~= nil then
+        signature:dismiss()
+    end
+end
+
+function Windows:openH5MotaName()
+    self._scene:blockMapInput(MAP_INPUT_BLOCK_FRAMES)
+    return self._windowH5MotaName:get():open()
+end
+
 function Windows:openPlayerName()
     if self._playerNameSession ~= nil and self._playerNameSession.operation:getStatus() == Engine.AsyncOperation.PENDING then
         return self._playerNameSession.operation
@@ -924,6 +950,7 @@ function Windows:cancelAsyncOperations()
     cancelSession(self, released.shop, self._windowShop)
     cancelSession(self, released.attrShop, self._windowAttrShop)
     cancelSession(self, released.playerName, self._windowPlayerName)
+    self:dismissH5MotaName()
     local records = self._windowShopRecords:peek()
     if records ~= nil then
         records:dismiss()
@@ -968,7 +995,7 @@ function Windows:refreshLocale()
     end
     local windows = {
         self._windowItem, self._windowEquip, self._windowShop, self._windowAttrShop, self._windowEnemyBook,
-        self._windowEnemyEncyclopedia, self._windowFloorTeleporter, self._windowPlayerName, self._windowBattle,
+        self._windowEnemyEncyclopedia, self._windowFloorTeleporter, self._windowPlayerName, self._windowH5MotaName, self._windowBattle,
         self._windowHotkeys, self._windowInscription, self._windowShopRecords
     }
     for _, handle in ipairs(windows) do
@@ -985,7 +1012,7 @@ function Windows:dispose()
     local windows = {
         self._windowMenu, self._windowItem, self._windowEquip, self._windowAttrShop, self._windowEnemyBook,
         self._windowEnemyEncyclopedia, self._windowSaveLoad, self._windowShop, self._windowFloorTeleporter,
-        self._configWindow, self._windowPlayerName, self._windowBattle, self._windowMagicDoor, self._windowBottle,
+        self._configWindow, self._windowPlayerName, self._windowH5MotaName, self._windowBattle, self._windowMagicDoor, self._windowBottle,
         self._windowHotkeys, self._windowInscription, self._windowShopRecords
     }
     for _, window in ipairs(windows) do

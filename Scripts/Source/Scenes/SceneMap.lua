@@ -125,10 +125,25 @@ end
 
 function Scene:onEnter()
     self._environment:enter(self:getGameMap(), self.player)
+    self.inst:beginPlayTime()
     Transition.setTransition()
 end
 
+function Scene:_interruptGameClear(resumePlay)
+    local session = self._gameClear
+    if session == nil then
+        return
+    end
+    session.operation:cancel()
+    asyncio.cancel_task(session.task)
+    self._gameClear = nil
+    if resumePlay and self:canSubmitScore() then
+        self.inst:beginPlayTime()
+    end
+end
+
 function Scene:_cancelInteractions()
+    self:_interruptGameClear(false)
     self:_updateVirtualJoystickMovement(false)
     self._messageGesture:cancel()
     self._mapMessages:cancel()
@@ -148,6 +163,7 @@ function Scene:_cancelPendingRequests()
 end
 
 function Scene:onQuit()
+    self.inst:endPlayTime()
     self:_cancelPendingRequests()
     self:_cancelInteractions()
     ManagerFunctions.stopVoice()
@@ -222,6 +238,9 @@ function Scene:onInput()
 end
 
 function Scene:onTick(deltaTime)
+    if self._gameClear ~= nil and not self:canSubmitScore() then
+        self:_interruptGameClear(false)
+    end
     self._tutorials:update()
     self._messageGesture:update()
     self._environment:updateAudio(deltaTime)
@@ -352,7 +371,48 @@ function Scene:isTutorialBlocking()
 end
 
 function Scene:isDialogueBlocking()
-    return self._dialogue:isBlocking()
+    return self._gameClear ~= nil or self._dialogue:isBlocking()
+end
+
+function Scene:canSubmitScore()
+    return self:isGameplayRequestActive() and self._gameOverRequest == nil
+        and not self.player:isDestroyed() and self.player.attributes.HP > 0
+        and (self._gameClear == nil or self._gameClear.operation:getStatus() == Engine.AsyncOperation.PENDING)
+end
+
+function Scene:runGameClear(settle)
+    if self._gameClear ~= nil then
+        return self._gameClear.operation
+    end
+    local operation = Engine.AsyncOperation.new()
+    if not self:canSubmitScore() then
+        operation:cancel()
+        return operation
+    end
+    local task = asyncio.create_required_task(function ()
+        local enabled = self.player:getMoveEnabled()
+        self.player:setMoveEnabled(false)
+        local _ <close> = setmetatable({}, {
+            __close = function ()
+                self._gameClear = nil
+                if not self.player:isDestroyed() then
+                    self.player:setMoveEnabled(enabled)
+                    self:blockMapInput(2)
+                end
+                if operation:getStatus() == Engine.AsyncOperation.PENDING then
+                    operation:cancel()
+                end
+            end,
+        })
+        if self:canSubmitScore() then
+            settle(self, self._windows, self._dialogue)
+            if self:canSubmitScore() then
+                operation:complete(true)
+            end
+        end
+    end)
+    self._gameClear = { operation = operation, task = task }
+    return operation
 end
 
 function Scene:isGameplayRequestActive()
@@ -370,12 +430,14 @@ end
 function Scene:applyLoadedGame(inst)
     self:_cancelPendingRequests()
     self:_cancelInteractions()
+    self.inst:endPlayTime()
     self.inst = inst
     self.player = inst:getPlayer()
     self._windows:rebindPlayer()
     self._playerHUD:setInstance(self.inst)
     self._maps:invalidateLoadedMap()
     self:gotoMapAndPos(inst:getCurrentMapPath() or GameSystem.GetStartMap(), self.player:getMapCell())
+    inst:beginPlayTime()
 end
 
 function Scene:applyPrimaryPlayer()
@@ -399,6 +461,7 @@ function Scene:requestGameOver(player, delay)
     end
     local request = { player = player, gameMap = gameMap }
     self._gameOverRequest = request
+    self:_interruptGameClear(false)
     local function finishGameOver()
         if not self:isGameplayRequestActive() or self._gameOverRequest ~= request or self.player ~= request.player
             or self._maps:peekGameMap() ~= request.gameMap or request.gameMap:getPlayer() ~= request.player
@@ -423,6 +486,7 @@ function Scene:showMessage(name, message, refActor, localeArgs)
 end
 
 function Scene:showMessageWithContext(name, message, refActor, localeArgs, localVars)
+    self:_interruptGameClear(true)
     return self._dialogue:showMessage(name, message, refActor, localeArgs, localVars)
 end
 
@@ -433,6 +497,7 @@ function Scene:showVoiceMessage(name, message, voiceFileName, refActor, minDista
 end
 
 function Scene:showVoiceMessageWithContext(name, message, voiceFileName, refActor, minDistance, spatial, localVars)
+    self:_interruptGameClear(true)
     return self._dialogue:showVoiceMessage(name, message, voiceFileName, refActor, minDistance, spatial, localVars)
 end
 
@@ -441,6 +506,7 @@ function Scene:showSelection(name, options, refActor, allowCancel, localeArgs)
 end
 
 function Scene:showSelectionWithContext(name, options, refActor, allowCancel, localeArgs, localVars)
+    self:_interruptGameClear(true)
     return self._dialogue:showSelection(name, options, refActor, allowCancel, localeArgs, localVars)
 end
 

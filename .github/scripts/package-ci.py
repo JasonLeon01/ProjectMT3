@@ -234,7 +234,16 @@ def validate(root):
         print(f"Validated {group}: {inspect_ldpak(path, group)} files")
 
 
-def validate_webgl(root):
+def validate_webgl(root, site):
+    # A case-insensitive macOS volume also resolves Main.js to h5mota's main.js.
+    names = set(os.listdir(site))
+    require("main.js" in names, "Missing lowercase h5mota entry main.js")
+    require(names.isdisjoint({"Main.js", "Main.data", "Main.wasm"}), "Unhashed WebGL runtime file")
+    index = (site / "index.html").read_text(encoding="utf-8")
+    require("LUDORK_WEB_ASSETS" not in index and "LUDORK_WEB_H5MOTA" not in index,
+            "Unresolved WebGL host placeholder")
+    config = re.search(r'\bludorkH5Mota:\s*(\{[^\n]*\})\s*,', index)
+    require(config and json.loads(config[1]).get("name") == "ProjectMT3", "Invalid h5mota game name")
     require(not (root / "Server").exists(), "Server directory in WebGL package")
     for group in GROUPS:
         require(not (root / f"{group}.ldpak").exists(), f"Packed WebGL resource archive remains: {group}.ldpak")
@@ -258,9 +267,11 @@ def validate_webgl(root):
             for name in ("System/VirtualJoystickBase.png", "System/VirtualJoystickThumb.png"):
                 require(name in files, f"WebGL virtual joystick asset is missing: Assets/{name}")
         if group == "Scripts":
-            require("Entry.luac" in files, "Compiled WebGL Lua entry is missing")
+            for name in ("Entry", "Global/H5Mota", "Source/GameClear", "Source/Configs/H5MotaBoards",
+                         "Source/Windows/WindowH5MotaName", "Internal/UI/WindowH5MotaName"):
+                require(f"{name}.luac" in files, f"Compiled WebGL script is missing: {name}")
         if group == "Data":
-            for name in ("BuildInfo.json", "Configs/System.json", "RuntimeSettings.json"):
+            for name in ("BuildInfo.json", "Configs/System.json", "RuntimeSettings.json", "UI/WindowH5MotaName.json"):
                 require(name in files, f"Plain WebGL data is missing: Data/{name}")
             settings = json.loads((group_dir / "RuntimeSettings.json").read_text(encoding="utf-8"))
             require(settings.get("encryptShaders") is False and settings.get("encryptData") is False,
@@ -536,7 +547,7 @@ def metadata(project, output, platform, artifact=None, signed=False, notarized=F
     if standalone:
         data.update(type="standalone", channel=None, encrypt_data=False, compile_lua=False, use_ldpak=False, virtual_joystick=False)
     elif platform == "webgl":
-        data.update(encrypt_data=False, use_ldpak=False)
+        data.update(encrypt_data=False, use_ldpak=False, h5mota_api=True)
     if platform == "windows-x64":
         data["native_toolchain"] = windows_build_metadata(project, standalone=standalone)
     if artifact:
@@ -566,8 +577,11 @@ def main():
             item.add_argument("--signed", action="store_true")
             item.add_argument("--notarized", action="store_true")
             item.add_argument("--standalone", action="store_true")
-    for command in ("validate", "validate-apk", "validate-webgl"):
+    for command in ("validate", "validate-apk"):
         sub.add_parser(command).add_argument("path", type=Path)
+    webgl_parser = sub.add_parser("validate-webgl")
+    webgl_parser.add_argument("path", type=Path)
+    webgl_parser.add_argument("site", type=Path)
     hap_parser = sub.add_parser("validate-hap")
     hap_parser.add_argument("path", type=Path)
     hap_parser.add_argument("project", type=Path)
@@ -589,7 +603,7 @@ def main():
     elif args.command == "validate-apk":
         validate_apk(args.path)
     elif args.command == "validate-webgl":
-        validate_webgl(args.path)
+        validate_webgl(args.path, args.site)
     elif args.command == "validate-hap":
         validate_hap(args.path, args.project)
     else:

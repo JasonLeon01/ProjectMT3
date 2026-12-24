@@ -5,6 +5,7 @@
 ---@field inst                                      Source.GameInstance.GameInstance
 ---@field player                                    Source.MapActors.Player.Player
 ---@field private _gameplayRequestsActive           boolean
+---@field private _gameClear                        { operation: Engine.AsyncOperation, task: AsyncioTask } | nil
 ---@field private _gameOverRequest                  { player: Source.MapActors.Player.Player, gameMap: GameMap } | nil
 ---@field private _maps                             Source.Scenes.SceneMap.MapSession
 ---@field private _preparedEntry                    Source.SceneComponents.SceneMapBuilder.PreparedEntry | nil
@@ -25,6 +26,18 @@ local Scene = {}
 
 ---@return Engine.AsyncOperation
 function Scene:openPlayerName() end
+
+---@return boolean
+function Scene:canSubmitScore() end
+
+---@private
+---@param resumePlay boolean Resume this run when a new dialogue takes over.
+function Scene:_interruptGameClear(resumePlay) end
+
+--- Run one settlement task for this map and share its result across concurrent callers.
+---@param settle fun(scene: Source.Scenes.SceneMap.SceneMap, windows: Source.Scenes.SceneMap.Windows, dialogue: Source.Scenes.SceneMap.Dialogue)
+---@return Engine.AsyncOperation
+function Scene:runGameClear(settle) end
 
 ---@brief Restore map-configured BGM/BGS and panorama after a scene-stack return, then start a transition.
 ---

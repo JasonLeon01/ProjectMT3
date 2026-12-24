@@ -20,6 +20,10 @@ function Scene.GotoMap(mapPath, blockTransition, position) end
 ---@brief Switch to the game over scene.
 function Scene.GameOver() end
 
+---@brief Run the project's successful ending and resume at Finished, without changing scenes.
+---@return Engine.AsyncOperation
+function Scene.GameClear() end
+
 ---@brief Add a timer on the current scene.
 ---
 --- - @param interval Time in seconds before the timer fires.

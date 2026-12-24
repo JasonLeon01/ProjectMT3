@@ -68,6 +68,8 @@
 --- the stable map-placement tag returned by `actor:getMapTag()`, not `actor.tag`.
 ---@class Source.GameInstance.GameInstance
 ---@field EnableShopRecord            boolean                                                                                                                                                                                                           Defaults to true. Disabling stops new records and the shop-list shortcut without clearing saved records.
+---@field _newGame                    boolean
+---@field _timing                     boolean | nil
 ---@field _playerKeys                 string[]
 ---@field _players                    table<string, Source.MapActors.Player.Player>
 ---@field _cachedMaps                 table<string, string>
@@ -102,6 +104,10 @@
 ---@field recordDestroyedActor        fun(self: Source.GameInstance.GameInstance, mapPath: string, actor: Engine.Actor)
 ---@field setCurrentRegion            fun(self: Source.GameInstance.GameInstance, region: string)
 local GameInstance = {}
+
+function GameInstance:beginPlayTime() end
+
+function GameInstance:endPlayTime() end
 
 ---@param mapKey string
 ---@return Source.GameInstance.TelepointRecord[]

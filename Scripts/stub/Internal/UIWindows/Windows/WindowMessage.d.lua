@@ -105,7 +105,8 @@ function Window:setListView(listView) end
 ---@param name        string
 ---@param message     string
 ---@param onFinished  fun() | nil
-function Window:setMessage(refPosition, name, message, onFinished) end
+---@param waiting?    boolean           Keep the message visible without a confirmation action or pause mark.
+function Window:setMessage(refPosition, name, message, onFinished, waiting) end
 
 ---@param visible boolean
 function Window:setMessageVisible(visible) end

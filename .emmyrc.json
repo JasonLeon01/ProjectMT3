@@ -34,7 +34,7 @@
                 "replace": "Enums.$1"
             },
             {
-                "pattern": "^Scripts[.](Global[.]WorldMapConstants|Source[.]Configs[.](HotKey|Tutorial|MapConstants|GameplayConstants))$",
+                "pattern": "^Scripts[.](Global[.]WorldMapConstants|Source[.]Configs[.](HotKey|Tutorial|MapConstants|GameplayConstants|H5MotaBoards))$",
                 "replace": "$1"
             }
         ]

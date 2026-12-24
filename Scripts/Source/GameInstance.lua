@@ -1,4 +1,5 @@
 local Engine = require("Engine")
+local H5Mota = require("Global.H5Mota")
 local EventKey = require("Enums.EventKey")
 local GameVariables = require("Source.Configs.GameVariables")
 local GameInstanceRecords = require("Source.Utils.GameInstance.Records")
@@ -28,6 +29,7 @@ function GameInstance:init(skipDefaultPlayer)
     self._shops = {}
     self._triggeredTutorials = list()
     self._screenshot = nil
+    self._newGame = not skipDefaultPlayer
     if skipDefaultPlayer then
         return
     end
@@ -42,12 +44,39 @@ function GameInstance:init(skipDefaultPlayer)
     self._cachedMaps[GameInstanceRecords.RequirePlayerKey(firstPlayer)] = MapPath.Normalise(GameSystem.GetStartMap())
 end
 
+function GameInstance:beginPlayTime()
+    if not H5Mota.IsEnabled() or self._timing then
+        return
+    end
+    local hard = self._variables.H5MotaDifficulty
+    if not Class.isInstance(hard, "string") then
+        hard = ""
+    end
+    ---@cast hard string
+    local ms = self._variables.H5MotaPlayMs
+    if not math.isFinite(ms) then
+        ms = 0
+    end
+    ---@cast ms number
+    H5Mota.BeginGame(self._newGame, hard, math.max(0, math.floor(ms)))
+    self._newGame = false
+    self._timing = true
+end
+
+function GameInstance:endPlayTime()
+    if self._timing then
+        H5Mota.EndGame()
+        self._variables.H5MotaPlayMs = H5Mota.GetPlayTime()
+        self._timing = false
+    end
+end
+
 function GameInstance:asDict(includeScreenshot)
     local screenshot
     if includeScreenshot ~= false then
         screenshot = self:getScreenshot()
     end
-    return GameInstanceSaveCodec.Encode({
+    local data = GameInstanceSaveCodec.Encode({
         playerKeys = self._playerKeys,
         players = self._players,
         currentRegion = self._currentRegion,
@@ -62,8 +91,12 @@ function GameInstance:asDict(includeScreenshot)
         telepoints = self._cachedTelepoints,
         shops = self._shops,
         triggeredTutorials = self._triggeredTutorials,
-        screenshot = screenshot
+        screenshot = screenshot,
     })
+    if self._timing then
+        data.variables.H5MotaPlayMs = H5Mota.GetPlayTime()
+    end
+    return data
 end
 
 function GameInstance.FromDict(data)
@@ -75,6 +108,7 @@ end
 function GameInstance:restoreFromData(data)
     local state = GameInstanceSaveCodec.Decode(data)
     GameInstanceWorldPersistence.ValidateWorldActorRecordTags(state.addedActors, state.worldMovedActors)
+    self._newGame = false
     self._playerKeys = state.playerKeys
     self._players = state.players
     self._currentRegion = state.currentRegion
