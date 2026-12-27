@@ -2,6 +2,7 @@
 
 #include <CoreMinimal.hpp>
 #include <EngineRuntimeApi.hpp>
+#include <Gameplay/InstancedSpriteHit.hpp>
 
 class Actor;
 
@@ -26,6 +27,14 @@ public:
     BIND_METHOD()
     virtual std::vector<Actor*> getOverlaps(Actor& actor) = 0;
 
+    BIND_METHOD()
+    virtual std::vector<InstancedSpriteHit> getInstanceCollisions(
+        Actor& actor, const sf::Vector2i& position) = 0;
+
+    BIND_METHOD()
+    virtual std::vector<InstancedSpriteHit> getInstanceOverlaps(
+        Actor& actor) = 0;
+
     BIND_METHOD(Pure = true)
     virtual std::optional<std::string> getTopMaterial(
         const sf::Vector2i& position) const = 0;
@@ -38,4 +47,9 @@ public:
 
     BIND_METHOD()
     virtual void destroyActor(Actor& actor) = 0;
+
+    // Native-only: a map without layer membership has no layer gate.
+    virtual bool isActorLayerVisible(const Actor&) const {
+        return true;
+    }
 };

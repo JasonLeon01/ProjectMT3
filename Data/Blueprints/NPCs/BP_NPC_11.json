@@ -16,24 +16,30 @@
         32,
         32
       ]
-    ],
-    "billboardComp": {
-      "showRange": 128,
-      "items": [
-        {
-          "kind": "text",
-          "text": "{DN_ELDER}",
-          "fontSize": 12,
-          "color": [
-            255,
-            255,
-            255,
-            255
-          ]
-        }
-      ]
-    }
+    ]
   },
+  "components": [
+    {
+      "name": "Billboard",
+      "type": "Engine.BillboardComponent",
+      "attrs": {
+        "showRange": 128,
+        "items": [
+          {
+            "kind": "text",
+            "text": "{DN_ELDER}",
+            "fontSize": 12,
+            "color": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCollision": {
@@ -114,7 +120,6 @@
       "",
       "local BP_NPC_11 = {",
       "    animatable = true,",
-      "    billboardComp = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"{DN_ELDER}\"}}, showRange = 128},",
       "    collisionEnabled = true,",
       "    defaultRect = {{0, 0, 32, 32}},",
       "    surfaceProperties = {hue = 0, lightBlock = 0.4, lightingWeight = 1, opacity = 1},",
@@ -130,7 +135,7 @@
       "    Runtime.Watch(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_NPC11_1}\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)), function() end)",
       "end",
       "",
-      "return Runtime.DefineClass(BP_NPC_11, metadata)",
+      "return Runtime.DefineClass(BP_NPC_11, metadata, {{attrs = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"{DN_ELDER}\"}}, showRange = 128}, name = \"Billboard\", type = \"Engine.BillboardComponent\"}}, nil)",
       ""
     ],
     "meta": [

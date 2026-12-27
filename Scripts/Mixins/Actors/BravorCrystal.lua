@@ -1,3 +1,4 @@
+local Engine = require("Engine")
 local Player = require("Source.MapActors.Player")
 
 ---@class (partial) Mixins.Actors.BravorCrystal
@@ -26,14 +27,12 @@ function BravorCrystal:onCollision(other)
     end
     local NodeFunctionUtils = require("GlobalFunctions.Utils")
     NodeFunctionUtils.SetGameVariable("bravorshow", true)
-    assert(self.emitterComp ~= nil, "BravorCrystal requires emitterComp")
-    local bounds = self:getLocalBounds()
-    self.emitterComp.anchor = sf.Vector2f.new(0, 0)
-    self.emitterComp.offset = sf.Vector2f.new(
-        bounds.position.x + bounds.size.x * 0.5, bounds.position.y + bounds.size.y * 0.5
-    )
-    local emitter = self.emitterComp:getEmitter()
-    assert(emitter ~= nil, "BravorCrystal emitter is unavailable")
+    local component = self:findComponentByName("CrystalShatter")
+    assert(Class.isInstance(component, Engine.EmitterComponent), "BravorCrystal requires the CrystalShatter emitter")
+    ---@cast component Engine.EmitterComponent
+    component.anchor = sf.Vector2f.new(0, 0)
+    component.offset = self:getLocalBounds():getCenter()
+    local emitter = assert(component:getEmitter(), "BravorCrystal emitter is unavailable")
     emitter:emit("Shatter", shatterParticleCount)
     self:setTextureRect(sf.IntRect.new(0, 0, 0, 0))
     self.dissipating = true

@@ -315,6 +315,18 @@ function GameMap:setCamera(camera) end
 ---@return Engine.Tilemap
 function GameMap:getTilemap() end
 
+--- Read the layer switch on this standalone map. Unknown layers raise an error.
+---@param layerName string
+---@return boolean visible
+function GameMap:isLayerVisible(layerName) end
+
+--- Show or hide a layer on this standalone map for this map instance.
+--- Hidden layers do not draw, block movement or participate in spatial interactions.
+--- Actors keep their individual visibility settings. Unknown layers raise an error.
+---@param layerName string
+---@param visible   boolean
+function GameMap:setLayerVisible(layerName, visible) end
+
 ---@brief Get the terrain tile ID at a layer position.
 ---
 --- - @param layerName The tile layer to query.
@@ -462,9 +474,9 @@ function GameMap:findPath(start, goal, actor, excludedAnchors) end
 ---@brief Check if a target position is passable for automatic pathfinding transit.
 ---
 --- Automatic pathfinding treats non-colliding actors with an implemented
---- `onOverlap` event as transit blockers so routes do not step onto interactive
---- triggers by accident. Actors whose `onOverlap` has no executable content
---- do not block. Note: this check applies to intermediate route cells only.
+--- `onOverlap` event as transit blockers. An implemented `onInstanceOverlap`
+--- also blocks transit in cells occupied by the Actor's sprite instances.
+--- This check applies to intermediate route cells only.
 --- When the player explicitly clicks an overlap-actor cell as a destination,
 --- the click planner keeps the full route and enters that cell regardless.
 ---
@@ -480,7 +492,7 @@ function GameMap:isPathfindingPassable(actor, targetPosition) end
 ---
 --- - @param actor The moving actor.
 --- - @param targetPosition The target map position.
---- - @return True if the position has a non-colliding actor with implemented `onOverlap`.
+--- - @return True if a non-colliding Actor or sprite instance at the position handles overlaps.
 ---@param actor          Engine.Actor
 ---@param targetPosition sf.Vector2i
 ---@return boolean
@@ -514,6 +526,17 @@ function GameMap:addCommonTip(text) end
 ---@param position    sf.Vector2f
 ---@param sourceActor Engine.Actor Actor whose map visibility governs the text throughout its lifetime.
 function GameMap:addDamageText(text, position, sourceActor) end
+
+--- Convert a mouse or touch position in display pixels to world pixels.
+--- Returns nil outside the map view or when no camera is active.
+---@param position sf.Vector2i
+---@return sf.Vector2f | nil
+function GameMap:screenToWorldPosition(position) end
+
+--- Pick the topmost visible sprite instance under a mouse or touch position.
+---@param position sf.Vector2i Display pixels.
+---@return Engine.InstancedSpriteHit | nil
+function GameMap:pickInstanceAtScreenPosition(position) end
 
 ---@brief Convert a world position for drawing while the map view is active.
 ---

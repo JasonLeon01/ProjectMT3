@@ -7,34 +7,44 @@
     "speed": 160,
     "texturePath": "/Game/Assets/Characters/actors/Braver002.png",
     "ID": "Bravor",
-    "emitterComp": {
-      "resource": "AmbushHit",
-      "anchor": [
-        0.5,
-        0.5
-      ],
-      "offset": [
-        0,
-        0
-      ],
-      "rotation": 0,
-      "scale": [
-        1,
-        1
-      ],
-      "beforeActor": false
-    },
-    "lightComp": {
-      "lightColour": [
-        255,
-        255,
-        255,
-        255
-      ],
-      "lightRadius": 64.0
-    },
     "tag": ""
   },
+  "components": [
+    {
+      "name": "AmbushHit",
+      "type": "Engine.EmitterComponent",
+      "attrs": {
+        "resource": "AmbushHit",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "beforeActor": false
+      }
+    },
+    {
+      "name": "Light",
+      "type": "Engine.LightComponent",
+      "attrs": {
+        "lightColour": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "lightRadius": 64.0
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCollision": {
@@ -85,15 +95,13 @@
       "",
       "local BP_Bravor = {",
       "    ID = \"Bravor\",",
-      "    emitterComp = {anchor = {0.5, 0.5}, beforeActor = false, offset = {0, 0}, resource = \"AmbushHit\", rotation = 0, scale = {1, 1}},",
-      "    lightComp = {lightColour = {255, 255, 255, 255}, lightRadius = 64.0},",
       "    speed = 160,",
       "    surfaceProperties = {hue = 0, lightBlock = 0.4, lightingWeight = 1, opacity = 1},",
       "    tag = \"\",",
       "    texturePath = \"/Game/Assets/Characters/actors/Braver002.png\",",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Bravor, metadata)",
+      "return Runtime.DefineClass(BP_Bravor, metadata, {{attrs = {anchor = {0.5, 0.5}, beforeActor = false, offset = {0, 0}, resource = \"AmbushHit\", rotation = 0, scale = {1, 1}}, name = \"AmbushHit\", type = \"Engine.EmitterComponent\"}, {attrs = {lightColour = {255, 255, 255, 255}, lightRadius = 64.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

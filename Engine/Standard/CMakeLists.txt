@@ -11,7 +11,7 @@ if(LUDORK_WITH_LUA)
         ".*/src/Runtime/ClassRuntime/.*\\.cpp$")
     if(EMSCRIPTEN)
         list(FILTER LUDORK_STANDARD_SOURCES EXCLUDE REGEX
-            ".*/src/Runtime/(EditorConsole|EditorLiveDebugImpl)\\.cpp$")
+            ".*/src/Runtime/EditorConsole\\.cpp$")
     else()
         list(FILTER LUDORK_STANDARD_SOURCES EXCLUDE REGEX
             ".*/src/Runtime/EditorConsoleWeb\\.cpp$")
@@ -52,6 +52,7 @@ target_compile_definitions(LudorkStandard
     PUBLIC LUDORK_WITH_LUA=$<BOOL:${LUDORK_WITH_LUA}>
     PRIVATE
         LUDORK_STANDARD_EXPORTS=1
+        LUDORK_DEBUG_BUILD=$<CONFIG:Debug>
         LUDORK_PLATFORM="${LUDORK_PLATFORM}"
         LUDORK_SAVE_AS_LDC=$<BOOL:${LUDORK_SAVE_AS_LDC}>
         LUDORK_ENABLE_VIRTUAL_JOYSTICK=$<BOOL:${LUDORK_ENABLE_VIRTUAL_JOYSTICK}>)

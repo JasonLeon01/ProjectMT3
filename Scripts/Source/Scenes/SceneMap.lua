@@ -7,7 +7,6 @@ local Logging = require("Global.Utils.Logging")
 local GameSystem = require("Source.System")
 local GameplayScene = require("Source.Gameplay.GameplayScene")
 local MapBuilder = require("Source.SceneComponents.MapBuilder")
-local LiveDebug = require("Internal.LiveDebug")
 local MapSession = require("Source.Scenes.SceneMap.MapSession")
 local Dialogue = require("Source.Scenes.SceneMap.Dialogue")
 local Windows = require("Source.Scenes.SceneMap.Windows")
@@ -120,10 +119,18 @@ function Scene:onCreate()
     end)
     local startMap = self.inst:getCurrentMapPath() or GameSystem.GetStartMap()
     self:gotoMapAndPos(startMap, nil, true)
-    LiveDebug.BindScene(self)
+end
+
+---@param visible boolean
+local function setVirtualJoystickVisible(visible)
+    local joystick = VIRTUAL_JOYSTICK_OBJ
+    if joystick ~= nil then
+        joystick:setVisible(visible)
+    end
 end
 
 function Scene:onEnter()
+    setVirtualJoystickVisible(true)
     self._environment:enter(self:getGameMap(), self.player)
     self.inst:beginPlayTime()
     Transition.setTransition()
@@ -163,6 +170,7 @@ function Scene:_cancelPendingRequests()
 end
 
 function Scene:onQuit()
+    setVirtualJoystickVisible(false)
     self.inst:endPlayTime()
     self:_cancelPendingRequests()
     self:_cancelInteractions()
@@ -174,7 +182,6 @@ function Scene:onDestroy()
     self:_cancelPendingRequests()
     self:_cancelInteractions()
     self._gameplayRequestsActive = false
-    LiveDebug.UnbindScene(self)
     if self._localeChangedToken ~= nil then
         Engine.unsubscribe(self._localeChangedToken)
         self._localeChangedToken = nil
@@ -415,18 +422,6 @@ function Scene:runGameClear(settle)
     return operation
 end
 
-function Scene:isGameplayRequestActive()
-    return self._gameplayRequestsActive and SceneManager.getScene() == self
-end
-
-function Scene:getGameInstance()
-    return self.inst
-end
-
-function Scene:getPlayer()
-    return self.player
-end
-
 function Scene:applyLoadedGame(inst)
     self:_cancelPendingRequests()
     self:_cancelInteractions()
@@ -508,10 +503,6 @@ end
 function Scene:showSelectionWithContext(name, options, refActor, allowCancel, localeArgs, localVars)
     self:_interruptGameClear(true)
     return self._dialogue:showSelection(name, options, refActor, allowCancel, localeArgs, localVars)
-end
-
-function Scene:getGameMap()
-    return self._maps:getGameMap()
 end
 
 function Scene:requestFloorStep(teleporter, step, sameCoordinate)
@@ -716,12 +707,16 @@ function Scene:switchPlayer(right)
     return true
 end
 
+function Scene:cancelAutoPath()
+    MapClickAutoPath.CancelForMap(self:getGameMap())
+end
+
 function Scene:requestBattle(player, enemy)
     if self._battleActive or self:isInputBlocked() or self:isMapClickMoveBlocked() or player ~= self.player
         or self._gameOverRequest ~= nil then
         return false
     end
-    MapClickAutoPath.CancelForMap(self:getGameMap())
+    self:cancelAutoPath()
     self._battleActive = true
     self._battleMovement = { player = player, enabled = player:getMoveEnabled() }
     player:setMoveEnabled(false)

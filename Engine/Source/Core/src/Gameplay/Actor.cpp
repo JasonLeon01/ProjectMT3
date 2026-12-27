@@ -12,6 +12,7 @@
 #include <Runtime/Blueprint/BPBase.hpp>
 #include <EngineState.hpp>
 #include <Runtime/RuntimeReflection.hpp>
+#include <Runtime/RuntimeReference.hpp>
 #include <Runtime/RuntimeValue.hpp>
 
 #include <algorithm>
@@ -85,6 +86,9 @@ bool Actor::isDestroyed() const {
 }
 
 Actor::~Actor() {
+    if (instancedSpriteComp_) {
+        instancedSpriteComp_->detach();
+    }
     cancelAsyncOperations();
     releaseEmitter();
     releaseBillboard();
@@ -94,54 +98,111 @@ void Actor::markDestroyed(bool destroyed) {
     destroyed_ = destroyed;
     if (destroyed_) {
         cancelAsyncOperations();
-        releaseEmitter();
-        releaseBillboard();
+        releaseRenderResources();
     }
+}
+
+const std::shared_ptr<InstancedSpriteComponent>&
+Actor::getInstancedSpriteComponent() {
+    initializeComponents();
+    return instancedSpriteComp_;
+}
+
+const std::shared_ptr<InstancedSpriteComponent>&
+Actor::getInstancedSpriteComponent() const {
+    return instancedSpriteComp_;
+}
+
+bool Actor::isInstanceOnly() const {
+    return instancedSpriteComp_ && !spriteTexture_;
+}
+
+void Actor::refreshInstanceOccupancy() {
+    if (instancedSpriteComp_) {
+        if (const auto map = getMap()) {
+            map->updateActorOccupancy(*this);
+        }
+    }
+}
+
+void Actor::onComponentsInitialized() {
+    for (const auto& component : components()) {
+        if (auto light = ludork::Cast<LightComponent>(component)) {
+            lightComp_ = std::move(light);
+        } else if (auto emitter = ludork::Cast<EmitterComponent>(component)) {
+            emitters_.push_back(std::move(emitter));
+        } else if (auto billboard =
+                       ludork::Cast<BillboardComponent>(component)) {
+            billboardComp_ = std::move(billboard);
+        } else if (auto instances =
+                       ludork::Cast<InstancedSpriteComponent>(component)) {
+            instances->attach(std::shared_ptr<Actor>(runtimeOwner(), this));
+            instancedSpriteComp_ = std::move(instances);
+        }
+    }
+    refreshInstanceOccupancy();
+}
+
+const std::vector<std::shared_ptr<Component>>& Actor::getComponents() {
+    initializeComponents();
+    return components();
+}
+
+std::shared_ptr<Component> Actor::findComponentByName(const std::string& name) {
+    const auto& entries = getComponents();
+    const auto found = std::find_if(entries.begin(), entries.end(),
+                                    [&name](const auto& component) {
+                                        return component->getName() == name;
+                                    });
+    return found == entries.end() ? nullptr : *found;
+}
+
+const std::shared_ptr<LightComponent>& Actor::getLightComponent() {
+    initializeComponents();
+    return lightComp_;
+}
+
+const std::vector<std::shared_ptr<EmitterComponent>>&
+Actor::getEmitterComponents() const {
+    return emitters_;
 }
 
 void Actor::drawEmitter(sf::RenderTarget& target, sf::RenderStates states,
                         bool beforeActor) {
-    if (emitterComp_ != nullptr) {
-        emitterComp_->draw(*this, target, states, beforeActor);
+    for (const auto& component : emitters_) {
+        component->draw(*this, target, states, beforeActor);
     }
-}
-
-std::shared_ptr<EmitterComponent> Actor::getEmitterComponent() const {
-    return emitterComp_;
-}
-
-void Actor::setEmitterComponent(
-    const std::shared_ptr<EmitterComponent>& component) {
-    if (emitterComp_ == component) {
-        return;
-    }
-    releaseEmitter();
-    emitterComp_ = component;
 }
 
 void Actor::collectEmitter(EmitterScheduler& scheduler) {
-    if (emitterComp_ != nullptr) {
-        emitterComp_->collect(*this, scheduler);
+    for (const auto& component : emitters_) {
+        component->collect(*this, scheduler);
     }
 }
 
 void Actor::releaseEmitter() noexcept {
-    if (emitterComp_ != nullptr) {
-        emitterComp_->release();
+    for (const auto& component : emitters_) {
+        component->release();
     }
 }
 
-std::shared_ptr<BillboardComponent> Actor::getBillboardComponent() const {
-    return billboardComp_;
-}
-
-void Actor::setBillboardComponent(
-    const std::shared_ptr<BillboardComponent>& component) {
-    if (billboardComp_ == component) {
-        return;
+void Actor::releaseRenderResources(const ActorMapService* source) noexcept {
+    if (source) {
+        const auto current = map_.lock();
+        if (current && current.get() != source) {
+            return;
+        }
     }
+    if (instancedSpriteComp_) {
+        instancedSpriteComp_->release();
+    }
+    releaseEmitter();
     releaseBillboard();
-    billboardComp_ = component;
+}
+
+const std::shared_ptr<BillboardComponent>& Actor::getBillboardComponent()
+    const {
+    return billboardComp_;
 }
 
 void Actor::updateBillboard(float deltaTime, bool presentationVisible,
@@ -229,6 +290,11 @@ void Actor::onOverlap(const std::vector<Actor*>& other) {
     static_cast<void>(other);
 }
 
+void Actor::onInstanceCollision(Actor&,
+                                const std::vector<InstancedSpriteHit>&) {}
+
+void Actor::onInstanceOverlap(Actor&, const std::vector<InstancedSpriteHit>&) {}
+
 void Actor::destroy() {
     if (isDestroyed()) {
         return;
@@ -290,10 +356,13 @@ RuntimeValue Actor::GenActor(const RuntimeIdentityPtr& actorModel,
     RuntimeValue result = runtimeReflection().construct(
         ludork::runtime::reference::intern(RuntimeValue(actorModel)),
         {RuntimeValue(texture), textureRect, optionalStringValue(tag)});
-    if (result.isNil()) {
+    const auto actor =
+        ludork::Cast<Actor>(ludork::runtime::reference::object(result));
+    if (!actor) {
         throw std::runtime_error(
-            "Actor runtime construction returned no instance");
+            "Actor runtime construction returned no Actor");
     }
+    actor->initializeComponents();
     return result;
 }
 
@@ -425,6 +494,7 @@ void Actor::setPosition(const sf::Vector2f& position) {
         child->_updatePositionFromParent();
     }
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 void Actor::setRelativePosition(const sf::Vector2f& position) {
@@ -449,6 +519,7 @@ void Actor::move(const sf::Vector2f& offset) {
         child->_updatePositionFromParent();
     }
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 sf::Angle Actor::getRotation() const {
@@ -470,6 +541,7 @@ void Actor::setRotation(sf::Angle angle) {
         child->_updateRotationFromParent();
     }
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 void Actor::setRotationDegrees(float angle) {
@@ -484,6 +556,7 @@ void Actor::rotate(sf::Angle angle) {
         child->_updateRotationFromParent();
     }
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 void Actor::rotateDegrees(float angle) {
@@ -519,6 +592,7 @@ void Actor::setScale(const sf::Vector2f& factors) {
         child->_updateScaleFromParent();
     }
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 void Actor::scale(const sf::Vector2f& factor) {
@@ -528,6 +602,7 @@ void Actor::scale(const sf::Vector2f& factor) {
         child->_updateScaleFromParent();
     }
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 void Actor::setRelativeScale(const sf::Vector2f& scale) {
@@ -544,6 +619,7 @@ sf::Vector2f Actor::getOrigin() const {
 void Actor::setOrigin(const sf::Vector2f& origin) {
     sf::Sprite::setOrigin(origin);
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 sf::Vector2f Actor::getTranslation() const {
@@ -569,11 +645,13 @@ std::shared_ptr<ActorMapService> Actor::getMap() const {
 }
 
 void Actor::setMap(const std::shared_ptr<ActorMapService>& inMap) {
+    if (inMap) {
+        initializeComponents();
+    }
     if (const std::shared_ptr<ActorMapService> previous = map_.lock();
         previous != nullptr && previous != inMap) {
         cancelAsyncOperations();
-        releaseEmitter();
-        releaseBillboard();
+        releaseRenderResources();
     }
     map_ = ludork::runtime::detail::canonicalRuntimeOwner(inMap);
 }
@@ -659,6 +737,7 @@ void Actor::_updatePositionFromParent() {
     for (const std::shared_ptr<Actor>& child : children_) {
         child->_updatePositionFromParent();
     }
+    refreshInstanceOccupancy();
 }
 
 void Actor::_updateRotationFromParent() {
@@ -671,6 +750,7 @@ void Actor::_updateRotationFromParent() {
     for (const std::shared_ptr<Actor>& child : children_) {
         child->_updateRotationFromParent();
     }
+    refreshInstanceOccupancy();
 }
 
 void Actor::_updateScaleFromParent() {
@@ -682,6 +762,7 @@ void Actor::_updateScaleFromParent() {
     for (const std::shared_ptr<Actor>& child : children_) {
         child->_updateScaleFromParent();
     }
+    refreshInstanceOccupancy();
 }
 
 bool Actor::intersects(const Actor& other) const {
@@ -736,14 +817,20 @@ bool Actor::getVisible() const {
 }
 
 bool Actor::isVisibleInHierarchy() const {
-    if (!getVisible()) {
-        return false;
-    }
-    for (std::shared_ptr<Actor> parent = getParent(); parent;
-         parent = parent->getParent()) {
-        if (!parent->getVisible()) {
+    return hierarchyEnabled(true);
+}
+
+bool Actor::hierarchyEnabled(bool checkActorVisibility) const {
+    std::shared_ptr<Actor> parent;
+    for (const Actor* actor = this; actor; actor = parent.get()) {
+        if (checkActorVisibility && !actor->getVisible()) {
             return false;
         }
+        if (const auto map = actor->map_.lock();
+            map && !map->isActorLayerVisible(*actor)) {
+            return false;
+        }
+        parent = actor->getParent();
     }
     return true;
 }
@@ -786,11 +873,21 @@ void Actor::setSpriteTexture(std::shared_ptr<sf::Texture> texture,
     spriteTexture_ = std::move(texture);
     sf::Sprite::setTexture(*spriteTexture_, resetRect);
     syncMapCache();
+    refreshInstanceOccupancy();
 }
 
 void Actor::setTexture(std::shared_ptr<sf::Texture> texture, bool resetRect) {
-    texture_ = texture;
-    setSpriteTexture(std::move(texture), resetRect);
+    if (!texture) {
+        sf::Sprite::setTexture(textureOrBlank(nullptr), true);
+        spriteTexture_.reset();
+        texture_.reset();
+        setTextureRect({});
+        syncMapCache();
+        refreshInstanceOccupancy();
+        return;
+    }
+    setSpriteTexture(texture, resetRect);
+    texture_ = std::move(texture);
 }
 
 void Actor::setTextureRect(const sf::IntRect& rectangle) {
@@ -798,6 +895,7 @@ void Actor::setTextureRect(const sf::IntRect& rectangle) {
     sf::Sprite::setTextureRect(rectangle);
     if (previousSize != rectangle.size) {
         syncMapCache();
+        refreshInstanceOccupancy();
     }
 }
 
@@ -887,26 +985,4 @@ void Actor::_animate(float deltaTime) {
 
 void shutdownActorResources() noexcept {
     ludork::engine::sprite_visuals::shutdownVisualResources();
-}
-
-sf::Color Actor::getLightColour() const {
-    return lightComp ? lightComp->lightColour : sf::Color::White;
-}
-
-void Actor::setLightColour(const sf::Color& colour) {
-    if (!lightComp) {
-        lightComp = std::make_shared<LightComponent>();
-    }
-    lightComp->lightColour = colour;
-}
-
-float Actor::getLightRadius() const {
-    return lightComp ? lightComp->lightRadius : 16.0f;
-}
-
-void Actor::setLightRadius(float radius) {
-    if (!lightComp) {
-        lightComp = std::make_shared<LightComponent>();
-    }
-    lightComp->lightRadius = radius;
 }

@@ -9,10 +9,13 @@
 #include <Gameplay/AutoSoundParams.hpp>
 #include <Gameplay/ActorUpdateBatch.hpp>
 #include <Runtime/Blueprint/BPBase.hpp>
+#include <Runtime/Components/ComponentOwner.hpp>
 #include <Runtime/Async/AsyncOperation.hpp>
 #include <Gameplay/Components/LightComponent.hpp>
 #include <Gameplay/Components/EmitterComponent.hpp>
 #include <Gameplay/Components/BillboardComponent.hpp>
+#include <Gameplay/Components/InstancedSpriteComponent.hpp>
+#include <Gameplay/InstancedSpriteHit.hpp>
 #include <Graphics/Materials/MaterialResource.hpp>
 
 #include <SFML/Audio/Sound.hpp>
@@ -26,9 +29,9 @@ BIND_CLASS(bind_bases = false, runtime_bases = "BPBase,sf::Sprite",
            cast_bases = {"RuntimeObject", "sf::Sprite", "sf::Drawable",
                          "sf::Transformable"},
            callbacks = true)
-class LUDORK_ENGINE_API Actor : public RuntimeObject, public sf::Sprite {
+class LUDORK_ENGINE_API Actor : public ComponentOwner, public sf::Sprite {
 public:
-    LUDORK_CAST_DERIVED(Actor, RuntimeObject)
+    LUDORK_CAST_DERIVED(Actor, ComponentOwner)
 
     BIND_INIT()
     explicit Actor(std::shared_ptr<sf::Texture> texture = nullptr,
@@ -225,8 +228,9 @@ public:
     BIND_METHOD(Pure = true, returns = "visible")
     virtual bool getVisible() const;
 
-    /// Whether this Actor and every parent are visible. Hidden Actors keep
-    /// updating, but do not render or participate in map interactions.
+    /// Check this Actor and each ancestor, including their map layers.
+    /// An Actor's own visibility flag does not pause updates. Hiding its
+    /// map layer suspends map updates as well as drawing and interaction.
     BIND_METHOD(Pure = true)
     bool isVisibleInHierarchy() const;
 
@@ -249,7 +253,8 @@ public:
     virtual void setSpriteTexture(std::shared_ptr<sf::Texture> texture,
                                   bool resetRect = false);
 
-    BIND_METHOD(outpins(default = nil), defaults = {nil, false})
+    BIND_METHOD(allow_nil = "texture", outpins(default = nil),
+                defaults = {nil, false})
     virtual void setTexture(std::shared_ptr<sf::Texture> texture,
                             bool resetRect = false);
 
@@ -335,15 +340,29 @@ public:
     BIND_PROPERTY(default = {0.0, 0.0})
     sf::Vector2f defaultOrigin{0.0f, 0.0f};
 
-    BIND_PROPERTY(component = true)
-    std::shared_ptr<LightComponent> lightComp;
+    /// Read-only ordered snapshot. Its entries reference this Actor's live
+    /// components.
+    BIND_METHOD(property = "components", type = "std::vector<Component>",
+                readonly = true, metadata = false)
+    const std::vector<std::shared_ptr<Component>>& getComponents();
 
-    BIND_METHOD(property = "emitterComp", setter = "setEmitterComponent",
-                component = true)
-    std::shared_ptr<EmitterComponent> getEmitterComponent() const;
+    /// Find an attached component by exact name, or return nil.
+    BIND_METHOD(Pure = true, returns = "component")
+    std::shared_ptr<Component> findComponentByName(const std::string& name);
 
-    void setEmitterComponent(
-        const std::shared_ptr<EmitterComponent>& component);
+    BIND_METHOD(metadata = false)
+    const std::shared_ptr<LightComponent>& getLightComponent();
+
+    /// Get the Actor's unique instanced sprite component, or nil if absent.
+    BIND_METHOD(Pure = true, returns = "component")
+    const std::shared_ptr<InstancedSpriteComponent>&
+    getInstancedSpriteComponent();
+    const std::shared_ptr<InstancedSpriteComponent>&
+    getInstancedSpriteComponent() const;
+    bool isInstanceOnly() const;
+
+    const std::vector<std::shared_ptr<EmitterComponent>>& getEmitterComponents()
+        const;
 
     BIND_METHOD(metadata = false)
     void drawEmitter(sf::RenderTarget& target, sf::RenderStates states,
@@ -351,13 +370,10 @@ public:
 
     void collectEmitter(EmitterScheduler& scheduler);
     void releaseEmitter() noexcept;
+    void releaseRenderResources(
+        const ActorMapService* source = nullptr) noexcept;
 
-    BIND_METHOD(property = "billboardComp", setter = "setBillboardComponent",
-                component = true)
-    std::shared_ptr<BillboardComponent> getBillboardComponent() const;
-
-    void setBillboardComponent(
-        const std::shared_ptr<BillboardComponent>& component);
+    const std::shared_ptr<BillboardComponent>& getBillboardComponent() const;
 
     BIND_METHOD(metadata = false)
     void drawBillboard(sf::RenderTarget& target, sf::RenderStates states);
@@ -365,18 +381,6 @@ public:
     void updateBillboard(float deltaTime, bool presentationVisible,
                          bool inRange);
     void releaseBillboard() noexcept;
-
-    BIND_METHOD(property = "lightColour", setter = "setLightColour",
-                metadata = false)
-    sf::Color getLightColour() const;
-
-    void setLightColour(const sf::Color& colour);
-
-    BIND_METHOD(property = "lightRadius", setter = "setLightRadius",
-                metadata = false)
-    float getLightRadius() const;
-
-    void setLightRadius(float radius);
 
     BIND_METHOD(metadata = false)
     void normaliseAutoSoundParams();
@@ -416,6 +420,16 @@ public:
     BIND_REGISTER_EVENT()
     BIND_METHOD()
     virtual void onOverlap(const std::vector<Actor*>& other);
+
+    BIND_REGISTER_EVENT()
+    BIND_METHOD()
+    virtual void onInstanceCollision(
+        Actor& other, const std::vector<InstancedSpriteHit>& hits);
+
+    BIND_REGISTER_EVENT()
+    BIND_METHOD()
+    virtual void onInstanceOverlap(Actor& other,
+                                   const std::vector<InstancedSpriteHit>& hits);
 
     BIND_METHOD(outpins(default = nil))
     virtual void destroy();
@@ -483,6 +497,10 @@ protected:
     SoundFilter buildAutoSoundFilter() const;
 
 private:
+    friend class ActorUpdateBatch;
+    void onComponentsInitialized() override;
+    bool hierarchyEnabled(bool checkActorVisibility) const;
+
     class ImplHandle {
     public:
         ImplHandle();
@@ -509,7 +527,10 @@ private:
     RuntimeData::Map materialParameters_;
 
     std::weak_ptr<ActorMapService> map_;
-    std::shared_ptr<EmitterComponent> emitterComp_;
+    void refreshInstanceOccupancy();
+    std::shared_ptr<InstancedSpriteComponent> instancedSpriteComp_;
+    std::shared_ptr<LightComponent> lightComp_;
+    std::vector<std::shared_ptr<EmitterComponent>> emitters_;
     std::shared_ptr<BillboardComponent> billboardComp_;
     std::unordered_set<Actor*> descendantActors_;
     std::weak_ptr<Actor> parent_;

@@ -28,7 +28,7 @@ local EnemyDamageText = {
     _LOW_DAMAGE_HP_DIVISOR = 4,
     _MODERATE_DAMAGE_HP_DIVISOR = 2,
     _HIGH_DAMAGE_HP_NUMERATOR = 3,
-    _HIGH_DAMAGE_HP_DENOMINATOR = 4
+    _HIGH_DAMAGE_HP_DENOMINATOR = 4,
 }
 
 EnemyDamageText.EnemyDamageHintLevel = DamageHintLevel.BATTLE
@@ -69,12 +69,13 @@ function EnemyDamageText:init(_texture, _rect, tag)
     self._currentOverlayWidth = nil
     self._currentOverlayHeight = nil
     self._currentBattlers = setmetatable({}, {
-        __mode = "v"
+        __mode = "v",
     })
     self._currentParentRevision = nil
     self._currentPlayerRevision = nil
-    self._currentOffsetX = nil
-    self._currentOffsetY = nil
+    self._attachmentPosition = nil
+    self._currentOffsetX = 0
+    self._currentOffsetY = 0
     self._overlayVisible = false
     self._renderDirty = true
     self._fillColor = sf.Color.White
@@ -84,7 +85,21 @@ function EnemyDamageText:init(_texture, _rect, tag)
     self:setVisible(false, false)
 end
 
+function EnemyDamageText:onCreate()
+    self:_refreshOverlay()
+end
+
+function EnemyDamageText:onWorldWake(_elapsedSeconds)
+    self:_refreshOverlay()
+end
+
 function EnemyDamageText:onTick(_deltaTime)
+    self:_refreshOverlay()
+end
+
+-- A destination may render while simulation is paused for a transfer.
+-- Prime the readout on activation and reuse its normal change checks.
+function EnemyDamageText:_refreshOverlay()
     self:_syncTextDisplayScale()
     local player = getPlayer()
     if player == nil then
@@ -277,9 +292,10 @@ function EnemyDamageText:_updateOverlayPosition()
     if self.damageTextOffset.x == self._currentOffsetX and self.damageTextOffset.y == self._currentOffsetY then
         return
     end
+    self._attachmentPosition = self._attachmentPosition or self:getRelativePosition()
+    self:setRelativePosition(self._attachmentPosition + self.damageTextOffset)
     self._currentOffsetX = self.damageTextOffset.x
     self._currentOffsetY = self.damageTextOffset.y
-    self:setRelativePosition(self.damageTextOffset)
 end
 
 ---@param parent Engine.Actor | nil

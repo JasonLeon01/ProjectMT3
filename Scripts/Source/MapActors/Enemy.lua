@@ -1,10 +1,8 @@
 -- @general-data-blueprint {"type":"Enemy","parent":"Source.MapActors.Enemy","memberField":"ID"}
 local Engine = require("Engine")
 local GlobalCore = require("GlobalCore")
-local GlobalFunctions = require("GlobalFunctions")
 local ConditionalActor = require("Source.MapActors.ConditionalActor")
 local Data = require("Source.Data")
-local ChildActorComponent = require("Source.Components.ChildActorComponent")
 local Battler = require("Source.Battler")
 local DefeatSpawns = require("Source.Utils.Enemy.DefeatSpawns")
 local Effects = require("Source.Gameplay.Effects")
@@ -18,14 +16,7 @@ local GeneralDataKey = require("Enums.GeneralDataKey")
 
 local GameplayEffectSpec = GlobalCore.GameplayEffectSpec
 local GameplayEventData = GlobalCore.GameplayEventData
-local ComponentsFunctions = GlobalFunctions.Components
 local Actor = Engine.Actor
-
-local componentTypes = {}
-for name, componentType in pairs(ComponentsFunctions.getComponentTypes(Actor)) do
-    componentTypes[name] = componentType
-end
-componentTypes.childActorComp = ChildActorComponent
 
 local operationExpressions = {
     ["="] = "value",
@@ -43,11 +34,6 @@ local Enemy = {}
 
 Enemy.ID = "FILL_IT_BY_YOURSELF"
 Enemy.DefeatShatterEffectEnabled = true
-Enemy._componentTypes = componentTypes
-Enemy.childActorComp = ChildActorComponent.new({
-    className = "Source.MapActors.EnemyDamageText",
-    relativePosition = sf.Vector2f.new(0.0, 0.0)
-})
 Enemy.collisionEnabled = true
 Enemy.animatable = true
 Enemy.animateWithoutMoving = true
@@ -55,7 +41,6 @@ Enemy.afterBattleVarChanges = {}
 
 function Enemy:init(texture, rect, tag)
     Actor.init(self, texture, rect, tag)
-    self:_normaliseChildActorComp()
     local attributes = Data.CreateGeneralAttributeSet(GeneralDataKey.Enemy, self.ID)
     Battler.init(self, attributes)
     self._defeatFinalising = false
@@ -71,12 +56,6 @@ function Enemy:init(texture, rect, tag)
                 GameplayConstants.SPECIAL_PREFIX .. specialID
             )
         )
-    end
-end
-
-function Enemy:_normaliseChildActorComp()
-    if not Class.hasOwnField(self, "childActorComp") or not Class.isInstance(self.childActorComp, ChildActorComponent) then
-        self.childActorComp = ComponentsFunctions.componentFromData(ChildActorComponent, self.childActorComp)
     end
 end
 

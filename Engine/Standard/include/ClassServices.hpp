@@ -13,6 +13,14 @@ namespace ludork::standard::class_runtime {
 LUDORK_STANDARD_API lua_glue::Table finalizeClass(lua_glue::Table definition,
                                                   const lua_glue::Table& bases);
 
+// Only the initialiser is observed. A successful assignment records true,
+// or false for a raw Lua nil that needs an explicit typed override.
+LUDORK_STANDARD_API lua_glue::Function trackingConstructor(
+    const lua_glue::Table& classTable, const lua_glue::Table& assignments);
+
+LUDORK_STANDARD_API lua_glue::Table tableInitializerScope(
+    const lua_glue::Table& values);
+
 LUDORK_STANDARD_API void registerNativeClass(lua_glue::Table nativeType,
                                              const lua_glue::Table& metadata);
 
@@ -46,6 +54,10 @@ LUDORK_STANDARD_API bool hasOwnField(lua_glue::StateView lua,
 
 LUDORK_STANDARD_API lua_glue::Table getOwnKeys(lua_glue::StateView lua,
                                                const lua_glue::Object& target);
+
+// Like lua_next, but visits only explicitly stored nil overrides.
+LUDORK_STANDARD_API bool nextExplicitNilField(lua_State* state,
+                                              int targetIndex);
 
 LUDORK_STANDARD_API bool rawEqual(const lua_glue::Object& left,
                                   const lua_glue::Object& right);

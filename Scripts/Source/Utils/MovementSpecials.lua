@@ -251,7 +251,9 @@ local function launchAmbush(scene, gameMap, player, source)
     local halfCell = Engine.GetCellSize() * 0.5
     local startPosition = source.enemy:getPosition() + sf.Vector2f.new(halfCell, halfCell)
     AmbushProjectile.Emit(gameMap, assert(source.projectileTexture), startPosition, player, function ()
-        local component = assert(player.emitterComp, "Player requires an ambush hit emitter component")
+        local component = player:findComponentByName("AmbushHit")
+        assert(Class.isInstance(component, Engine.EmitterComponent), "Player requires the AmbushHit emitter")
+        ---@cast component Engine.EmitterComponent
         local emitter = assert(component:getEmitter(), "Player ambush hit emitter is unavailable")
         emitter:emit("Flash", 1)
         emitter:emit("Hit", AMBUSH_HIT_PARTICLES)

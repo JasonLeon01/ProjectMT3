@@ -727,8 +727,9 @@ function GameMapBase:generateDataFromMap(size, materialMap, smooth) end
 ---@param start              sf.Vector2i
 ---@param goal               sf.Vector2i
 ---@param additionalBlockers GlobalCore.__ArrayElement_7ca009b07462[]
+---@param instanceBlockers   GlobalCore.__ArrayElement_7ca009b07462[]
 ---@return fun(arg1: integer, arg2: integer, arg3: integer, arg4: integer): boolean
-function GameMapBase:_createPathTransitionQuery(actor, start, goal, additionalBlockers) end
+function GameMapBase:_createPathTransitionQuery(actor, start, goal, additionalBlockers, instanceBlockers) end
 ---@brief Recompute tile passability and actor occupancy caches
 ---
 --- - @param size Grid dimensions
@@ -754,6 +755,48 @@ function GameMapBase:_invalidateActorOccupancyCache() end
 function GameMapBase:updateActorOccupancy(actor) end
 ---@return sf.Vector2u
 function GameMapBase:getSize() end
+---@param actor    Engine.Actor
+---@param position sf.Vector2i
+---@return Engine.InstancedSpriteHit[] hits
+function GameMapBase:getInstanceCollisions(actor, position) end
+---@param actor Engine.Actor
+---@return Engine.InstancedSpriteHit[] hits
+function GameMapBase:getInstanceOverlaps(actor) end
+---@param cell sf.Vector2i
+---@return Engine.InstancedSpriteHit[] hits
+function GameMapBase:getInstanceHitsAt(cell) end
+---@param point sf.Vector2f
+---@return Engine.InstancedSpriteHit | nil hit
+function GameMapBase:pickInstance(point) end
+---@param rect sf.FloatRect
+---@return Engine.InstancedSpriteHit[] hits
+function GameMapBase:getInstanceHitsInRect(rect) end
+---@param center sf.Vector2f
+---@param radius number
+---@return Engine.InstancedSpriteHit[] hits
+function GameMapBase:getInstanceHitsInCircle(center, radius) end
+---@param actor Engine.Actor
+---@return Engine.InstancedSpriteHit[] hits
+function GameMapBase:getInstanceHitsOverlappingActor(actor) end
+---@param start sf.Vector2f
+---@param end_  sf.Vector2f
+---@return Engine.InstancedSpriteHit | nil hit
+function GameMapBase:traceInstanceSegment(start, end_) end
+---@return boolean
+function GameMapBase:hasInstancedSprites() end
+---@param actor Engine.Actor
+---@param cell  sf.Vector2i
+---@return boolean
+function GameMapBase:_hasInstanceAtCell(actor, cell) end
+---@param actor    Engine.Actor
+---@param position sf.Vector2i
+---@return sf.Vector2i[]
+function GameMapBase:_getInteractionCells(actor, position) end
+---@param actor    Engine.Actor
+---@param rect     sf.FloatRect
+---@param blocking boolean
+---@return Engine.InstancedSpriteHit[]
+function GameMapBase:_getInstanceContactsInRect(actor, rect, blocking) end
 ---@brief Get actors cached at one map position
 ---
 --- - @param x Tile X coordinate
@@ -885,10 +928,9 @@ function GameMapBase:_flushActorChanges() end
 ---@param handler fun(): nil
 ---@return nil
 function GameMapBase:_withDeferredActorViewSync(handler) end
----@param createHandler    fun(arg1: Engine.Actor): nil
----@param componentHandler fun(arg1: Engine.Actor): nil
+---@param createHandler fun(arg1: Engine.Actor): nil
 ---@return nil
-function GameMapBase:_drainActorLifecycle(createHandler, componentHandler) end
+function GameMapBase:_drainActorLifecycle(createHandler) end
 ---@param actors table<string, GlobalCore.__ArrayElement_7ca009b07462[]>
 ---@return nil
 function GameMapBase:_syncActorViews(actors) end
@@ -1815,20 +1857,21 @@ function PanoramaController.getPath() end
 GlobalCore.PanoramaController = PanoramaController
 
 ---@class GlobalCore.PreviewSprite
----@field layer              string
----@field texture            sf.Texture | nil
----@field rect               sf.IntRect
----@field position           sf.Vector2f
----@field mapPosition        sf.Vector2i
----@field translation        sf.Vector2f
----@field rotation           number
----@field scale              sf.Vector2f
----@field origin             sf.Vector2f
----@field visible            boolean
----@field surfaceProperties  Engine.SurfaceProperties
----@field material           string
----@field materialParameters table<string, Engine.RuntimeDataValue>
----@field parentIndex        integer
+---@field layer               string
+---@field texture             sf.Texture | nil
+---@field instancedSpriteComp Engine.InstancedSpriteComponent | nil
+---@field rect                sf.IntRect
+---@field position            sf.Vector2f
+---@field mapPosition         sf.Vector2i
+---@field translation         sf.Vector2f
+---@field rotation            number
+---@field scale               sf.Vector2f
+---@field origin              sf.Vector2f
+---@field visible             boolean
+---@field surfaceProperties   Engine.SurfaceProperties
+---@field material            string
+---@field materialParameters  table<string, Engine.RuntimeDataValue>
+---@field parentIndex         integer
 local PreviewSprite = {}
 ---@param values table
 ---@return GlobalCore.PreviewSprite

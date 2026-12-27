@@ -1,3 +1,4 @@
+local Engine = require("Engine")
 local Item = require("Enums.GeneralData.Item")
 local Player = require("Source.MapActors.Player")
 local Effects = require("Source.Gameplay.Effects")
@@ -25,8 +26,10 @@ function Barrier:onOverlap(other)
     end
     ---@cast damage integer
     Effects.ApplyInstantModifier(player, "Blueprint.Damage", "HP", "Add", -damage)
-    assert(self.emitterComp ~= nil, "Barrier requires emitterComp")
-    local emitter = assert(self.emitterComp:getEmitter(), "Barrier emitter is unavailable")
+    local component = self:findComponentByName("Burn")
+    assert(Class.isInstance(component, Engine.EmitterComponent), "Barrier requires the Burn emitter")
+    ---@cast component Engine.EmitterComponent
+    local emitter = assert(component:getEmitter(), "Barrier emitter is unavailable")
     emitter:restart()
     emitter:emit("Ignition", 1)
     emitter:emit("Flames", 24)

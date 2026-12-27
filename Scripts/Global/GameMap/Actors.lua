@@ -1,20 +1,13 @@
 local Engine = require("Engine")
-local GlobalFunctions = require("GlobalFunctions")
 local ActorPixelShatterEffect = require("Global.CustomEffects.ActorPixelShatterEffect")
 
 local Actor = Engine.Actor
-local ComponentsFunctions = GlobalFunctions.Components
 
 local GameMapActors = {}
 
 ---@param actor Engine.Actor
 local function initialiseActorCreateEvent(actor)
     Actor.BlueprintEvent(actor, Actor, "onCreate")
-end
-
----@param actor Engine.Actor
-local function initialiseActorComponents(actor)
-    ComponentsFunctions.attachInstanceComponents(actor)
 end
 
 ---@param fromPosition sf.Vector2i
@@ -210,7 +203,7 @@ end
 
 ---@param self GameMapImplState
 function GameMapActors.InitialiseActorsAndComponents(self)
-    self:_drainActorLifecycle(initialiseActorCreateEvent, initialiseActorComponents)
+    self:_drainActorLifecycle(initialiseActorCreateEvent)
     self:_invalidateActorOccupancyCache()
 end
 
@@ -280,10 +273,16 @@ end
 
 ---@param self GameMapImplState
 function GameMapActors.HasPathBlockingOverlapActor(self, actor, targetPosition)
-    for _, cell in ipairs(actor:getOccupiedMapCellsAtMapPosition(targetPosition)) do
+    for _, cell in ipairs(self:_getInteractionCells(actor, targetPosition)) do
         for _, other in ipairs(self:getOverlapsAt(cell.x, cell.y, actor)) do
-            if Actor.HasBlueprintEvent(other, "onOverlap") and not other:getCollisionEnabled() then
-                return true
+            if not other:getCollisionEnabled() then
+                if Actor.HasBlueprintEvent(other, "onOverlap") then
+                    return true
+                end
+                if other:getInstancedSpriteComponent() ~= nil and self:_hasInstanceAtCell(other, cell)
+                    and Actor.HasBlueprintEvent(other, "onInstanceOverlap") then
+                    return true
+                end
             end
         end
     end

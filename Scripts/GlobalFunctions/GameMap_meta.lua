@@ -10,6 +10,19 @@ local _METADATA = {
             },
             Pure = true
         },
+        IsLayerVisible = {
+            type = "function",
+            parameters = { "layerName", layerName = "string" },
+            ["return"] = { "visible", visible = "bool" },
+            Pure = true,
+        },
+        SetLayerVisible = {
+            type = "function",
+            parameters = { "layerName", "visible", layerName = "string", visible = "bool" },
+            default = { [2] = true },
+            ["return"] = {},
+            ExecSplit = { "default", default = "nil" },
+        },
         GetActorByTag = {
             type = "function",
             parameters = {

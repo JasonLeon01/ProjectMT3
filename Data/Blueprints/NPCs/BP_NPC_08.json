@@ -16,24 +16,30 @@
         32,
         32
       ]
-    ],
-    "billboardComp": {
-      "showRange": 128,
-      "items": [
-        {
-          "kind": "text",
-          "text": "{DN_TIRED_ELDER}",
-          "fontSize": 12,
-          "color": [
-            255,
-            255,
-            255,
-            255
-          ]
-        }
-      ]
-    }
+    ]
   },
+  "components": [
+    {
+      "name": "Billboard",
+      "type": "Engine.BillboardComponent",
+      "attrs": {
+        "showRange": 128,
+        "items": [
+          {
+            "kind": "text",
+            "text": "{DN_TIRED_ELDER}",
+            "fontSize": 12,
+            "color": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCollision": {
@@ -140,7 +146,6 @@
       "",
       "local BP_NPC_08 = {",
       "    animatable = true,",
-      "    billboardComp = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"{DN_TIRED_ELDER}\"}}, showRange = 128},",
       "    collisionEnabled = true,",
       "    defaultRect = {{0, 0, 32, 32}},",
       "    surfaceProperties = {hue = 0, lightBlock = 0.4, lightingWeight = 1, opacity = 1},",
@@ -163,7 +168,7 @@
       "    end)",
       "end",
       "",
-      "return Runtime.DefineClass(BP_NPC_08, metadata)",
+      "return Runtime.DefineClass(BP_NPC_08, metadata, {{attrs = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"{DN_TIRED_ELDER}\"}}, showRange = 128}, name = \"Billboard\", type = \"Engine.BillboardComponent\"}}, nil)",
       ""
     ],
     "meta": [

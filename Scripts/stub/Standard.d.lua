@@ -3,6 +3,10 @@
 ---@type string
 PLATFORM = PLATFORM or ""
 
+--- True for the client's Debug build configuration, independently of Live Debug.
+---@type boolean
+DEBUG = DEBUG or false
+
 ---@type boolean
 LUDORK_MOBILE = LUDORK_MOBILE or false
 
@@ -12,6 +16,10 @@ LUDORK_DESKTOP = LUDORK_DESKTOP or false
 --- Whether the mobile or Web player was built with the virtual joystick enabled.
 ---@type boolean
 LUDORK_ENABLE_VIRTUAL_JOYSTICK = LUDORK_ENABLE_VIRTUAL_JOYSTICK or false
+
+--- Available after loading Engine on enabled players. Hidden by default.
+---@type Engine.VirtualJoystick | nil
+VIRTUAL_JOYSTICK_OBJ = nil
 
 ---@class Ludork.H5MotaBridge
 ---@field enabled   boolean

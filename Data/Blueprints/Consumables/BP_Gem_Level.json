@@ -8,19 +8,6 @@
     },
     "collisionEnabled": true,
     "texturePath": "/Game/Assets/Characters/items/classic-items.png",
-    "lightComp": {
-      "lightColour": [
-        192,
-        192,
-        96,
-        192
-      ],
-      "lightRadius": 32,
-      "lightOffset": [
-        0,
-        0
-      ]
-    },
     "tag": "",
     "ATTR_key": "LEVEL",
     "plus": 1,
@@ -33,6 +20,25 @@
       ]
     ]
   },
+  "components": [
+    {
+      "name": "Light",
+      "type": "Engine.LightComponent",
+      "attrs": {
+        "lightColour": [
+          192,
+          192,
+          96,
+          192
+        ],
+        "lightRadius": 32,
+        "lightOffset": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCreate": {
@@ -80,7 +86,6 @@
       "    ATTR_key = \"LEVEL\",",
       "    collisionEnabled = true,",
       "    defaultRect = {{64, 0, 32, 32}},",
-      "    lightComp = {lightColour = {192, 192, 96, 192}, lightOffset = {0, 0}, lightRadius = 32},",
       "    plus = 1,",
       "    scriptMixin = true,",
       "    scriptPath = \"Consumables/Gem.lua\",",
@@ -89,7 +94,7 @@
       "    texturePath = \"/Game/Assets/Characters/items/classic-items.png\",",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Gem_Level, metadata)",
+      "return Runtime.DefineClass(BP_Gem_Level, metadata, {{attrs = {lightColour = {192, 192, 96, 192}, lightOffset = {0, 0}, lightRadius = 32}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

@@ -9,6 +9,7 @@ local MapConstants = require("Source.Configs.MapConstants")
 local MapPath = require("Global.Utils.MapPath")
 local MapBuilder = require("Source.SceneComponents.MapBuilder")
 local LocaleCore = require("Source.Locale.Core")
+local ChildActors = require("Source.Utils.GameInstance.ChildActors")
 
 local AudioManager = GlobalCore.AudioManager
 local Transition = GlobalCore.Transition
@@ -20,10 +21,22 @@ local MAP_TRANSFER_WORK_SECONDS = 0.004
 ---@type table<Engine.Actor, Engine.BillboardItem[]>
 local billboardSourceItems = setmetatable({}, { __mode = "k" })
 
+---@param actor Engine.Actor
+---@return Engine.BillboardComponent | nil
+local function findBillboard(actor)
+    for _, component in ipairs(actor.components) do
+        if Class.isInstance(component, Engine.BillboardComponent) then
+            ---@cast component Engine.BillboardComponent
+            return component
+        end
+    end
+    return nil
+end
+
 ---@param gameMap GameMap
 local function refreshBillboardLocales(gameMap)
     for _, actor in ipairs(gameMap:getAllActors()) do
-        local component = actor.billboardComp
+        local component = findBillboard(actor)
         if component ~= nil then
             local source = billboardSourceItems[actor]
             if source == nil then
@@ -111,6 +124,7 @@ function MapSession:replaceMap(mapPath, initialPosition)
         self._mapBuilder:applyPersistentState(gameMap, instance, mapFile)
     end
     local player = self._scene:getPlayer()
+    ChildActors.PreparePlayer(player)
     gameMap:setPlayer(player)
     gameMap:spawnActor(player, "default")
     refreshBillboardLocales(gameMap)
@@ -577,8 +591,7 @@ end
 
 function MapSession:recordDestroyedActorTag(actorTag)
     assert(self._mapFile ~= nil, "Scene map path is not loaded")
-    self._scene:getGameInstance():recordDestroyedActorTag(self._mapFile, actorTag)
-    if not bool(actorTag) then
+    if not self._scene:getGameInstance():recordDestroyedActorTag(self._mapFile, actorTag) then
         return
     end
     local gameMap = self:getGameMap()

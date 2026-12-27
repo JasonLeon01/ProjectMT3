@@ -489,9 +489,6 @@ local _METADATA = {
             "defaultRotation",
             "defaultScale",
             "defaultOrigin",
-            "lightComp",
-            "emitterComp",
-            "billboardComp",
         },
         scriptMixin = {
             type = "bool",
@@ -590,18 +587,6 @@ local _METADATA = {
         defaultOrigin = {
             type = "sf.Vector2f",
             default = { 0.0, 0.0 },
-        },
-        lightComp = {
-            type = { "Engine", "LightComponent" },
-            component = true,
-        },
-        emitterComp = {
-            type = { "Engine", "EmitterComponent" },
-            component = true,
-        },
-        billboardComp = {
-            type = { "Engine", "BillboardComponent" },
-            component = true,
         },
         getCollisionEnabled = {
             type = "function",
@@ -1064,6 +1049,20 @@ local _METADATA = {
             default = { [1] = "self" },
             ["return"] = {},
         },
+        findComponentByName = {
+            type = "function",
+            parameters = { "self", "name", self = { "Engine", "Actor" }, name = "string" },
+            default = { [1] = "self" },
+            ["return"] = { "component", component = { "Engine", "Component" } },
+            Pure = true,
+        },
+        getInstancedSpriteComponent = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "Actor" } },
+            default = { [1] = "self" },
+            ["return"] = { "component", component = { "Engine", "InstancedSpriteComponent" } },
+            Pure = true,
+        },
         onCreate = {
             type = "event",
             parameters = {},
@@ -1115,6 +1114,28 @@ local _METADATA = {
         onOverlap = {
             type = "event",
             parameters = { "other", other = { list = { "Engine", "Actor" } } },
+            ["return"] = {},
+            ExecSplit = { "default", default = "nil" },
+        },
+        onInstanceCollision = {
+            type = "event",
+            parameters = {
+                "other",
+                "hits",
+                other = { "Engine", "Actor" },
+                hits = { list = { "Engine", "InstancedSpriteHit" } },
+            },
+            ["return"] = {},
+            ExecSplit = { "default", default = "nil" },
+        },
+        onInstanceOverlap = {
+            type = "event",
+            parameters = {
+                "other",
+                "hits",
+                other = { "Engine", "Actor" },
+                hits = { list = { "Engine", "InstancedSpriteHit" } },
+            },
             ["return"] = {},
             ExecSplit = { "default", default = "nil" },
         },
@@ -1301,6 +1322,7 @@ local _METADATA = {
     BillboardComponent = {
         bases = { { "Engine", "Component" } },
         attrs = { "items", "showRange" },
+        Meta = { UniqueComponent = true },
         items = {
             type = { list = { "Engine", "BillboardItem" } },
             default = {},
@@ -1308,12 +1330,6 @@ local _METADATA = {
         showRange = {
             type = "float",
             default = 128.0,
-        },
-        onAttach = {
-            type = "function",
-            parameters = { "self", "owner", self = { "Engine", "BillboardComponent" }, owner = "any" },
-            default = { [1] = "self" },
-            ["return"] = { "return", ["return"] = { list = "any" } },
         },
     },
     BillboardItem = {
@@ -1375,12 +1391,6 @@ local _METADATA = {
             type = "bool",
             default = false,
         },
-        onAttach = {
-            type = "function",
-            parameters = { "self", "owner", self = { "Engine", "EmitterComponent" }, owner = "any" },
-            default = { [1] = "self" },
-            ["return"] = { "return", ["return"] = { list = "any" } },
-        },
         getEmitter = {
             type = "function",
             parameters = { "self", self = { "Engine", "EmitterComponent" } },
@@ -1388,9 +1398,293 @@ local _METADATA = {
             ["return"] = { "return", ["return"] = { "Engine", "Emitter" } },
         },
     },
+    InstancedSpriteComponent = {
+        bases = { { "Engine", "Component" } },
+        attrs = { "texture", "material", "materialParameters", "instances" },
+        Meta = { UniqueComponent = true },
+        texture = {
+            type = "string",
+            default = "",
+            Meta = { PathVars = "/Game/Assets", PathFilter = "*.png *.jpg *.jpeg *.bmp" },
+        },
+        material = {
+            type = "string",
+            default = "",
+            Meta = { PathRoot = "Data", PathVars = "Data/Materials", PathFilter = "*.json" },
+        },
+        materialParameters = {
+            type = { dict = "any" },
+            default = {},
+        },
+        instances = {
+            type = { list = { "Engine", "SpriteInstance" } },
+            default = {},
+        },
+        getInstanceCount = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "InstancedSpriteComponent" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "int" },
+            Pure = true,
+        },
+        getInstanceIds = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "InstancedSpriteComponent" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = "int" } },
+            Pure = true,
+        },
+        isInstanceValid = {
+            type = "function",
+            parameters = { "self", "id", self = { "Engine", "InstancedSpriteComponent" }, id = "int" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+            Pure = true,
+        },
+        getInstance = {
+            type = "function",
+            parameters = { "self", "id", self = { "Engine", "InstancedSpriteComponent" }, id = "int" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { "Engine", "SpriteInstance" } },
+            Pure = true,
+        },
+        addInstance = {
+            type = "function",
+            parameters = {
+                "self",
+                "instance",
+                self = { "Engine", "InstancedSpriteComponent" },
+                instance = { "Engine", "SpriteInstance" },
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "int" },
+        },
+        addInstances = {
+            type = "function",
+            parameters = {
+                "self",
+                "instances",
+                self = { "Engine", "InstancedSpriteComponent" },
+                instances = { list = { "Engine", "SpriteInstance" } },
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = "int" } },
+        },
+        updateInstance = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "instance",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                instance = { "Engine", "SpriteInstance" },
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        updateInstances = {
+            type = "function",
+            parameters = {
+                "self",
+                "ids",
+                "instances",
+                self = { "Engine", "InstancedSpriteComponent" },
+                ids = { list = "int" },
+                instances = { list = { "Engine", "SpriteInstance" } },
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        removeInstance = {
+            type = "function",
+            parameters = { "self", "id", self = { "Engine", "InstancedSpriteComponent" }, id = "int" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        removeInstances = {
+            type = "function",
+            parameters = { "self", "ids", self = { "Engine", "InstancedSpriteComponent" }, ids = { list = "int" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        clearInstances = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "InstancedSpriteComponent" } },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
+        setInstancePosition = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "position",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                position = "sf.Vector2f",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        setInstanceRotation = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "rotation",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                rotation = "float",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        setInstanceScale = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "scale",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                scale = "sf.Vector2f",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        setInstanceOrigin = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "origin",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                origin = "sf.Vector2f",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        setInstanceTextureRect = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "rect",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                rect = "sf.IntRect",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        setInstanceColor = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "color",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                color = "sf.Color",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        setInstanceVisible = {
+            type = "function",
+            parameters = {
+                "self",
+                "id",
+                "visible",
+                self = { "Engine", "InstancedSpriteComponent" },
+                id = "int",
+                visible = "bool",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+        },
+        isInstanceVisible = {
+            type = "function",
+            parameters = { "self", "id", self = { "Engine", "InstancedSpriteComponent" }, id = "int" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "bool" },
+            Pure = true,
+        },
+        getInstanceBounds = {
+            type = "function",
+            parameters = { "self", "id", self = { "Engine", "InstancedSpriteComponent" }, id = "int" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "sf.FloatRect" },
+            Pure = true,
+        },
+        getInstancesAtCell = {
+            type = "function",
+            parameters = { "self", "cell", self = { "Engine", "InstancedSpriteComponent" }, cell = "sf.Vector2i" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = "int" } },
+            Pure = true,
+        },
+        getInstancesAtPoint = {
+            type = "function",
+            parameters = { "self", "point", self = { "Engine", "InstancedSpriteComponent" }, point = "sf.Vector2f" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = "int" } },
+            Pure = true,
+        },
+        getInstancesOverlappingRect = {
+            type = "function",
+            parameters = { "self", "rect", self = { "Engine", "InstancedSpriteComponent" }, rect = "sf.FloatRect" },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = "int" } },
+            Pure = true,
+        },
+        getInstancesOverlappingCircle = {
+            type = "function",
+            parameters = {
+                "self",
+                "center",
+                "radius",
+                self = { "Engine", "InstancedSpriteComponent" },
+                center = "sf.Vector2f",
+                radius = "float",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = "int" } },
+            Pure = true,
+        },
+        getInstancesOverlappingActor = {
+            type = "function",
+            parameters = {
+                "self",
+                "actor",
+                self = { "Engine", "InstancedSpriteComponent" },
+                actor = { "Engine", "Actor" },
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = { list = "int" } },
+            Pure = true,
+        },
+        lineTrace = {
+            type = "function",
+            parameters = {
+                "self",
+                "start",
+                "end",
+                self = { "Engine", "InstancedSpriteComponent" },
+                start = "sf.Vector2f",
+                ["end"] = "sf.Vector2f",
+            },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "int" },
+            Pure = true,
+        },
+    },
     LightComponent = {
         bases = { { "Engine", "Component" } },
         attrs = { "lightColour", "lightRadius", "lightOffset" },
+        Meta = { UniqueComponent = true },
         lightColour = {
             type = "sf.Color",
             default = { 255, 255, 255, 255 },
@@ -1402,6 +1696,29 @@ local _METADATA = {
         lightOffset = {
             type = "sf.Vector2f",
             default = { 0.0, 0.0 },
+        },
+    },
+    InstancedSpriteHit = {
+        attrs = { "actor", "component", "instanceId", "cell", "blocking", "point" },
+        actor = {
+            type = { "Engine", "Actor" },
+        },
+        component = {
+            type = { "Engine", "InstancedSpriteComponent" },
+        },
+        instanceId = {
+            type = "int",
+            default = 0,
+        },
+        cell = {
+            type = "sf.Vector2i",
+        },
+        blocking = {
+            type = "bool",
+            default = false,
+        },
+        point = {
+            type = "sf.Vector2f",
         },
     },
     TileLayer = {
@@ -1865,6 +2182,37 @@ local _METADATA = {
             },
             default = { [1] = "self" },
             ["return"] = {},
+        },
+    },
+    SpriteInstance = {
+        attrs = { "textureRect", "position", "rotation", "scale", "origin", "color", "visible" },
+        textureRect = {
+            type = "sf.IntRect",
+            default = { { 0, 0, 0, 0 } },
+        },
+        position = {
+            type = "sf.Vector2f",
+            default = { 0.0, 0.0 },
+        },
+        rotation = {
+            type = "float",
+            default = 0.0,
+        },
+        scale = {
+            type = "sf.Vector2f",
+            default = { 1.0, 1.0 },
+        },
+        origin = {
+            type = "sf.Vector2f",
+            default = { 0.0, 0.0 },
+        },
+        color = {
+            type = "sf.Color",
+            default = { 255, 255, 255, 255 },
+        },
+        visible = {
+            type = "bool",
+            default = true,
         },
     },
     TileLayerGraphics = {
@@ -4785,6 +5133,19 @@ local _METADATA = {
         drawAs = {
             type = { enum = "Enums.Engine.ImageDrawAs" },
         },
+        getOrigin = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "Image" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "sf.Vector2f" },
+            Pure = true,
+        },
+        setOrigin = {
+            type = "function",
+            parameters = { "self", "origin", self = { "Engine", "Image" }, origin = "sf.Vector2f" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
         getDrawAs = {
             type = "function",
             parameters = { "self", self = { "Engine", "Image" } },
@@ -5735,6 +6096,19 @@ local _METADATA = {
     SolidRect = {
         bases = { { "Engine", "ControlBase" } },
         attrs = {},
+        getOrigin = {
+            type = "function",
+            parameters = { "self", self = { "Engine", "SolidRect" } },
+            default = { [1] = "self" },
+            ["return"] = { "return", ["return"] = "sf.Vector2f" },
+            Pure = true,
+        },
+        setOrigin = {
+            type = "function",
+            parameters = { "self", "origin", self = { "Engine", "SolidRect" }, origin = "sf.Vector2f" },
+            default = { [1] = "self" },
+            ["return"] = {},
+        },
         getSize = {
             type = "function",
             parameters = { "self", self = { "Engine", "SolidRect" } },
@@ -7172,12 +7546,7 @@ local _METADATA = {
     },
     Component = {
         attrs = {},
-        onAttach = {
-            type = "function",
-            parameters = { "self", "owner", self = { "Engine", "Component" }, owner = "any" },
-            default = { [1] = "self" },
-            ["return"] = { "return", ["return"] = { list = "any" } },
-        },
+        Meta = { UniqueComponent = false },
     },
     RuntimeValue = {
         attrs = {},

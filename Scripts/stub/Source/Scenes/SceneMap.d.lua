@@ -2,12 +2,8 @@
 
 ---@class Source.Scenes.SceneMap.SceneMap: Source.Gameplay.GameplayScene
 ---@field new                                       fun(): Source.Scenes.SceneMap.SceneMap
----@field inst                                      Source.GameInstance.GameInstance
----@field player                                    Source.MapActors.Player.Player
----@field private _gameplayRequestsActive           boolean
 ---@field private _gameClear                        { operation: Engine.AsyncOperation, task: AsyncioTask } | nil
 ---@field private _gameOverRequest                  { player: Source.MapActors.Player.Player, gameMap: GameMap } | nil
----@field private _maps                             Source.Scenes.SceneMap.MapSession
 ---@field private _preparedEntry                    Source.SceneComponents.SceneMapBuilder.PreparedEntry | nil
 ---@field private _dialogue                         Source.Scenes.SceneMap.Dialogue
 ---@field private _windows                          Source.Scenes.SceneMap.Windows
@@ -23,6 +19,8 @@
 ---@field private _mapMessages                      Source.SceneComponents.MapMessages
 ---@field private _messageGesture                   Source.SceneComponents.MapMessageGesture
 local Scene = {}
+
+function Scene:cancelAutoPath() end
 
 ---@return Engine.AsyncOperation
 function Scene:openPlayerName() end
@@ -94,12 +92,6 @@ function Scene:onLateTick(deltaTime) end
 ---@param initialPosition sf.Vector2i | nil
 ---@return string
 function Scene:loadMap(mapPath, initialPosition) end
-
----@return GameMap
-function Scene:getGameMap() end
-
----@return Source.GameInstance.GameInstance
-function Scene:getGameInstance() end
 
 function Scene:refreshLocale() end
 
@@ -331,9 +323,6 @@ function Scene:setBgsFilter(attr, value) end
 ---@return string
 function Scene:resolveRegionMapPath(mapKey) end
 
----@return Source.MapActors.Player.Player
-function Scene:getPlayer() end
-
 ---@param frames? integer
 function Scene:blockMapInput(frames) end
 
@@ -342,9 +331,6 @@ function Scene:isTutorialBlocking() end
 
 ---@return boolean
 function Scene:isDialogueBlocking() end
-
----@return boolean
-function Scene:isGameplayRequestActive() end
 
 ---@private
 function Scene:_cancelInteractions() end

@@ -19,6 +19,7 @@ local MapBuilderWorldRegion = require("Source.SceneComponents.MapBuilder.WorldRe
 local MapBuilderWorldTiles = require("Source.SceneComponents.MapBuilder.WorldTiles")
 local MapConstants = require("Source.Configs.MapConstants")
 local MapDisplayName = require("Source.Utils.MapDisplayName")
+local ChildActors = require("Source.Utils.GameInstance.ChildActors")
 
 local ResourceFileConstants = Engine.ResourceFileConstants
 
@@ -384,6 +385,7 @@ function SceneMapBuilder:applyAddedActors(gameMap, addedActors, emitCreateEvents
 end
 
 function SceneMapBuilder:applyPersistentState(gameMap, inst, mapFile)
+    ChildActors.BindMap(gameMap, inst, mapFile)
     gameMap:applyTerrainDestructions(inst:getTerrainDestructions(mapFile))
     self:applyAddedActors(gameMap, inst:getAddedActors(mapFile), false)
     gameMap:applyActorPositions(inst:getActorPositions(mapFile))
@@ -562,9 +564,7 @@ function SceneMapBuilder:buildFloorMapPreview(
         ---@cast preview Source.SceneComponents.SingleFloorMapPreview
         local observer = sf.Vector2i.new(telepoint.x, telepoint.y)
         ---@cast observer sf.Vector2i
-        if isCurrentMap then
-            observer = inst:getPlayer():getMapCell()
-        end
+        -- A destination on this floor can be in another disconnected region.
         preview.content:setVisibilityObserver(observer)
         self:applyFloorMapPreviewConditions(preview.content, inst)
         preview.content:drawMapContent(target, states)

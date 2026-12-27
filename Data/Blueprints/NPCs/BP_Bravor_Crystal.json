@@ -3,23 +3,6 @@
   "attrs": {
     "scriptMixin": true,
     "scriptPath": "Actors/BravorCrystal.lua",
-    "emitterComp": {
-      "resource": "CrystalShatter",
-      "anchor": [
-        0.5,
-        0.5
-      ],
-      "offset": [
-        0,
-        0
-      ],
-      "rotation": 0,
-      "scale": [
-        1,
-        1
-      ],
-      "beforeActor": false
-    },
     "tag": "",
     "switchInterval": 0.2,
     "animatable": false,
@@ -62,6 +45,29 @@
       0
     ]
   },
+  "components": [
+    {
+      "name": "CrystalShatter",
+      "type": "Engine.EmitterComponent",
+      "attrs": {
+        "resource": "CrystalShatter",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "beforeActor": false
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCollision": {
@@ -131,7 +137,6 @@
       "    defaultRotation = 0,",
       "    defaultScale = {1, 1},",
       "    defaultTranslation = {5, -23},",
-      "    emitterComp = {anchor = {0.5, 0.5}, beforeActor = false, offset = {0, 0}, resource = \"CrystalShatter\", rotation = 0, scale = {1, 1}},",
       "    scriptMixin = true,",
       "    scriptPath = \"Actors/BravorCrystal.lua\",",
       "    speed = 64,",
@@ -143,7 +148,7 @@
       "    visible = true,",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Bravor_Crystal, metadata)",
+      "return Runtime.DefineClass(BP_Bravor_Crystal, metadata, {{attrs = {anchor = {0.5, 0.5}, beforeActor = false, offset = {0, 0}, resource = \"CrystalShatter\", rotation = 0, scale = {1, 1}}, name = \"CrystalShatter\", type = \"Engine.EmitterComponent\"}}, nil)",
       ""
     ],
     "meta": [

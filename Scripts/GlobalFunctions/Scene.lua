@@ -42,17 +42,6 @@ local function getActorByTag(scene, refActorTag)
     return scene:getGameMap():getActorByTag(refActorTag)
 end
 
----@param camera GlobalCore.Camera
----@param actor  Engine.Actor
-local function snapCameraToActor(camera, actor)
-    local viewSize = camera:getViewSize()
-    if viewSize == nil then
-        return
-    end
-    camera:setViewPosition(actor:getPosition() - viewSize / 2)
-    camera:fixViewPosition()
-end
-
 function Scene.GotoMap(mapPath, blockTransition, position)
     mapPath = mapPath == nil and "" or mapPath
     if blockTransition == nil then
@@ -162,7 +151,7 @@ function Scene.LockCamera()
         local player = gameMap:getPlayer()
         if camera ~= nil and player ~= nil then
             camera:setParent(player)
-            snapCameraToActor(camera, player)
+            camera:syncFollowTarget()
         end
     end
 end
@@ -181,7 +170,7 @@ function Scene.AttachCamera(actor)
     end
     camera:setParent(actor)
     if actor ~= nil then
-        snapCameraToActor(camera, actor)
+        camera:syncFollowTarget()
     end
 end
 

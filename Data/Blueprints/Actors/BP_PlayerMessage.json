@@ -5,24 +5,30 @@
     "animatable": false,
     "collisionEnabled": false,
     "tickable": false,
-    "visible": true,
-    "billboardComp": {
-      "showRange": 128,
-      "items": [
-        {
-          "kind": "text",
-          "text": "",
-          "fontSize": 12,
-          "color": [
-            255,
-            255,
-            255,
-            255
-          ]
-        }
-      ]
-    }
+    "visible": true
   },
+  "components": [
+    {
+      "name": "Billboard",
+      "type": "Engine.BillboardComponent",
+      "attrs": {
+        "showRange": 128,
+        "items": [
+          {
+            "kind": "text",
+            "text": "",
+            "fontSize": 12,
+            "color": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {},
     "startNodes": {}
@@ -36,14 +42,13 @@
       "",
       "local BP_PlayerMessage = {",
       "    animatable = false,",
-      "    billboardComp = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"\"}}, showRange = 128},",
       "    collisionEnabled = false,",
       "    texturePath = \"\",",
       "    tickable = false,",
       "    visible = true,",
       "}",
       "",
-      "return Runtime.DefineClass(BP_PlayerMessage, metadata)",
+      "return Runtime.DefineClass(BP_PlayerMessage, metadata, {{attrs = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"\"}}, showRange = 128}, name = \"Billboard\", type = \"Engine.BillboardComponent\"}}, nil)",
       ""
     ],
     "meta": [

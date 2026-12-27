@@ -18,25 +18,31 @@
       ]
     ],
     "tag": "",
-    "animatable": true,
-    "emitterComp": {
-      "resource": "Burn",
-      "anchor": [
-        0.5,
-        0.75
-      ],
-      "offset": [
-        0,
-        0
-      ],
-      "rotation": 0,
-      "scale": [
-        1,
-        1
-      ],
-      "beforeActor": false
-    }
+    "animatable": true
   },
+  "components": [
+    {
+      "name": "Burn",
+      "type": "Engine.EmitterComponent",
+      "attrs": {
+        "resource": "Burn",
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "beforeActor": false
+      }
+    }
+  ],
   "type": "blueprint",
   "compiledContent": {
     "lua": [
@@ -48,7 +54,6 @@
       "    animatable = true,",
       "    collisionEnabled = false,",
       "    defaultRect = {{0, 32, 32, 32}},",
-      "    emitterComp = {anchor = {0.5, 0.75}, beforeActor = false, offset = {0, 0}, resource = \"Burn\", rotation = 0, scale = {1, 1}},",
       "    scriptMixin = true,",
       "    scriptPath = \"Barriers/Barrier.lua\",",
       "    surfaceProperties = {hue = 0, lightBlock = 0.16, lightingWeight = 1, opacity = 1},",
@@ -57,7 +62,7 @@
       "    tickable = false,",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Barrier_50, metadata)",
+      "return Runtime.DefineClass(BP_Barrier_50, metadata, {{attrs = {anchor = {0.5, 0.75}, beforeActor = false, offset = {0, 0}, resource = \"Burn\", rotation = 0, scale = {1, 1}}, name = \"Burn\", type = \"Engine.EmitterComponent\"}}, nil)",
       ""
     ],
     "meta": [

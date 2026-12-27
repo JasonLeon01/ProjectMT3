@@ -205,17 +205,26 @@ function MapMessages:loadMessages()
     self:track(operation)
 end
 
+---@param actor  Engine.Actor
+---@param record Source.SceneComponents.MessageRecord
+local function setMessageBillboard(actor, record)
+    local component = actor:findComponentByName("Billboard")
+    assert(Class.isInstance(component, Engine.BillboardComponent), "Player message requires a Billboard component")
+    ---@cast component Engine.BillboardComponent
+    component.items = {
+        Engine.BillboardItem.new({
+            kind = "text",
+            text = Config.Format(record.templateKey, record.wordKey),
+            fontSize = 12,
+        }),
+    }
+end
+
 function MapMessages:spawn(messageId, record)
     if self._entries[messageId] ~= nil then return end
     local actor = assert(Data.GenActorFromClassPath(Config.BLUEPRINT, "message_" .. messageId))
     actor:setMapPosition(sf.Vector2f.new(record.x, record.y))
-    assert(actor.billboardComp).items = {
-        Engine.BillboardItem.new({
-            kind = "text",
-            text = Config.Format(record.templateKey, record.wordKey),
-            fontSize = 12
-        })
-    }
+    setMessageBillboard(actor, record)
     -- These actors belong to the map session, never to persistent actor records.
     assert(self._map):spawnTransientActor(actor, Config.LAYER)
     self._entries[messageId] = { actor = actor, record = record }
@@ -223,13 +232,7 @@ end
 
 function MapMessages:refreshLocale()
     for _, entry in pairs(self._entries) do
-        assert(entry.actor.billboardComp).items = {
-            Engine.BillboardItem.new({
-                kind = "text",
-                text = Config.Format(entry.record.templateKey, entry.record.wordKey),
-                fontSize = 12
-            })
-        }
+        setMessageBillboard(entry.actor, entry.record)
     end
 end
 

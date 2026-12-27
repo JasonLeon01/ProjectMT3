@@ -1,3 +1,4 @@
+local Engine = require("Engine")
 local GameplayScene = require("Source.Gameplay.GameplayScene")
 local MotaActor = require("Source.MapActors.MotaActor")
 local ActorVisibility = require("Source.Utils.ActorVisibility")
@@ -83,6 +84,18 @@ end
 
 function ConditionalActor:refreshConditionMonitor()
     self:_registerConditionMonitor()
+end
+
+function ConditionalActor:onAttributeChanged(name, previous)
+    if name ~= "conditionVariable" and name ~= "conditionOperator" and name ~= "conditionValue" then
+        return
+    end
+    local succeeded, failure = pcall(self.refreshConditionMonitor, self)
+    if not succeeded then
+        Engine.setRuntimeTypedAttribute(self, name, previous)
+        self:refreshConditionMonitor()
+        error(failure, 0)
+    end
 end
 
 function ConditionalActor.ReleaseMapMonitors(gameMap)

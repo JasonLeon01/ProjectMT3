@@ -18,24 +18,30 @@
       ]
     ],
     "conditionVariable": "thief9",
-    "conditionValue": true,
-    "billboardComp": {
-      "showRange": 128,
-      "items": [
-        {
-          "kind": "text",
-          "text": "{DN_THIEF}",
-          "fontSize": 12,
-          "color": [
-            255,
-            255,
-            255,
-            255
-          ]
-        }
-      ]
-    }
+    "conditionValue": true
   },
+  "components": [
+    {
+      "name": "Billboard",
+      "type": "Engine.BillboardComponent",
+      "attrs": {
+        "showRange": 128,
+        "items": [
+          {
+            "kind": "text",
+            "text": "{DN_THIEF}",
+            "fontSize": 12,
+            "color": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCollision": {
@@ -105,7 +111,6 @@
       "",
       "local BP_NPC_062 = {",
       "    animatable = true,",
-      "    billboardComp = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"{DN_THIEF}\"}}, showRange = 128},",
       "    collisionEnabled = true,",
       "    conditionValue = true,",
       "    conditionVariable = \"thief9\",",
@@ -123,7 +128,7 @@
       "    Runtime.Watch(Scene.OpenShop(Runtime.CopyLiteral(constants.onCollision_OpenShop_0_0), false, nil), function() end)",
       "end",
       "",
-      "return Runtime.DefineClass(BP_NPC_062, metadata)",
+      "return Runtime.DefineClass(BP_NPC_062, metadata, {{attrs = {items = {{color = {255, 255, 255, 255}, fontSize = 12, kind = \"text\", text = \"{DN_THIEF}\"}}, showRange = 128}, name = \"Billboard\", type = \"Engine.BillboardComponent\"}}, nil)",
       ""
     ],
     "meta": [

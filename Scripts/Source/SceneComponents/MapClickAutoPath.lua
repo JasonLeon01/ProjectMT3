@@ -1,4 +1,5 @@
 local Engine = require("Engine")
+local InstanceContacts = require("Global.GameMap.InstanceContacts")
 local ComponentBase = require("Global.Components.ComponentBase")
 local Pool = require("Global.Pool")
 local MovementSpecials = require("Source.Utils.MovementSpecials")
@@ -6,7 +7,6 @@ local MapClickAutoPathRuntime = require("Source.SceneComponents.MapClickAutoPath
 local MapInput = require("Source.Utils.MapInput")
 
 local Input = Engine.Input
-local Actor = Engine.Actor
 local NEIGHBOUR_OFFSET_DOWN = sf.Vector2i.new(0, 1)
 local NEIGHBOUR_OFFSET_UP = sf.Vector2i.new(0, -1)
 local NEIGHBOUR_OFFSET_RIGHT = sf.Vector2i.new(1, 0)
@@ -257,18 +257,7 @@ end
 
 ---@param player Source.MapActors.Player.Player
 function MapClickAutoPath:_dispatchInstantMoveOverlaps(player)
-    local overlaps = self._parent:getOverlaps(player)
-    if not bool(overlaps) then
-        return
-    end
-    Actor.BlueprintEvent(player, Actor, "onOverlap", {
-        other = overlaps
-    })
-    for _, overlap in ipairs(overlaps) do
-        Actor.BlueprintEvent(overlap, Actor, "onOverlap", {
-            other = { player }
-        })
-    end
+    InstanceContacts.DispatchOverlaps(player, self._parent, player:getPosition())
 end
 
 ---@param actor Engine.Actor
@@ -380,8 +369,7 @@ end
 
 ---@return sf.Vector2i | nil
 function MapClickAutoPath:_getMouseMapPosition()
-    local mousePos = Input.getMousePosition()
-    return self:_getInputMapPosition(mousePos.x, mousePos.y)
+    return MapInput.GetMapPosition(self._parent, Input.getMousePosition())
 end
 
 ---@return sf.Vector2i | nil
@@ -390,14 +378,7 @@ function MapClickAutoPath:_getTouchMapPosition()
     if touchPos == nil then
         return nil
     end
-    return self:_getInputMapPosition(touchPos.x, touchPos.y)
-end
-
----@param positionX number
----@param positionY number
----@return sf.Vector2i | nil
-function MapClickAutoPath:_getInputMapPosition(positionX, positionY)
-    return MapInput.GetMapPosition(self._parent, positionX, positionY)
+    return MapInput.GetMapPosition(self._parent, touchPos)
 end
 
 ---@param position sf.Vector2i

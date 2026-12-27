@@ -122,7 +122,9 @@
 ---@field BillboardComponent           Engine.BillboardComponent
 ---@field BillboardItem                Engine.BillboardItem
 ---@field EmitterComponent             Engine.EmitterComponent
+---@field InstancedSpriteComponent     Engine.InstancedSpriteComponent
 ---@field LightComponent               Engine.LightComponent
+---@field InstancedSpriteHit           Engine.InstancedSpriteHit
 ---@field TileLayer                    Engine.TileLayer
 ---@field Tilemap                      Engine.Tilemap
 ---@field WorldTerrainLayer            Engine.WorldTerrainLayer
@@ -141,6 +143,7 @@
 ---@field MapFogSettings               Engine.MapFogSettings
 ---@field RectBase                     Engine.RectBase
 ---@field ShaderCacheRequest           Engine.ShaderCacheRequest
+---@field SpriteInstance               Engine.SpriteInstance
 ---@field TileLayerGraphics            Engine.TileLayerGraphics
 ---@field InjectedInputEvent           Engine.InjectedInputEvent
 ---@field InputActionKey               Engine.InputActionKey
@@ -150,6 +153,7 @@
 ---@field Input                        table
 ---@field JoystickAxisEvent            Engine.JoystickAxisEvent
 ---@field JoystickButton               Engine.JoystickButton
+---@field VirtualJoystick              Engine.VirtualJoystick
 ---@field Clock                        Engine.Clock
 ---@field ContextSettings              Engine.ContextSettings
 ---@field RenderStates                 Engine.RenderStates
@@ -217,7 +221,6 @@
 ---@field BPBase                       Engine.BPBase
 ---@field ClassDict                    Engine.ClassDict
 ---@field Component                    Engine.Component
----@field EditorLiveDebug              Engine.EditorLiveDebug
 ---@field EmitterBurst                 Engine.EmitterBurst
 ---@field EmitterDistortion            Engine.EmitterDistortion
 ---@field EmitterForceField            Engine.EmitterForceField
@@ -807,12 +810,11 @@ function Engine.resolveRuntimeTypedValue(value, valueType, declaringModule) end
 ---@return nil
 function Engine.setRuntimeTypedAttribute(owner, name, value) end
 
---- Open an independent native web overlay without pausing the game or caller.
---- HTTP and HTTPS URLs are supported. A later call navigates the existing
---- layer.
+--- Open an HTTP or HTTPS page. WebGL requests a new browser tab on each
+--- call. Supported native platforms reuse an overlay above the game.
 --- - @param url Absolute webpage URL.
---- - @return Whether the host accepted the request, not whether loading
---- succeeded.
+--- - @return True when the request is accepted, before the page loads.
+--- Invalid URLs, unavailable hosts and blocked pop-ups return false.
 ---@param url string
 ---@return boolean accepted
 function Engine.OpenWebView(url) end
@@ -1231,11 +1233,9 @@ Engine.SoundFilter = SoundFilter
 ---@field defaultRotation    number
 ---@field defaultScale       sf.Vector2f
 ---@field defaultOrigin      sf.Vector2f
----@field lightComp          Engine.LightComponent | nil
----@field emitterComp        Engine.EmitterComponent | nil
----@field billboardComp      Engine.BillboardComponent | nil
----@field lightColour        sf.Color
----@field lightRadius        number
+--- Read-only ordered snapshot. Its entries reference this Actor's live
+--- components.
+---@field components         Engine.Component[]
 local Actor = {}
 ---@param texture? sf.Texture | nil
 ---@param rect?    sf.IntRect | nil
@@ -1371,8 +1371,9 @@ function Actor:addChild(child) end
 function Actor:removeChild(child) end
 ---@return boolean visible
 function Actor:getVisible() end
---- Whether this Actor and every parent are visible. Hidden Actors keep
---- updating, but do not render or participate in map interactions.
+--- Check this Actor and each ancestor, including their map layers.
+--- An Actor's own visibility flag does not pause updates. Hiding its
+--- map layer suspends map updates as well as drawing and interaction.
 ---@return boolean
 function Actor:isVisibleInHierarchy() end
 ---@param visible          boolean
@@ -1428,6 +1429,15 @@ function Actor:setMapTag(value) end
 function Actor:ensureMapTag() end
 ---@return nil
 function Actor:syncMapCache() end
+--- Find an attached component by exact name, or return nil.
+---@param name string
+---@return Engine.Component | nil component
+function Actor:findComponentByName(name) end
+---@return Engine.LightComponent | nil
+function Actor:getLightComponent() end
+--- Get the Actor's unique instanced sprite component, or nil if absent.
+---@return Engine.InstancedSpriteComponent | nil component
+function Actor:getInstancedSpriteComponent() end
 ---@param target      sf.RenderTarget
 ---@param states      sf.RenderStates
 ---@param beforeActor boolean
@@ -1463,6 +1473,14 @@ function Actor:onCollision(other) end
 ---@param other Engine.Actor[]
 ---@return nil
 function Actor:onOverlap(other) end
+---@param other Engine.Actor
+---@param hits  Engine.InstancedSpriteHit[]
+---@return nil
+function Actor:onInstanceCollision(other, hits) end
+---@param other Engine.Actor
+---@param hits  Engine.InstancedSpriteHit[]
+---@return nil
+function Actor:onInstanceOverlap(other, hits) end
 ---@return nil
 function Actor:destroy() end
 ---@return boolean tickable
@@ -1519,6 +1537,13 @@ function ActorMapService:getCollision(actor, position) end
 ---@param actor Engine.Actor
 ---@return Engine.Actor[]
 function ActorMapService:getOverlaps(actor) end
+---@param actor    Engine.Actor
+---@param position sf.Vector2i
+---@return Engine.InstancedSpriteHit[]
+function ActorMapService:getInstanceCollisions(actor, position) end
+---@param actor Engine.Actor
+---@return Engine.InstancedSpriteHit[]
+function ActorMapService:getInstanceOverlaps(actor) end
 ---@param position sf.Vector2i
 ---@return string | nil
 function ActorMapService:getTopMaterial(position) end
@@ -1627,6 +1652,35 @@ function BillboardComponent.init(self) end
 ---@param owner any
 ---@return any[]
 function BillboardComponent:onAttach(owner) end
+---@return integer
+function BillboardComponent:getItemCount() end
+---@return integer
+function BillboardComponent:getItemRevision() end
+--- Return the transient item ID at a zero-based index, or 0.
+---@param index integer
+---@return integer
+function BillboardComponent:getItemIdAt(index) end
+--- Return the zero-based index, or -1 for an unknown ID.
+---@param id integer
+---@return integer
+function BillboardComponent:getItemIndex(id) end
+---@param id integer
+---@return Engine.BillboardItem
+function BillboardComponent:getItem(id) end
+---@param item Engine.BillboardItem
+---@return integer
+function BillboardComponent:addItem(item) end
+---@param id   integer
+---@param item Engine.BillboardItem
+---@return boolean
+function BillboardComponent:updateItem(id, item) end
+---@param id integer
+---@return boolean
+function BillboardComponent:removeItem(id) end
+---@param id    integer
+---@param index integer
+---@return boolean
+function BillboardComponent:moveItem(id, index) end
 Engine.BillboardComponent = BillboardComponent
 
 ---@class Engine.BillboardItem
@@ -1669,6 +1723,127 @@ function EmitterComponent:onAttach(owner) end
 function EmitterComponent:getEmitter() end
 Engine.EmitterComponent = EmitterComponent
 
+---@class Engine.InstancedSpriteComponent: Engine.Component
+---@field texture            string
+---@field material           string
+---@field materialParameters table<string, Engine.RuntimeDataValue>
+---@field instances          Engine.SpriteInstance[]
+local InstancedSpriteComponent = {}
+---@param values table
+---@return Engine.InstancedSpriteComponent
+function InstancedSpriteComponent.new(values) end
+---@return Engine.InstancedSpriteComponent
+function InstancedSpriteComponent.new() end
+---@param self   Engine.InstancedSpriteComponent
+---@param values table
+function InstancedSpriteComponent.init(self, values) end
+---@param self Engine.InstancedSpriteComponent
+function InstancedSpriteComponent.init(self) end
+---@return Engine.InstancedSpriteComponent
+function InstancedSpriteComponent:clonePreset() end
+---@return integer
+function InstancedSpriteComponent:getInstanceCount() end
+---@return integer
+function InstancedSpriteComponent:getInstanceRevision() end
+---@return integer[]
+function InstancedSpriteComponent:getInstanceIds() end
+--- Return the ID at a zero-based draw index, or 0.
+---@param index integer
+---@return integer
+function InstancedSpriteComponent:getInstanceIdAt(index) end
+--- Return the zero-based draw index, or -1 for an unknown ID.
+---@param id integer
+---@return integer
+function InstancedSpriteComponent:getInstanceIndex(id) end
+--- Move a sprite to a zero-based draw index without changing any ID.
+---@param id    integer
+---@param index integer
+---@return boolean
+function InstancedSpriteComponent:moveInstance(id, index) end
+---@param id integer
+---@return boolean
+function InstancedSpriteComponent:isInstanceValid(id) end
+---@param id integer
+---@return Engine.SpriteInstance
+function InstancedSpriteComponent:getInstance(id) end
+---@param instance Engine.SpriteInstance
+---@return integer
+function InstancedSpriteComponent:addInstance(instance) end
+---@param instances Engine.SpriteInstance[]
+---@return integer[]
+function InstancedSpriteComponent:addInstances(instances) end
+---@param id       integer
+---@param instance Engine.SpriteInstance
+---@return boolean
+function InstancedSpriteComponent:updateInstance(id, instance) end
+---@param ids       integer[]
+---@param instances Engine.SpriteInstance[]
+---@return boolean
+function InstancedSpriteComponent:updateInstances(ids, instances) end
+---@param id integer
+---@return boolean
+function InstancedSpriteComponent:removeInstance(id) end
+---@param ids integer[]
+---@return boolean
+function InstancedSpriteComponent:removeInstances(ids) end
+---@return nil
+function InstancedSpriteComponent:clearInstances() end
+---@param id       integer
+---@param position sf.Vector2f
+---@return boolean
+function InstancedSpriteComponent:setInstancePosition(id, position) end
+---@param id       integer
+---@param rotation number
+---@return boolean
+function InstancedSpriteComponent:setInstanceRotation(id, rotation) end
+---@param id    integer
+---@param scale sf.Vector2f
+---@return boolean
+function InstancedSpriteComponent:setInstanceScale(id, scale) end
+---@param id     integer
+---@param origin sf.Vector2f
+---@return boolean
+function InstancedSpriteComponent:setInstanceOrigin(id, origin) end
+---@param id   integer
+---@param rect sf.IntRect
+---@return boolean
+function InstancedSpriteComponent:setInstanceTextureRect(id, rect) end
+---@param id    integer
+---@param color sf.Color
+---@return boolean
+function InstancedSpriteComponent:setInstanceColor(id, color) end
+---@param id      integer
+---@param visible boolean
+---@return boolean
+function InstancedSpriteComponent:setInstanceVisible(id, visible) end
+---@param id integer
+---@return boolean
+function InstancedSpriteComponent:isInstanceVisible(id) end
+---@param id integer
+---@return sf.FloatRect
+function InstancedSpriteComponent:getInstanceBounds(id) end
+---@param cell sf.Vector2i
+---@return integer[]
+function InstancedSpriteComponent:getInstancesAtCell(cell) end
+---@param point sf.Vector2f
+---@return integer[]
+function InstancedSpriteComponent:getInstancesAtPoint(point) end
+---@param rect sf.FloatRect
+---@return integer[]
+function InstancedSpriteComponent:getInstancesOverlappingRect(rect) end
+---@param center sf.Vector2f
+---@param radius number
+---@return integer[]
+function InstancedSpriteComponent:getInstancesOverlappingCircle(center, radius) end
+---@param actor Engine.Actor
+---@return integer[]
+function InstancedSpriteComponent:getInstancesOverlappingActor(actor) end
+---@param start sf.Vector2f
+---@param end_  sf.Vector2f
+---@return integer
+function InstancedSpriteComponent:lineTrace(start, end_) end
+Engine.InstancedSpriteComponent = InstancedSpriteComponent
+
 ---@class Engine.LightComponent: Engine.Component
 ---@field lightColour sf.Color
 ---@field lightRadius number
@@ -1685,6 +1860,16 @@ function LightComponent.init(self, values) end
 ---@param self Engine.LightComponent
 function LightComponent.init(self) end
 Engine.LightComponent = LightComponent
+
+---@class Engine.InstancedSpriteHit
+---@field actor      Engine.Actor | nil
+---@field component  Engine.InstancedSpriteComponent | nil
+---@field instanceId integer
+---@field cell       sf.Vector2i
+---@field blocking   boolean
+---@field point      sf.Vector2f
+local InstancedSpriteHit = {}
+Engine.InstancedSpriteHit = InstancedSpriteHit
 
 ---@class Engine.TileLayer: Engine.TileLayerGraphics
 ---@field visible boolean
@@ -2171,6 +2356,23 @@ function ShaderCacheRequest:getResult() end
 function ShaderCacheRequest:cancel() end
 Engine.ShaderCacheRequest = ShaderCacheRequest
 
+---@class Engine.SpriteInstance
+---@field textureRect sf.IntRect
+---@field position    sf.Vector2f
+---@field rotation    number
+---@field scale       sf.Vector2f
+---@field origin      sf.Vector2f
+---@field color       sf.Color
+---@field visible     boolean
+local SpriteInstance = {}
+---@param values table
+---@return Engine.SpriteInstance
+function SpriteInstance.new(values) end
+---@param self   Engine.SpriteInstance
+---@param values table
+function SpriteInstance.init(self, values) end
+Engine.SpriteInstance = SpriteInstance
+
 ---@brief GPU-accelerated tile layer renderer using vertex arrays
 ---
 --- Renders both static tile-id grids and RPG Maker XP-style autotile
@@ -2456,7 +2658,7 @@ function Service:injectEvent(event) end
 ---@return nil
 function Service:setUseInjectedMouseOnly(value) end
 --- Bottom-left stick base in logical game coordinates, including portions
---- outside the game viewport.
+--- outside the game viewport. Nil while hidden or without a layout.
 ---@return sf.FloatRect | nil
 function Service:getVirtualJoystickBounds() end
 --- Arm movement for the current scene. A change of state requires a fresh
@@ -2464,8 +2666,8 @@ function Service:getVirtualJoystickBounds() end
 ---@param enabled boolean
 ---@return nil
 function Service:setVirtualJoystickMovementEnabled(enabled) end
---- Active cardinal movement as a unit cell offset, or nil while neutral or
---- blocked.
+--- Active cardinal movement as a unit cell offset, or nil while hidden,
+--- neutral or blocked.
 ---@return sf.Vector2i | nil
 function Service:getVirtualJoystickMoveOffset() end
 ---@return Engine.InputHintDevice
@@ -2763,6 +2965,17 @@ function JoystickButton.getXBox() end
 ---@return Engine.InputNamedValue | nil
 function JoystickButton.getShare() end
 Engine.JoystickButton = JoystickButton
+
+---@class Engine.VirtualJoystick: Engine.RuntimeObject
+local VirtualJoystick = {}
+--- The joystick starts hidden, even on enabled platforms.
+---@return boolean
+function VirtualJoystick:getVisible() end
+--- Hiding releases held pointers without changing the movement setting.
+---@param visible boolean
+---@return nil
+function VirtualJoystick:setVisible(visible) end
+Engine.VirtualJoystick = VirtualJoystick
 
 ---@class Engine.Clock: sf.Clock
 local Clock = {}
@@ -3952,6 +4165,11 @@ function Image.new(texture, rect) end
 ---@param texture sf.Texture | nil
 ---@param rect?   sf.IntRect | nil
 function Image.init(self, texture, rect) end
+---@return sf.Vector2f
+function Image:getOrigin() end
+---@param origin sf.Vector2f
+---@return nil
+function Image:setOrigin(origin) end
 ---@return Engine.ImageDrawAs
 function Image:getDrawAs() end
 ---@param drawAs Engine.ImageDrawAs
@@ -4409,6 +4627,11 @@ function SolidRect.new(size, fillColor, outlineColor, outlineThickness) end
 ---@param outlineColor?     sf.Color
 ---@param outlineThickness? number
 function SolidRect.init(self, size, fillColor, outlineColor, outlineThickness) end
+---@return sf.Vector2f
+function SolidRect:getOrigin() end
+---@param origin sf.Vector2f
+---@return nil
+function SolidRect:setOrigin(origin) end
 ---@return sf.Vector2f
 function SolidRect:getSize() end
 ---@param size sf.Vector2f
@@ -5196,6 +5419,8 @@ function ClassDict:findCachedPathByName(className) end
 Engine.ClassDict = ClassDict
 
 ---@class Engine.Component: Engine.RuntimeObject
+--- Read-only name assigned by the owning Actor Blueprint.
+---@field name string
 local Component = {}
 ---@return Engine.Component
 function Component.new() end
@@ -5205,18 +5430,6 @@ function Component.init(self) end
 ---@return any[]
 function Component:onAttach(owner) end
 Engine.Component = Component
-
----@class Engine.EditorLiveDebug
-local EditorLiveDebug = {}
---- Install the current scene's editor request handler. The handler accepts
---- one request table and returns one JSON-serialisable response table.
----@param handler function
----@return nil
-function EditorLiveDebug.install(handler) end
---- Release the editor request handler when its scene is no longer active.
----@return nil
-function EditorLiveDebug.uninstall() end
-Engine.EditorLiveDebug = EditorLiveDebug
 
 ---@class Engine.EmitterBurst
 ---@field time     number
@@ -5442,7 +5655,7 @@ function Engine.Input.injectEvent(event) end
 ---@return nil
 function Engine.Input.setUseInjectedMouseOnly(value) end
 --- Bottom-left stick base in logical game coordinates, including portions
---- outside the game viewport.
+--- outside the game viewport. Nil while hidden or without a layout.
 ---@return sf.FloatRect | nil
 function Engine.Input.getVirtualJoystickBounds() end
 --- Arm movement for the current scene. A change of state requires a fresh
@@ -5450,8 +5663,8 @@ function Engine.Input.getVirtualJoystickBounds() end
 ---@param enabled boolean
 ---@return nil
 function Engine.Input.setVirtualJoystickMovementEnabled(enabled) end
---- Active cardinal movement as a unit cell offset, or nil while neutral or
---- blocked.
+--- Active cardinal movement as a unit cell offset, or nil while hidden,
+--- neutral or blocked.
 ---@return sf.Vector2i | nil
 function Engine.Input.getVirtualJoystickMoveOffset() end
 ---@return Engine.InputHintDevice

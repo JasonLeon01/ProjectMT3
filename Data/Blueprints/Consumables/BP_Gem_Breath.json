@@ -8,19 +8,6 @@
     },
     "collisionEnabled": true,
     "texturePath": "/Game/Assets/Characters/items/Item401.png",
-    "lightComp": {
-      "lightColour": [
-        144,
-        192,
-        72,
-        128
-      ],
-      "lightRadius": 16.0,
-      "lightOffset": [
-        0,
-        0
-      ]
-    },
     "tag": "",
     "ATTR_key": "breath",
     "plus": 10,
@@ -33,6 +20,25 @@
       ]
     ]
   },
+  "components": [
+    {
+      "name": "Light",
+      "type": "Engine.LightComponent",
+      "attrs": {
+        "lightColour": [
+          144,
+          192,
+          72,
+          128
+        ],
+        "lightRadius": 16.0,
+        "lightOffset": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCreate": {
@@ -80,7 +86,6 @@
       "    ATTR_key = \"breath\",",
       "    collisionEnabled = true,",
       "    defaultRect = {{96, 64, 32, 32}},",
-      "    lightComp = {lightColour = {144, 192, 72, 128}, lightOffset = {0, 0}, lightRadius = 16.0},",
       "    plus = 10,",
       "    scriptMixin = true,",
       "    scriptPath = \"Consumables/Gem.lua\",",
@@ -89,7 +94,7 @@
       "    texturePath = \"/Game/Assets/Characters/items/Item401.png\",",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Gem_Breath, metadata)",
+      "return Runtime.DefineClass(BP_Gem_Breath, metadata, {{attrs = {lightColour = {144, 192, 72, 128}, lightOffset = {0, 0}, lightRadius = 16.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

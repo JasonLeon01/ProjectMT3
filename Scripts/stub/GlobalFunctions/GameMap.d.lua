@@ -1,8 +1,21 @@
 ---@meta GlobalFunctions.GameMap
 
----@brief Get the active scene's map. Raises an error when no map is active.
----@return GameMap
+--- Return the active map or composite world. Returns nil outside a map scene,
+--- while its map is still being prepared or after the map has been released.
+---@return GameMap | nil
 function GameMap.GetCurrentGameMap() end
+
+--- Read the layer switch on the active standalone map. Unknown layers raise an error.
+---@param layerName string
+---@return boolean visible
+function GameMap.IsLayerVisible(layerName) end
+
+--- Show or hide a layer on the active standalone map for this map instance.
+--- Hidden layers do not draw, block movement or participate in spatial interactions.
+--- Actors keep their individual visibility settings. Unknown layers raise an error.
+---@param layerName string
+---@param visible   boolean
+function GameMap.SetLayerVisible(layerName, visible) end
 
 ---@brief Find an actor by tag on the current map.
 ---

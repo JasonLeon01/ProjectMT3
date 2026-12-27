@@ -39,7 +39,7 @@ function MapMessageGesture:update()
     if Input.isTouchBegan(false) then
         local position = Input.getTouchBeganPosition()
         if position ~= nil then
-            local mapPosition = MapInput.GetMapPosition(gameMap, position.x, position.y)
+            local mapPosition = MapInput.GetMapPosition(gameMap, position)
             if mapPosition ~= nil and mapPosition == self._scene:getPlayer():getMapCell() then
                 self._map = gameMap
                 self._position = mapPosition
@@ -48,7 +48,7 @@ function MapMessageGesture:update()
     end
     if self._map == nil or not Input.isTouchLongPressed(false) then return end
     local position = Input.getTouchLongPressPosition()
-    if position == nil or MapInput.GetMapPosition(gameMap, position.x, position.y) ~= self._position then
+    if position == nil or MapInput.GetMapPosition(gameMap, position) ~= self._position then
         self:cancel()
         return
     end

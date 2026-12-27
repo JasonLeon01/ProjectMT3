@@ -19,6 +19,20 @@ local _METADATA = {
         MapViewRect = {
             type = "sf.IntRect",
         },
+        screenToWorldPosition = {
+            type = "function",
+            parameters = { "self", "position", self = { "Global.GameMap", "GameMap" }, position = "sf.Vector2i" },
+            default = { [1] = "self" },
+            ["return"] = { "point", point = "sf.Vector2f" },
+            Pure = true,
+        },
+        pickInstanceAtScreenPosition = {
+            type = "function",
+            parameters = { "self", "position", self = { "Global.GameMap", "GameMap" }, position = "sf.Vector2i" },
+            default = { [1] = "self" },
+            ["return"] = { "hit", hit = { "Engine", "InstancedSpriteHit" } },
+            Pure = true,
+        },
         getPlayer = {
             type = "function",
             parameters = {
@@ -305,6 +319,27 @@ local _METADATA = {
                 tilemap = { "Engine", "Tilemap" },
             },
             Pure = true,
+        },
+        isLayerVisible = {
+            type = "function",
+            parameters = { "self", "layerName", self = { "Global.GameMap", "GameMap" }, layerName = "string" },
+            default = { [1] = "self" },
+            ["return"] = { "visible", visible = "bool" },
+            Pure = true,
+        },
+        setLayerVisible = {
+            type = "function",
+            parameters = {
+                "self",
+                "layerName",
+                "visible",
+                self = { "Global.GameMap", "GameMap" },
+                layerName = "string",
+                visible = "bool",
+            },
+            default = { [1] = "self", [3] = true },
+            ["return"] = {},
+            ExecSplit = { "default", default = "nil" },
         },
         getTerrainTile = {
             type = "function",

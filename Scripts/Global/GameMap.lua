@@ -119,7 +119,7 @@ function GameMap:init(mapName, tilemap, camera, previewOnly, sparseWorldConfig)
     self._renderEffectTarget = nil
     self._drawLayerEffects = function (layerName, target, _states)
         local gameMap = selfRef[1]
-        if gameMap ~= nil then
+        if gameMap ~= nil and (gameMap:isWorldMap() or gameMap:isLayerVisible(layerName)) then
             gameMap._renderEffectTarget = target
             gameMap:drawLayerEffects(layerName)
             gameMap._renderEffectTarget = nil
@@ -256,6 +256,21 @@ end
 
 function GameMap:getTilemap()
     return self._tilemap
+end
+
+---@param gameMap   GameMap
+---@param layerName string
+local function requireTileLayer(gameMap, layerName)
+    assert(not gameMap:isWorldMap(), "Layer visibility requires a standalone map")
+    return assert(gameMap:getTilemap():getLayer(layerName), "Unknown map layer: " .. layerName)
+end
+
+function GameMap:isLayerVisible(layerName)
+    return requireTileLayer(self, layerName):getVisible()
+end
+
+function GameMap:setLayerVisible(layerName, visible)
+    requireTileLayer(self, layerName):setVisible(visible)
 end
 
 function GameMap:getSize()
@@ -515,13 +530,17 @@ function GameMap:playActorPixelShatterEffect(actor)
 end
 
 function GameMap:preparePathTransitionQuery(actor, start, goal)
-    local blockers = {}
+    local blockers, instanceBlockers = {}, {}
     for _, other in ipairs(self:getAllActors()) do
-        if not other:getCollisionEnabled() and Actor.HasBlueprintEvent(other, "onOverlap") then
-            blockers[#blockers + 1] = other
+        if not other:getCollisionEnabled() then
+            if Actor.HasBlueprintEvent(other, "onOverlap") then
+                blockers[#blockers + 1] = other
+            elseif other:getInstancedSpriteComponent() ~= nil and Actor.HasBlueprintEvent(other, "onInstanceOverlap") then
+                instanceBlockers[#instanceBlockers + 1] = other
+            end
         end
     end
-    return self:_createPathTransitionQuery(actor, start, goal, blockers)
+    return self:_createPathTransitionQuery(actor, start, goal, blockers, instanceBlockers)
 end
 
 function GameMap:findPathResult(start, goal, actor, excludedAnchors)
@@ -622,6 +641,26 @@ end
 
 function GameMap:setPlayer(player)
     return GameMapPresentation.SetPlayer(self, player)
+end
+
+function GameMap:screenToWorldPosition(position)
+    local scale = Display.getScale()
+    local pixel = scale > 0 and sf.Vector2i.new(math.floor(position.x / scale), math.floor(position.y / scale))
+        or position
+    local view = self:getMapViewRect()
+    local camera = self:getCamera()
+    if camera == nil or not view:contains(pixel) then
+        return nil
+    end
+    return camera:mapPixelToCoords(pixel - view.position)
+end
+
+function GameMap:pickInstanceAtScreenPosition(position)
+    local point = self:screenToWorldPosition(position)
+    if point ~= nil then
+        return self:pickInstance(point)
+    end
+    return nil
 end
 
 function GameMap:worldToMapViewPosition(position)

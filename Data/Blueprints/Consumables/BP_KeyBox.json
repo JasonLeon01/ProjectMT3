@@ -17,21 +17,27 @@
       ]
     ],
     "plus": 1,
-    "lightComp": {
-      "lightColour": [
-        255,
-        200,
-        96,
-        128
-      ],
-      "lightRadius": 32,
-      "lightOffset": [
-        0,
-        0
-      ]
-    },
     "tag": ""
   },
+  "components": [
+    {
+      "name": "Light",
+      "type": "Engine.LightComponent",
+      "attrs": {
+        "lightColour": [
+          255,
+          200,
+          96,
+          128
+        ],
+        "lightRadius": 32,
+        "lightOffset": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCreate": {
@@ -78,7 +84,6 @@
       "local BP_KeyBox = {",
       "    collisionEnabled = true,",
       "    defaultRect = {{0, 32, 32, 32}},",
-      "    lightComp = {lightColour = {255, 200, 96, 128}, lightOffset = {0, 0}, lightRadius = 32},",
       "    plus = 1,",
       "    scriptMixin = true,",
       "    scriptPath = \"Consumables/KeyBox.lua\",",
@@ -87,7 +92,7 @@
       "    texturePath = \"/Game/Assets/Characters/items/classic-keys.png\",",
       "}",
       "",
-      "return Runtime.DefineClass(BP_KeyBox, metadata)",
+      "return Runtime.DefineClass(BP_KeyBox, metadata, {{attrs = {lightColour = {255, 200, 96, 128}, lightOffset = {0, 0}, lightRadius = 32}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

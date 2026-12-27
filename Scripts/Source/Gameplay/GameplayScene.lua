@@ -1,18 +1,6 @@
-local GlobalCore = require("GlobalCore")
-
-local SceneBase = GlobalCore.SceneBase
+local MapSceneBase = require("Source.Scenes.MapSceneBase")
 
 local GameplayScene = {}
-
----@diagnostic disable-next-line: unused
-function GameplayScene:getGameMap()
-    error("GameplayScene.getGameMap must be implemented")
-end
-
----@diagnostic disable-next-line: unused
-function GameplayScene:getGameInstance()
-    error("GameplayScene.getGameInstance must be implemented")
-end
 
 ---@diagnostic disable-next-line: unused
 function GameplayScene:recordAddedActor(actor)
@@ -54,4 +42,4 @@ function GameplayScene:applyExternalBattleDamage(player, damage)
     error("GameplayScene.applyExternalBattleDamage must be implemented")
 end
 
-return class(GameplayScene, SceneBase)
+return class(GameplayScene, MapSceneBase)

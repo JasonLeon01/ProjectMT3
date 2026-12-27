@@ -28,8 +28,9 @@
 ---@field _currentBattlers                    table<integer, Source.Battler.Battler>
 ---@field _currentParentRevision              integer | nil
 ---@field _currentPlayerRevision              integer | nil
----@field _currentOffsetX                     number | nil
----@field _currentOffsetY                     number | nil
+---@field _attachmentPosition                 sf.Vector2f | nil
+---@field _currentOffsetX                     number
+---@field _currentOffsetY                     number
 ---@field _overlayVisible                     boolean
 ---@field _renderDirty                        boolean
 ---@field _fillColor                          sf.Color
@@ -45,6 +46,15 @@ local EnemyDamageText = {}
 ---@param rect    sf.IntRect | nil
 ---@param tag     string | nil
 function EnemyDamageText:init(texture, rect, tag) end
+
+--- Prepare the readout before a new or reactivated region is drawn.
+function EnemyDamageText:onCreate() end
+
+---@param elapsedSeconds number
+function EnemyDamageText:onWorldWake(elapsedSeconds) end
+
+---@private
+function EnemyDamageText:_refreshOverlay() end
 
 ---@brief Refresh damage text and visibility.
 ---

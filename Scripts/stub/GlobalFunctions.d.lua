@@ -14,75 +14,10 @@ GlobalFunctions.Manager = {}
 GlobalFunctions.NodeGraph = {}
 GlobalFunctions.UI = {}
 
----@param value            any
----@param valueType?       any
----@param declaringModule? any
----@return any
-function GlobalFunctions.Components._cloneComponentValue(value, valueType, declaringModule) end
-
----@param componentType any
----@param fieldName     string
----@param value         any
----@return any
-function GlobalFunctions.Components._cloneComponentFieldValue(componentType, fieldName, value) end
-
----@param value any
----@return boolean
-function GlobalFunctions.Components.isComponentType(value) end
-
----@param classValue any
----@return table<string, any>
-function GlobalFunctions.Components.getComponentTypes(classValue) end
-
----@param componentType any
----@return table<string, any>
-function GlobalFunctions.Components.getComponentFieldDefaults(componentType) end
-
----@param classValue any
----@return table<string, string>
-function GlobalFunctions.Components.getComponentFieldMap(classValue) end
-
----@param componentType any
----@param data          any
----@return any
-function GlobalFunctions.Components.componentFromData(componentType, data) end
-
----@param value any
----@return table<string, any>
-function GlobalFunctions.Components.componentToData(value) end
-
----@param object    any
----@param fieldName string
----@return any, string | nil, any
-function GlobalFunctions.Components._getComponentFieldTarget(object, fieldName) end
-
----@param object        any
----@param fieldName     string
----@param defaultValue? any
----@return any
-function GlobalFunctions.Components.getComponentFieldValue(object, fieldName, defaultValue) end
-
----@param object    any
----@param fieldName string
----@param value     any
----@return boolean
-function GlobalFunctions.Components.setComponentFieldValue(object, fieldName, value) end
-
----@param value any
----@return boolean
-function GlobalFunctions.Components._isBlankValue(value) end
-
----@param object any
----@return nil
-function GlobalFunctions.Components._mergeComponentDefaults(object) end
-
----@param object any
----@return nil
-function GlobalFunctions.Components.normaliseInstanceComponents(object) end
-
----@param object any
+---@param classType          any
+---@param includeAttributes? boolean
 ---@return any[]
-function GlobalFunctions.Components.attachInstanceComponents(object) end
+function GlobalFunctions.Components.getComponentDefinitions(classType, includeAttributes) end
 
 ---@param filePath string
 ---@return sf.SoundBuffer | nil

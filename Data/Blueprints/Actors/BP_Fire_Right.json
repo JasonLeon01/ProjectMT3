@@ -46,21 +46,27 @@
     ],
     "conditionVariable": "",
     "conditionOperator": "==",
-    "conditionValue": 0,
-    "lightComp": {
-      "lightColour": [
-        255,
-        255,
-        128,
-        255
-      ],
-      "lightRadius": 80,
-      "lightOffset": [
-        0,
-        0
-      ]
-    }
+    "conditionValue": 0
   },
+  "components": [
+    {
+      "name": "Light",
+      "type": "Engine.LightComponent",
+      "attrs": {
+        "lightColour": [
+          255,
+          255,
+          128,
+          255
+        ],
+        "lightRadius": 80,
+        "lightOffset": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCollision": {
@@ -133,7 +139,6 @@
       "    defaultRotation = 60,",
       "    defaultScale = {1, 1},",
       "    defaultTranslation = {20, 20},",
-      "    lightComp = {lightColour = {255, 255, 128, 255}, lightOffset = {0, 0}, lightRadius = 80},",
       "    scriptMixin = false,",
       "    scriptPath = \"\",",
       "    speed = 64,",
@@ -145,7 +150,7 @@
       "    visible = true,",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Fire_Right, metadata)",
+      "return Runtime.DefineClass(BP_Fire_Right, metadata, {{attrs = {lightColour = {255, 255, 128, 255}, lightOffset = {0, 0}, lightRadius = 80}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

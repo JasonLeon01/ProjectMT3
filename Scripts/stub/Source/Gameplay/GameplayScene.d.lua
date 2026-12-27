@@ -1,13 +1,7 @@
 ---@meta Source.Gameplay.GameplayScene
 
----@class Source.Gameplay.GameplayScene: GlobalCore.SceneBase
+---@class Source.Gameplay.GameplayScene: Source.Scenes.MapSceneBase
 local GameplayScene = {}
-
----@return GameMap
-function GameplayScene:getGameMap() end
-
----@return Source.GameInstance.GameInstance
-function GameplayScene:getGameInstance() end
 
 ---@param actor Engine.Actor
 function GameplayScene:recordAddedActor(actor) end
