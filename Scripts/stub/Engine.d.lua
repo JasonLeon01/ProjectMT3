@@ -1376,6 +1376,8 @@ function Actor:getVisible() end
 --- map layer suspends map updates as well as drawing and interaction.
 ---@return boolean
 function Actor:isVisibleInHierarchy() end
+---@return boolean
+function Actor:isLayerHierarchyVisible() end
 ---@param visible          boolean
 ---@param applyToChildren? boolean
 ---@return nil

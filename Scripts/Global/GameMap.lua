@@ -1,5 +1,6 @@
 local Engine = require("Engine")
 local GlobalCore = require("GlobalCore")
+local MapEventKey = require("Enums.MapEventKey")
 local GameMapActors = require("Global.GameMap.Actors")
 local GameMapTerrain = require("Global.GameMap.Terrain")
 local GameMapLighting = require("Global.GameMap.Lighting")
@@ -99,6 +100,7 @@ function GameMap:init(mapName, tilemap, camera, previewOnly, sparseWorldConfig)
     self._tilePassableGrid = nil
     self._player = nil
     self._components = {}
+    self._renderUpdates = {}
     self._autoTileResolver = nil
     self._damageTextSpeedCurve = nil
     self._damageTextConfig = nil
@@ -402,7 +404,27 @@ function GameMap:onFixedTick(fixedDelta)
     end
 end
 
+function GameMap:requestRenderUpdate(callback)
+    self._renderUpdates[callback] = true
+end
+
+function GameMap:cancelRenderUpdate(callback)
+    self._renderUpdates[callback] = nil
+end
+
+---@param gameMap GameMap
+local function flushRenderUpdates(gameMap)
+    local updates = gameMap._renderUpdates
+    if bool(updates) then
+        gameMap._renderUpdates = {}
+        for callback in pairs(updates) do
+            callback(gameMap)
+        end
+    end
+end
+
 function GameMap:drawMapContent(target, states, applyPlayerCover)
+    flushRenderUpdates(self)
     self:_prepareActorPixelShatterEffects()
     assert(self._renderer ~= nil, "GameMap renderer is unavailable")
     local layerEffects = bool(self._actorPixelShatterEffects) and self._drawLayerEffects or nil
@@ -437,6 +459,7 @@ function GameMap:show()
     Graphics.setWindowMapView(self._mapViewRect)
     if renderCameraFrame then
         if self._camera ~= nil then
+            flushRenderUpdates(self)
             self:_prepareActorPixelShatterEffects()
             local layerEffects = bool(self._actorPixelShatterEffects) and self._drawLayerEffects or nil
             local overlayCallback = #self._components > 0 and self._drawOverlay or nil
@@ -640,7 +663,11 @@ function GameMap:getPlayer()
 end
 
 function GameMap:setPlayer(player)
-    return GameMapPresentation.SetPlayer(self, player)
+    local previous = GameMapPresentation.GetPlayer(self)
+    GameMapPresentation.SetPlayer(self, player)
+    if not rawequal(previous, GameMapPresentation.GetPlayer(self)) then
+        Engine.publish(MapEventKey.PlayerChanged, self)
+    end
 end
 
 function GameMap:screenToWorldPosition(position)

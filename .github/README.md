@@ -2,6 +2,10 @@
 
 `Package Game` 在推送 `vX.Y.Z`、`X.Y.Z` 标签或手动运行时调用 `Package Server`。也可以从 Actions 单独手动运行 `Package Server`，选择 `main` 或版本标签。**上述入口只要构建并上传了服务端包，就会立即部署该版本**，无需等待客户端构建。单个平台打包、Windows Standalone 和普通分支推送不会触发部署。
 
+## 客户端构建工具
+
+客户端打包和 Windows Standalone 只使用 Ludork 主分支 [Export BuildTools](https://github.com/JasonLeon01/Ludork/actions/workflows/export-buildtools.yml) 发布的工具包。CI 分别选择 Windows x64 和 macOS ARM64 最近一次平台任务成功且产物未过期的归档。`Package Game` 会固定所选提交、运行和产物编号，供各平台复用。
+
 ## WebGL 的 H5Mota 接入
 
 单独运行 `Package WebGL` 或从 `Package Game` 调用时，预检和打包都会启用 `--enable-h5mota-api`。平台登记的游戏名应与 `Scripts/Entry.lua` 中的 `APP_NAME` 一致，当前为 `ProjectMT3`。部署时保留小写的 `main.js`、`project/floors.min.js` 和带哈希的 `Main.*` 文件。

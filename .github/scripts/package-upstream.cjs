@@ -1,7 +1,8 @@
 'use strict';
 
 const upstream = { owner: 'JasonLeon01', repo: 'Ludork' };
-const allowedEvents = new Set(['push', 'schedule', 'workflow_dispatch']);
+const buildToolsWorkflow = '.github/workflows/export-buildtools.yml';
+const allowedEvents = new Set(['push', 'workflow_dispatch']);
 const shaPattern = /^[0-9a-f]{40}$/;
 
 function requireSha(value) {
@@ -22,23 +23,18 @@ function pageItems(data, key) {
 }
 
 async function selectArtifact(github, head, platform = 'windows-x64') {
-  const target = {
-    'windows-x64': { job: 'Windows x64', os: 'windows' },
-    'macos-arm64': { job: 'macOS ARM64', os: 'macos' },
+  const jobName = {
+    'windows-x64': 'Prepare Windows x64 environment',
+    'macos-arm64': 'Prepare macOS ARM64 environment',
   }[platform];
-  if (!target) throw new Error(`Unsupported Ludork artifact platform: ${platform}`);
-  const workflows = new Set(['editor', 'package'].flatMap(kind => [
-    `.github/workflows/export-${kind}.yml`,
-    `.github/workflows/export-${kind}-${target.os}.yml`,
-  ]));
+  if (!jobName) throw new Error(`Unsupported Ludork artifact platform: ${platform}`);
   const checkedRuns = new Set();
   // Ludork publishes a fixed filename. The workflow run supplies the commit.
   const artifactName = `Ludork-BuildTools-${platform}.tar.gz`;
   const isUnexpired = artifact => !artifact.expired && Date.parse(artifact.expires_at) > Date.now();
-  // Search existing packages newest first, across all pages. Scheduled runs that
-  // skip packaging have no artifacts and must not hide an earlier usable build.
+  // Only direct Export BuildTools runs publish the standalone tool archives.
   for await (const page of github.paginate.iterator(github.rest.actions.listArtifactsForRepo, {
-    ...upstream, per_page: 100,
+    ...upstream, name: artifactName, per_page: 100,
   })) {
     for (const artifact of pageItems(page.data, 'artifacts')) {
       const source = artifact.workflow_run;
@@ -47,7 +43,7 @@ async function selectArtifact(github, head, platform = 'windows-x64') {
       checkedRuns.add(source.id);
       const { data: run } = await github.rest.actions.getWorkflowRun({ ...upstream, run_id: source.id });
       const skip = reason => console.info(`Skipping Ludork ${platform} run ${run.id}: ${reason}`);
-      if (!isCompletedMainRun(run, upstream) || !workflows.has(run.path) || run.head_sha !== source.head_sha) {
+      if (!isCompletedMainRun(run, upstream) || run.path !== buildToolsWorkflow || run.head_sha !== source.head_sha) {
         skip(`ineligible run (status=${run.status}, branch=${run.head_branch}, event=${run.event}, repository=${run.head_repository?.full_name}, workflow=${run.path})`);
         continue;
       }
@@ -55,9 +51,8 @@ async function selectArtifact(github, head, platform = 'windows-x64') {
       const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
         ...upstream, run_id: run.id, filter: 'latest', per_page: 100,
       }, response => pageItems(response.data, 'jobs'));
-      if (!jobs.some(job => (job.name === target.job || job.name.endsWith(` / ${target.job}`))
-          && job.conclusion === 'success')) {
-        skip(`no successful ${target.job} job; jobs=${JSON.stringify(jobs.map(({ name, conclusion }) => ({ name, conclusion })))}`);
+      if (!jobs.some(job => job.name === jobName && job.conclusion === 'success')) {
+        skip(`no successful ${jobName} job; jobs=${JSON.stringify(jobs.map(({ name, conclusion }) => ({ name, conclusion })))}`);
         continue;
       }
       const sha = requireSha(run.head_sha);
@@ -75,7 +70,7 @@ async function selectArtifact(github, head, platform = 'windows-x64') {
       };
     }
   }
-  throw new Error(`No successful Ludork ${platform} job on main has a unique, unexpired BuildTools archive (expected ${artifactName}, checked main ${head}).`);
+  throw new Error(`No successful ${platform} job in Ludork ${buildToolsWorkflow} on main has a unique, unexpired archive (expected ${artifactName}, checked main ${head}).`);
 }
 
 async function selectPackageInputs(github, context, platform = 'all', frozen = '') {

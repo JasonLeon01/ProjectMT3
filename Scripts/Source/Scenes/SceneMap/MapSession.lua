@@ -2,6 +2,7 @@ local Engine = require("Engine")
 local GlobalCore = require("GlobalCore")
 local StairDirection = require("Enums.StairDirection")
 local ConditionalActor = require("Source.MapActors.ConditionalActor")
+local EnemyDamageUpdates = require("Source.MapActors.EnemyDamageUpdates")
 local GameSystem = require("Source.System")
 local Teleporter = require("Source.MapActors.Teleporter")
 local RegionDict = require("Source.Configs.RegionDict")
@@ -90,6 +91,13 @@ function MapSession:getCurrentRegionMap()
     return self._mapFile or self._scene:getGameInstance():getCurrentMapPath() or GameSystem.GetStartMap()
 end
 
+---@param gameMap GameMap
+local function releaseMap(gameMap)
+    EnemyDamageUpdates.ReleaseMap(gameMap)
+    ConditionalActor.ReleaseMapMonitors(gameMap)
+    gameMap:disposeStreaming()
+end
+
 function MapSession:replaceMap(mapPath, initialPosition)
     local instance = self._scene:getGameInstance()
     local prepared = self._preparedEntry
@@ -113,8 +121,7 @@ function MapSession:replaceMap(mapPath, initialPosition)
         end
     end
     if self._gameMap ~= nil then
-        ConditionalActor.ReleaseMapMonitors(self._gameMap)
-        self._gameMap:disposeStreaming()
+        releaseMap(self._gameMap)
     end
     self._gameMap = gameMap
     self._mapFile = mapFile
@@ -205,8 +212,7 @@ end
 function MapSession:dispose()
     self:cancelPendingTransfers()
     if self._gameMap ~= nil then
-        ConditionalActor.ReleaseMapMonitors(self._gameMap)
-        self._gameMap:disposeStreaming()
+        releaseMap(self._gameMap)
         self._gameMap = nil
     end
 end
