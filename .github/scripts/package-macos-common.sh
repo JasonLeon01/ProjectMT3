@@ -89,6 +89,15 @@ init_package() {
     fi
 }
 
+init_mobile_package() {
+    require_environment GITHUB_REF
+    init_package "$@"
+    mobile_arguments=(--dev --encrypt-data --compile-lua --use-ldpak --enable-virtual-joystick)
+    if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+        mobile_arguments+=(--enable-performance-monitor)
+    fi
+}
+
 decode_secret() {
     local variable=$1 destination=$2
     require_environment "$variable"

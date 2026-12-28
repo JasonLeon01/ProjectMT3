@@ -3,7 +3,7 @@ set -euo pipefail
 [[ $# == 3 ]] || { echo 'Usage: package-harmony.sh <project> <ludork-artifact> <output>' >&2; exit 1; }
 source "$(dirname "$0")/package-macos-common.sh"
 require_environment HOS_ALIAS HOS_KEY_PASSWORD HOS_KEY_STORE_PASSWORD HOS_SIGNING_KEY HOS_SIGNING_CERTIFICATE HOS_PROVISIONING_PROFILE
-init_package harmony "$@"
+init_mobile_package harmony "$@"
 
 if ! harmony_help=$("$ludork_pack" harmony-pack --help) || \
     ! grep -q -- '--certificate' <<< "$harmony_help" || \
@@ -18,8 +18,7 @@ profile="$work/signing.p7b"
 decode_secret HOS_SIGNING_KEY "$keystore"
 decode_secret HOS_SIGNING_CERTIFICATE "$certificate"
 decode_secret HOS_PROVISIONING_PROFILE "$profile"
-harmony_arguments=(--dev --encrypt-data --compile-lua --use-ldpak
-    --enable-virtual-joystick
+harmony_arguments=("${mobile_arguments[@]}"
     --sign --keystore "$keystore" --certificate "$certificate" --profile "$profile"
     --key-alias "$HOS_ALIAS")
 run_harmony_pack() {

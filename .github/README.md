@@ -6,6 +6,10 @@
 
 客户端打包和 Windows Standalone 只使用 Ludork 主分支 [Export BuildTools](https://github.com/JasonLeon01/Ludork/actions/workflows/export-buildtools.yml) 发布的工具包。CI 分别选择 Windows x64 和 macOS ARM64 最近一次平台任务成功且产物未过期的归档。`Package Game` 会固定所选提交、运行和产物编号，供各平台复用。
 
+## 移动端性能监视
+
+`Package Game` 和单独运行的 Android、HarmonyOS、iOS 打包任务使用相同规则。普通版本标签（如 `1.2.3`）和手动选择 `main` 时启用 Ludork 性能监视，带 `v` 前缀的标签（如 `v1.2.3`）关闭监视。CI 在发布前检查包内的原生程序，并将结果写入 `build-info.json` 的 `performance_monitor` 字段。编辑器通过 `Main.proj` 中的 `projectId` 匹配设备上的游戏。
+
 ## WebGL 的 H5Mota 接入
 
 单独运行 `Package WebGL` 或从 `Package Game` 调用时，预检和打包都会启用 `--enable-h5mota-api`。平台登记的游戏名应与 `Scripts/Entry.lua` 中的 `APP_NAME` 一致，当前为 `ProjectMT3`。部署时保留小写的 `main.js`、`project/floors.min.js` 和带哈希的 `Main.*` 文件。

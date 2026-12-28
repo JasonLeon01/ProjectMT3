@@ -5,7 +5,7 @@ source "$(dirname "$0")/package-macos-common.sh"
 require_environment APPLE_TEAM_ID IOS_SIGNING_CERTIFICATE IOS_SIGNING_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE \
     APP_STORE_CONNECT_PRIVATE_KEY APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID \
     IOS_TESTFLIGHT_GROUP IOS_USES_NON_EXEMPT_ENCRYPTION
-init_package ios "$@"
+init_mobile_package ios "$@"
 apple="$project/.github/scripts/package-apple.py"
 testflight="$project/.github/scripts/testflight.rb"
 export CLANG_MODULE_CACHE_PATH="$work/module-cache"
@@ -18,12 +18,15 @@ python3 "$apple" ios-context "$project" "$work"
 context="$work/ios-context.json"
 identity=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["identity"])' "$context")
 
+run_ios_pack() {
+    printf '%s\n' "$IOS_SIGNING_CERTIFICATE_PASSWORD" | \
+        "$ludork_pack" ios-pack "$@" --sign "${mobile_arguments[@]}" \
+            --ignore-environment --team-id "$APPLE_TEAM_ID" --certificate "$work/signing.p12" \
+            --provisioning-profile "$work/profile.mobileprovision" --signing-identity "$identity" "$project" "$work/packed"
+}
+
 # Also checks the packer's derived Bundle ID against the supplied profile.
-printf '%s\n' "$IOS_SIGNING_CERTIFICATE_PASSWORD" | \
-    "$ludork_pack" ios-pack --check --sign --dev --encrypt-data --compile-lua --use-ldpak \
-        --enable-virtual-joystick \
-        --ignore-environment --team-id "$APPLE_TEAM_ID" --certificate "$work/signing.p12" \
-        --provisioning-profile "$work/profile.mobileprovision" --signing-identity "$identity" "$project" "$work/packed"
+run_ios_pack --check
 ruby "$testflight" prepare "$context" "$output"
 
 ios_exit() {
@@ -37,11 +40,7 @@ ios_exit() {
 }
 trap ios_exit EXIT
 
-printf '%s\n' "$IOS_SIGNING_CERTIFICATE_PASSWORD" | \
-    "$ludork_pack" ios-pack --sign --dev --encrypt-data --compile-lua --use-ldpak \
-        --enable-virtual-joystick \
-        --ignore-environment --team-id "$APPLE_TEAM_ID" --certificate "$work/signing.p12" \
-        --provisioning-profile "$work/profile.mobileprovision" --signing-identity "$identity" "$project" "$work/packed"
+run_ios_pack
 ipas=("$work/packed"/*.ipa)
 [[ ${#ipas[@]} == 1 && -s "${ipas[0]}" ]]
 ditto -x -k "${ipas[0]}" "$work/distribution"

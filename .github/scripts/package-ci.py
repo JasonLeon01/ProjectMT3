@@ -7,6 +7,7 @@ import ipaddress
 import json
 import os
 from pathlib import Path
+import plistlib
 import re
 import shutil
 import stat
@@ -523,6 +524,24 @@ def windows_build_metadata(project, standalone=False):
     return data
 
 
+def validate_mobile_monitor(project, platform, artifact):
+    with zipfile.ZipFile(artifact) as archive:
+        if platform == "ios-arm64":
+            info, = (name for name in archive.namelist() if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", name))
+            executable = info.removesuffix("Info.plist") + plistlib.loads(archive.read(info))["CFBundleExecutable"]
+        else:
+            executable = "lib/arm64-v8a/libludork.so" if platform == "android-arm64-v8a" else "libs/arm64-v8a/libentry.so"
+        runtime = archive.read(executable)
+    project_id = json.loads((project / "Main.proj").read_bytes())["projectId"].lower().encode("ascii")
+    enabled = not os.environ["GITHUB_REF"].startswith("refs/tags/v")
+    if enabled:
+        require(project_id in runtime, f"Missing ProjectMT3 performance monitor in {artifact.name}")
+    else:
+        require(project_id not in runtime and b"LUDORK-PERF/" not in runtime,
+                f"Unexpected performance monitor in {artifact.name}")
+    return enabled
+
+
 def metadata(project, output, platform, artifact=None, signed=False, notarized=False, standalone=False):
     required = ("PROJECT_SHA", "LUDORK_SHA", "LUDORK_CHECKED_SHA", "LUDORK_RUN_ID", "LUDORK_ARTIFACT_ID")
     for name in required:
@@ -551,6 +570,8 @@ def metadata(project, output, platform, artifact=None, signed=False, notarized=F
     if platform == "windows-x64":
         data["native_toolchain"] = windows_build_metadata(project, standalone=standalone)
     if artifact:
+        if platform in ("android-arm64-v8a", "harmony-arm64-v8a", "ios-arm64"):
+            data["performance_monitor"] = validate_mobile_monitor(project, platform, artifact)
         with artifact.open("rb") as stream:
             data.update(artifact=artifact.name, artifact_sha256=hashlib.file_digest(stream, "sha256").hexdigest())
     (output / "build-info.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
