@@ -61,9 +61,7 @@ foreach ($command in @('cmake', 'cl', 'python')) {
 foreach ($relativePath in @(
     'BuildTools/pack_project.bat',
     'BuildTools/build_standalone.bat',
-    'BuildTools/Toolchain/ludork-build.exe',
-    'BuildTools/Toolchain/ludork-pack.exe',
-    'BuildTools/Toolchain/ludork-assets.exe',
+    'BuildTools/Toolchain/ludork-toolchain.exe',
     'BuildTools/luac.exe',
     'BuildTools/gnu-make/gnumake.exe'
 )) {
@@ -77,13 +75,12 @@ foreach ($variable in @('PROJECT_SHA', 'LUDORK_SHA', 'LUDORK_CHECKED_SHA', 'LUDO
     }
 }
 
-$toolchain = Join-Path $LudorkDirectory 'BuildTools/Toolchain'
-$ludorkPack = Join-Path $toolchain 'ludork-pack.exe'
-& $ludorkPack server-config --help *> $null
+$ludorkToolchain = Join-Path $LudorkDirectory 'BuildTools/Toolchain/ludork-toolchain.exe'
+& $ludorkToolchain pack server-config --help *> $null
 if ($LASTEXITCODE -ne 0) {
     throw 'This Ludork artifact lacks server-config support. Publish a new Ludork BuildTools artifact with server-config support.'
 }
-& (Join-Path $toolchain 'ludork-build.exe') native-build --help *> $null
+& $ludorkToolchain build native-build --help *> $null
 if ($LASTEXITCODE -ne 0) {
     throw 'This Ludork artifact lacks native-build support. Publish a new Ludork BuildTools artifact with native-build support.'
 }
@@ -103,7 +100,7 @@ try {
         & python $ci validate-windows-project $ProjectDirectory --standalone --compiler-path $CompilerPath
         if ($LASTEXITCODE -ne 0) { throw 'Standalone compiler configuration validation failed.' }
         $standaloneDirectory = Join-Path $OutputDirectory 'ProjectMT3'
-        & $ludorkPack standalone-pack --tools-directory (Join-Path $LudorkDirectory 'BuildTools') $ProjectDirectory $standaloneDirectory
+        & $ludorkToolchain pack standalone-pack --tools-directory (Join-Path $LudorkDirectory 'BuildTools') $ProjectDirectory $standaloneDirectory
         if ($LASTEXITCODE -ne 0) {
             throw "Ludork Standalone project packaging failed with exit code $LASTEXITCODE"
         }
@@ -131,7 +128,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Standalone MCP template installation failed.' }
         & python $ci validate-standalone $ProjectDirectory $gameDirectory
         if ($LASTEXITCODE -ne 0) { throw 'Standalone project validation failed.' }
-        & (Join-Path $toolchain 'ludork-build.exe') preview validate $gameDirectory
+        & $ludorkToolchain build preview validate $gameDirectory
         if ($LASTEXITCODE -ne 0) { throw 'Standalone preview validation failed.' }
         $metadataOptions = @('--standalone')
     } else {

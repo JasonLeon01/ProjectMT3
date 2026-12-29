@@ -20,7 +20,7 @@ identity=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["iden
 
 run_ios_pack() {
     printf '%s\n' "$IOS_SIGNING_CERTIFICATE_PASSWORD" | \
-        "$ludork_pack" ios-pack "$@" --sign "${mobile_arguments[@]}" \
+        "$ludork_toolchain" pack ios-pack "$@" --sign "${mobile_arguments[@]}" \
             --ignore-environment --team-id "$APPLE_TEAM_ID" --certificate "$work/signing.p12" \
             --provisioning-profile "$work/profile.mobileprovision" --signing-identity "$identity" "$project" "$work/packed"
 }

@@ -163,18 +163,19 @@ def main():
         with tarfile.open(archive, 'r:gz') as bundle:
             bundle.extractall(work, filter='data')
         tools = Path(work) / 'BuildTools'
-        build = tools / 'Toolchain/ludork-build.exe'
-        pack = tools / 'Toolchain/ludork-pack.exe'
+        toolchain = tools / 'Toolchain/ludork-toolchain.exe'
+        if not toolchain.is_file():
+            raise ValueError(f'Windows BuildTools {sha} is missing Toolchain/ludork-toolchain.exe')
         if not (tools / 'linux_appimage_project.sh').is_file():
             raise ValueError(f'Windows BuildTools {sha} lacks Linux packaging support')
-        probe = subprocess.run([pack, 'linux-pack', '--probe'], check=True, capture_output=True, text=True)
+        probe = subprocess.run([toolchain, 'pack', 'linux-pack', '--probe'], check=True, capture_output=True, text=True)
         print(probe.stdout.strip(), flush=True)
         distribution = json.loads(probe.stdout)['distribution']
         verify_wsl_baseline(distribution)
         # linux-pack consumes the host preview registry; it does not build PreviewHost.
-        subprocess.run([build, 'native-build', project, 'Release', '--target', 'PreviewHost',
+        subprocess.run([toolchain, 'build', 'native-build', project, 'Release', '--target', 'PreviewHost',
                         '--tools-directory', tools], check=True)
-        subprocess.run([pack, 'linux-pack', '--distribution', distribution, '--tools-directory', tools,
+        subprocess.run([toolchain, 'pack', 'linux-pack', '--distribution', distribution, '--tools-directory', tools,
                         '--dev', '--encrypt-data', '--compile-lua', '--use-ldpak', project, output], check=True)
 
     images = list(output.glob('*-linux-x86_64.AppImage'))

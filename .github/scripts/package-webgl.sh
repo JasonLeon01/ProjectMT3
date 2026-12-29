@@ -5,8 +5,8 @@ source "$(dirname "$0")/package-macos-common.sh"
 init_package webgl "$@"
 
 args=(--emsdk "$EMSDK" --dev --compile-lua --enable-virtual-joystick --enable-h5mota-api "$project" "$output")
-"$ludork_pack" web-pack --check "${args[@]}"
-"$ludork_pack" web-pack "${args[@]}"
+"$ludork_toolchain" pack web-pack --check "${args[@]}"
+"$ludork_toolchain" pack web-pack "${args[@]}"
 
 packages=("$output"/*-webgl)
 [[ ${#packages[@]} == 1 && -d "${packages[0]}" ]]

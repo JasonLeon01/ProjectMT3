@@ -80,10 +80,10 @@ init_package() {
         return 1
     fi
     tar -xzf "$archive" -C "$work"
-    ludork_pack="$work/BuildTools/Toolchain/ludork-pack"
-    test -x "$ludork_pack"
+    ludork_toolchain="$work/BuildTools/Toolchain/ludork-toolchain"
+    test -x "$ludork_toolchain"
     test -x "$work/BuildTools/luac"
-    if ! "$ludork_pack" server-config --help >/dev/null 2>&1; then
+    if ! "$ludork_toolchain" pack server-config --help >/dev/null 2>&1; then
         echo 'This Ludork artifact lacks server-config support. Publish a new Ludork BuildTools artifact with server-config support.' >&2
         return 1
     fi
