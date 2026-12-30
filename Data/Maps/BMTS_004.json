@@ -3,9 +3,9 @@
   "width": 11,
   "height": 11,
   "ambientLight": [
-    72,
-    72,
-    72,
+    125,
+    132,
+    153,
     255
   ],
   "bgm": "/Game/Assets/Musics/sound-3.mp3",

@@ -18,9 +18,9 @@
       "type": "Engine.LightComponent",
       "attrs": {
         "lightColour": [
-          255,
-          96,
-          96,
+          181,
+          60,
+          58,
           128
         ],
         "lightRadius": 16.0
@@ -81,7 +81,7 @@
       "    texturePath = \"/Game/Assets/Characters/items/classic-gems.png\",",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Gem_1_2, metadata, {{attrs = {lightColour = {255, 96, 96, 128}, lightRadius = 16.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
+      "return Runtime.DefineClass(BP_Gem_1_2, metadata, {{attrs = {lightColour = {181, 60, 58, 128}, lightRadius = 16.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

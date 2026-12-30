@@ -3,9 +3,9 @@
   "width": 11,
   "height": 11,
   "ambientLight": [
-    72,
-    72,
-    72,
+    125,
+    132,
+    153,
     255
   ],
   "bgm": "/Game/Assets/Musics/sound-3.mp3",
@@ -37,7 +37,7 @@
   "layers": {
     "floor": {
       "layerName": "floor",
-      "layerTileset": "Mota",
+      "layerTileset": "magictower",
       "tiles": [
         [
           11,
@@ -102,7 +102,7 @@
           11,
           11,
           11,
-          11
+          340
         ],
         [
           11,
@@ -383,7 +383,7 @@
           5,
           5,
           null,
-          null,
+          5,
           null
         ],
         [
@@ -430,7 +430,7 @@
           5,
           null,
           null,
-          5,
+          null,
           null,
           null,
           5,
@@ -446,23 +446,23 @@
           null,
           5,
           null,
-          null,
-          5,
-          null,
-          null
-        ],
-        [
-          null,
-          5,
-          null,
-          null,
-          null,
-          null,
-          5,
           null,
           5,
           null,
           5
+        ],
+        [
+          null,
+          5,
+          null,
+          null,
+          null,
+          null,
+          5,
+          null,
+          5,
+          null,
+          null
         ],
         [
           null,
@@ -683,6 +683,422 @@
         "position": [
           1,
           7
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_Level",
+        "tag": "Consumables_BP_Gem_Level_default_2_0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_2_2",
+        "tag": "Consumables_BP_Gem_2_2_default_3_0",
+        "position": [
+          3,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BP_Enemy_ZHANWEI",
+        "tag": "Enemies_BP_Enemy_ZHANWEI_default_3_1",
+        "position": [
+          3,
+          1
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E58_zhongxingbianfu",
+        "tag": "Enemies_BPart_BP_Enemy_E58_zhongxingbianfu_default_2_2",
+        "position": [
+          2,
+          2
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Doors.BP_Door_Y",
+        "tag": "Doors_BP_Door_Y_default_2_3",
+        "position": [
+          2,
+          3
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Weak_Ease",
+        "tag": "Items_BP_Item_Weak_Ease_default_2_4",
+        "position": [
+          2,
+          4
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_1_2",
+        "tag": "Consumables_BP_Gem_1_2_default_2_5",
+        "position": [
+          2,
+          5
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_GOLD_100",
+        "tag": "Consumables_BP_Gem_GOLD_100_default_5_0",
+        "position": [
+          5,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_1_2",
+        "tag": "Consumables_BP_Gem_1_2_default_6_0",
+        "position": [
+          6,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E71_zhongchuikulou",
+        "tag": "Enemies_BPart_BP_Enemy_E71_zhongchuikulou_default_5_1",
+        "position": [
+          5,
+          1
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Key_Y",
+        "tag": "Items_BP_Item_Key_Y_default_5_2",
+        "position": [
+          5,
+          2
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Doors.BP_Door_Y",
+        "tag": "Doors_BP_Door_Y_default_6_2",
+        "position": [
+          6,
+          2
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Key_B",
+        "tag": "Items_BP_Item_Key_B_default_7_1",
+        "position": [
+          7,
+          1
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E55_zhongjiefashi",
+        "tag": "Enemies_BPart_BP_Enemy_E55_zhongjiefashi_default_7_2",
+        "position": [
+          7,
+          2
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Poisoned_Ease",
+        "tag": "Items_BP_Item_Poisoned_Ease_default_8_2",
+        "position": [
+          8,
+          2
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_2_2",
+        "tag": "Consumables_BP_Gem_2_2_default_8_0",
+        "position": [
+          8,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Bottle_400",
+        "tag": "Consumables_BP_Bottle_400_default_9_0",
+        "position": [
+          9,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E77_gaojiefashi",
+        "tag": "Enemies_BPart_BP_Enemy_E77_gaojiefashi_default_10_0",
+        "position": [
+          10,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Key_Y",
+        "tag": "Items_BP_Item_Key_Y_default_10_2",
+        "position": [
+          10,
+          2
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E59_qishishilaimu",
+        "tag": "Enemies_BPart_BP_Enemy_E59_qishishilaimu_default_8_3",
+        "position": [
+          8,
+          3
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_9_3",
+        "position": [
+          9,
+          3
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E66_guihuo",
+        "tag": "Enemies_BPart_BP_Enemy_E66_guihuo_default_5_4",
+        "position": [
+          5,
+          4
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_Breath",
+        "tag": "Consumables_BP_Gem_Breath_default_7_4",
+        "position": [
+          7,
+          4
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E67_shourenshibing",
+        "tag": "Enemies_BPart_BP_Enemy_E67_shourenshibing_default_6_5",
+        "position": [
+          6,
+          5
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E56_buwendingjixie",
+        "tag": "Enemies_BPart_BP_Enemy_E56_buwendingjixie_default_8_5",
+        "position": [
+          8,
+          5
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_EXP",
+        "tag": "Consumables_BP_Gem_EXP_default_9_5",
+        "position": [
+          9,
+          5
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Key_Y",
+        "tag": "Items_BP_Item_Key_Y_default_3_6",
+        "position": [
+          3,
+          6
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E57_zhuangjiakulou",
+        "tag": "Enemies_BPart_BP_Enemy_E57_zhuangjiakulou_default_5_6",
+        "position": [
+          5,
+          6
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Weak_Ease",
+        "tag": "Items_BP_Item_Weak_Ease_default_7_6",
+        "position": [
+          7,
+          6
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Doors.BP_Door_Y",
+        "tag": "Doors_BP_Door_Y_default_8_7",
+        "position": [
+          8,
+          7
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E72_fengsugou",
+        "tag": "Enemies_BPart_BP_Enemy_E72_fengsugou_default_9_7",
+        "position": [
+          9,
+          7
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_GOLD_100",
+        "tag": "Consumables_BP_Gem_GOLD_100_default_10_6",
+        "position": [
+          10,
+          6
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Doors.BP_Door_B",
+        "tag": "Doors_BP_Door_B_default_9_8",
+        "position": [
+          10,
+          1
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Bottle_400",
+        "tag": "Consumables_BP_Bottle_400_default_10_10",
+        "position": [
+          10,
+          7
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Key_Y",
+        "tag": "Items_BP_Item_Key_Y_default_2_7",
+        "position": [
+          2,
+          7
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E51_gangtieguai",
+        "tag": "Enemies_BPart_BP_Enemy_E51_gangtieguai_default_3_7",
+        "position": [
+          3,
+          7
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Bottle_400",
+        "tag": "Consumables_BP_Bottle_400_default_2_9",
+        "position": [
+          2,
+          9
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_2_2",
+        "tag": "Consumables_BP_Gem_2_2_default_2_10",
+        "position": [
+          2,
+          10
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E67_shourenshibing",
+        "tag": "Enemies_BPart_BP_Enemy_E67_shourenshibing_default_3_9",
+        "position": [
+          3,
+          9
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Weak_Ease",
+        "tag": "Items_BP_Item_Weak_Ease_default_4_8",
+        "position": [
+          4,
+          8
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_1_2",
+        "tag": "Consumables_BP_Gem_1_2_default_5_9",
+        "position": [
+          5,
+          9
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Consumables.BP_Gem_EXP",
+        "tag": "Consumables_BP_Gem_EXP_default_4_10",
+        "position": [
+          4,
+          10
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Poisoned_Ease",
+        "tag": "Items_BP_Item_Poisoned_Ease_default_6_8",
+        "position": [
+          6,
+          8
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E50_xunjiequan",
+        "tag": "Enemies_BPart_BP_Enemy_E50_xunjiequan_default_7_9",
+        "position": [
+          7,
+          9
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Items.BP_Item_Key_Y",
+        "tag": "Items_BP_Item_Key_Y_default_7_10",
+        "position": [
+          7,
+          10
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Up",
+        "tag": "Actors_BP_Fire_Up_default_3_3",
+        "position": [
+          3,
+          3
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_9_1",
+        "position": [
+          8,
+          9
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Left",
+        "tag": "Actors_BP_Fire_Left_default_9_6",
+        "position": [
+          9,
+          6
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Left",
+        "tag": "Actors_BP_Fire_Left_default_8_8",
+        "position": [
+          8,
+          8
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_2_8",
+        "position": [
+          2,
+          8
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Up",
+        "tag": "Actors_BP_Fire_Up_default_5_8",
+        "position": [
+          5,
+          8
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Enemies.BP_Enemy_ZHANWEI",
+        "tag": "Enemies_BP_Enemy_ZHANWEI_default_9_8",
+        "position": [
+          9,
+          8
         ]
       }
     ]

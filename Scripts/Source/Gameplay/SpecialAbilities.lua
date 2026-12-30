@@ -1,6 +1,7 @@
 local GlobalCore = require("GlobalCore")
 local Special = require("Enums.GeneralData.Special")
 local AmbushAbility = require("Source.Gameplay.SpecialAbilities.AmbushAbility")
+local BurnAbility = require("Source.Gameplay.SpecialAbilities.BurnAbility")
 local CompeteAbility = require("Source.Gameplay.SpecialAbilities.CompeteAbility")
 local HardAbility = require("Source.Gameplay.SpecialAbilities.HardAbility")
 local MagicAbility = require("Source.Gameplay.SpecialAbilities.MagicAbility")
@@ -20,6 +21,9 @@ local SpecialAbilities = {}
 local abilityTypes = {
     [Special.Ambush] = function (magnitude)
         return AmbushAbility.new(magnitude)
+    end,
+    [Special.Burn] = function ()
+        return BurnAbility.new()
     end,
     [Special.Compete] = function ()
         return CompeteAbility.new()
@@ -47,7 +51,7 @@ local abilityTypes = {
             "FixDmg special magnitude must be a finite non-negative number or a non-empty string"
         )
         return FixDmgAbility.new(magnitude)
-    end
+    end,
 }
 
 ---@type table<string, boolean>
@@ -55,7 +59,7 @@ local movementSpecialIDs = {
     [Special.Ambush] = true,
     [Special.Domain] = true,
     [Special.Flank] = true,
-    [Special.Blockade] = true
+    [Special.Blockade] = true,
 }
 
 function SpecialAbilities.CreateEffect(specialID, magnitude)
@@ -76,7 +80,7 @@ function SpecialAbilities.CreateEffect(specialID, magnitude)
         stackingPolicy = GameplayEffect.STACKING_NONE,
         grantedTags = grantedTags,
         grantedAbilities = { ability },
-        data = { magnitude = deepcopy(magnitude), specialID = specialID }
+        data = { magnitude = deepcopy(magnitude), specialID = specialID },
     })
 end
 

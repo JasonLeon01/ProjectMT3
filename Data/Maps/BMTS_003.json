@@ -3,9 +3,9 @@
   "width": 11,
   "height": 11,
   "ambientLight": [
-    72,
-    72,
-    72,
+    125,
+    132,
+    153,
     255
   ],
   "bgm": "/Game/Assets/Musics/sound-3.mp3",
@@ -705,8 +705,8 @@
         "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E55_zhongjiefashi",
         "tag": "Enemies_BPart_BP_Enemy_E55_zhongjiefashi_default_5_4",
         "position": [
-          10,
-          2
+          8,
+          3
         ]
       },
       {

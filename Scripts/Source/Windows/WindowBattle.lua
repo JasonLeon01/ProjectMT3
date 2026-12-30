@@ -13,6 +13,7 @@ local View = require("Internal.UI.WindowBattle")
 local BattleTextParticle = require("Source.CustomParticles.BattleTextParticle")
 local Effects = require("Source.Gameplay.Effects")
 local SpecialAbilities = require("Source.Gameplay.SpecialAbilities")
+local BurnAbility = require("Source.Gameplay.SpecialAbilities.BurnAbility")
 local PoisonedAbility = require("Source.Gameplay.SpecialAbilities.PoisonedAbility")
 local VampireAbility = require("Source.Gameplay.SpecialAbilities.VampireAbility")
 local Special = require("Enums.GeneralData.Special")
@@ -126,7 +127,6 @@ local function createState(actor, player)
         burn = SpecialAbilities.GetMagnitude(abilitySystem, Special.Burn) ~= nil,
         auraField = SpecialAbilities.GetMagnitude(abilitySystem, Special.AuraField) ~= nil,
         frost = SpecialAbilities.GetMagnitude(abilitySystem, Special.Frost) ~= nil,
-        burnHits = 0,
         frozenTurns = 0,
         hitCount = math.max(1, SpecialAbilities.GetMagnitude(abilitySystem, Special.MultiHit) or 1),
     }
@@ -429,9 +429,6 @@ function Controller:calculateDamage(attacker, defender, critical, attackSkill)
     if attacker.deathCurse and atk >= defender.DEF then
         damage = damage * 2
     end
-    if attacker.burn and damage > 0 then
-        damage = damage * (2 ^ attacker.burnHits)
-    end
     damage = math.max(0, math.round(damage * math.max(0, 1 - attacker.fatigue / 100)))
     if not defender.isPlayer and defender.auraField
         and (defender.breath <= 0 or defender.breath >= defender.breathLimit) then
@@ -634,6 +631,9 @@ function Controller:performAttack(attacker, defender, critical, remainingHits, a
     local hitTime, duration = self:playAttackEffect(defender.isPlayer, animationKey, particleKey)
     local function hit()
         self:receiveAttack(attacker, defender, damage, critical, attackSkill, defenseSkill)
+        if attacker.burn and remainingHits == 1 and defender.HP > 0 then
+            attacker.ATK = BurnAbility.NextAttack(attacker.ATK)
+        end
     end
     if hitTime <= 0 then
         hit()
@@ -710,9 +710,6 @@ function Controller:receiveAttack(attacker, defender, damage, critical, attackSk
             attacker.ATK = attacker.ATK + attackGain
             attacker.DEF = math.max(0, attacker.DEF - defenseLoss)
         end
-    end
-    if attacker.burn then
-        attacker.burnHits = attacker.burnHits + 1
     end
     if critical and attacker.berserk then
         self:changeHP(attacker, -math.floor(attacker.HP / 2))

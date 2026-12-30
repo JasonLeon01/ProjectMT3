@@ -25,9 +25,9 @@
       "type": "Engine.LightComponent",
       "attrs": {
         "lightColour": [
-          96,
-          96,
-          255,
+          61,
+          79,
+          176,
           128
         ],
         "lightRadius": 16.0,
@@ -92,7 +92,7 @@
       "    texturePath = \"/Game/Assets/Characters/items/classic-potions.png\",",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Bottle_400, metadata, {{attrs = {lightColour = {96, 96, 255, 128}, lightOffset = {0, 0}, lightRadius = 16.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
+      "return Runtime.DefineClass(BP_Bottle_400, metadata, {{attrs = {lightColour = {61, 79, 176, 128}, lightOffset = {0, 0}, lightRadius = 16.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

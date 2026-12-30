@@ -4,6 +4,7 @@ local CriticalResultCode = require("Enums.CriticalResultCode")
 local Special = require("Enums.GeneralData.Special")
 local Effects = require("Source.Gameplay.Effects")
 local GameplayConstants = require("Source.Configs.GameplayConstants")
+local BurnAbility = require("Source.Gameplay.SpecialAbilities.BurnAbility")
 
 local GameplayAbility = GlobalCore.GameplayAbility
 local GameplayAbilityResult = GlobalCore.GameplayAbilityResult
@@ -25,7 +26,7 @@ local function resolveAttack(attacker, defender)
         0,
         dispatchValue(abilitySystem, GameplayConstants.COMBAT_RESOLVE_ATTACK_EVENT, attacker, defender, {
             value = attacker:getAttr("ATK"),
-            opponentAbilitySystem = defender:getAbilitySystemComponent()
+            opponentAbilitySystem = defender:getAbilitySystemComponent(),
         })
     )
 end
@@ -36,14 +37,14 @@ local function resolveDefense(defender, attacker, attackerATK)
         0,
         dispatchValue(abilitySystem, GameplayConstants.COMBAT_RESOLVE_DEFENSE_EVENT, defender, attacker, {
             value = defender:getAttr("DEF"),
-            attackerATK = attackerATK
+            attackerATK = attackerATK,
         })
     )
 end
 
 local function resolveHitCount(attacker, defender)
     return dispatchValue(attacker:getAbilitySystemComponent(), GameplayConstants.COMBAT_RESOLVE_HIT_COUNT_EVENT, attacker, defender, {
-        value = 1
+        value = 1,
     })
 end
 
@@ -55,11 +56,13 @@ end
 local function resolveBattleRules(enemy, player, counterDamage)
     local payload = {
         counterDamage = counterDamage,
+        ---@type boolean
+        burn = false,
         vampireHealing = 0,
         firstStrike = false,
         fixedDamage = 0,
         playerAbilitySystem = player:getAbilitySystemComponent(),
-        enemyAbilitySystem = enemy:getAbilitySystemComponent()
+        enemyAbilitySystem = enemy:getAbilitySystemComponent(),
     }
     enemy:getAbilitySystemComponent():handleGameplayEvent(GameplayEventData.new(
         enemy, player, GameplayConstants.BATTLE_RULES_EVENT, payload
@@ -77,15 +80,17 @@ local function calculateCounterRounds(enemyMAXHP, attackDamage, vampireHealing)
     return math.max(0, math.ceil((enemyMAXHP - attackDamage) / (attackDamage - vampireHealing)))
 end
 
-function MotaBattleAbility.CalculateDamagePerRound(attacker, defender)
-    local attackerATK = resolveAttack(attacker, defender)
+local function calculateRound(attacker, defender, attackerATK)
     local defenderDEF = resolveDefense(defender, attacker, attackerATK)
     local payload = { attackerATK = attackerATK, defenderDEF = defenderDEF }
     attacker:getAbilitySystemComponent():handleGameplayEvent(GameplayEventData.new(
         attacker, defender, GameplayConstants.COMBAT_RESOLVE_DAMAGE_EVENT, payload
     ))
     local hitCount = resolveHitCount(attacker, defender)
-    local damage = math.max(0, payload.attackerATK - payload.defenderDEF) * hitCount
+    ---@type number
+    local perHit = math.max(0, payload.attackerATK - payload.defenderDEF)
+    ---@cast perHit integer
+    local damage = perHit > math.maxinteger // hitCount and math.maxinteger or perHit * hitCount
     local incomingPayload = { value = damage }
     defender:getAbilitySystemComponent():handleGameplayEvent(GameplayEventData.new(
         attacker, defender, GameplayConstants.COMBAT_RESOLVE_INCOMING_DAMAGE_EVENT, incomingPayload
@@ -97,6 +102,26 @@ function MotaBattleAbility.CalculateDamagePerRound(attacker, defender)
         }
 end
 
+function MotaBattleAbility.CalculateDamagePerRound(attacker, defender)
+    return calculateRound(attacker, defender, resolveAttack(attacker, defender))
+end
+
+local function calculateBurnDamage(enemy, player, attack, rounds, rules)
+    local total = rules.fixedDamage
+    local damage = rules.counterDamage
+    for round = 1, rounds do
+        if round > 1 then
+            attack = BurnAbility.NextAttack(attack)
+            damage = calculateRound(enemy, player, attack)
+        end
+        if damage >= math.maxinteger - total then
+            return math.maxinteger
+        end
+        total = total + damage
+    end
+    return total
+end
+
 ---@diagnostic disable-next-line: unused, Gameplay Ability override intentionally ignores its receiver
 function MotaBattleAbility:calculate(abilitySystem, eventData)
     local enemy = abilitySystem:getOwner()
@@ -106,9 +131,15 @@ function MotaBattleAbility:calculate(abilitySystem, eventData)
     local battleRules = resolveBattleRules(enemy, player, counterDamage)
     local counterRounds = calculateCounterRounds(enemy.attributes.MAXHP, attackDamage, battleRules.vampireHealing)
     local firstStrikeDamage = battleRules.firstStrike and counterDamage or 0
-    local damage = counterRounds ~= nil
-        and math.max(0, counterRounds * counterDamage + firstStrikeDamage + battleRules.fixedDamage)
-        or 0
+    local damage = 0
+    if counterRounds ~= nil then
+        if battleRules.burn then
+            local rounds = counterRounds + (battleRules.firstStrike and 1 or 0)
+            damage = calculateBurnDamage(enemy, player, enemyAttack.attackerATK, rounds, battleRules)
+        else
+            damage = math.max(0, counterRounds * counterDamage + firstStrikeDamage + battleRules.fixedDamage)
+        end
+    end
     local code = BattleResultCode.WIN
     if counterRounds == nil then
         code = BattleResultCode.CANNOT_DAMAGE
@@ -127,7 +158,7 @@ function MotaBattleAbility:calculate(abilitySystem, eventData)
         enemyAttack = enemyAttack,
         enemy = enemy,
         player = player,
-        committed = false
+        committed = false,
     }
     local playerAbilitySystem = player:getAbilitySystemComponent()
     if damage > 0 then
@@ -177,14 +208,14 @@ function MotaBattleAbility.CalculateCriticalValue(enemy, player)
     if counterRounds == nil then
         local requiredDamage = battleRules.vampireHealing + 1
         return assert(GameplayAbilityResult.Success(CriticalResultCode.VALUE, {
-                value = math.ceil(requiredDamage / hitCount) + playerAttack.defenderDEF
+                value = math.ceil(requiredDamage / hitCount) + playerAttack.defenderDEF,
             }))
     end
     local requiredDamage = math.ceil(
         (enemy.attributes.MAXHP + (counterRounds - 1) * battleRules.vampireHealing) / counterRounds
     )
     return assert(GameplayAbilityResult.Success(CriticalResultCode.VALUE, {
-            value = math.ceil(requiredDamage / hitCount) + playerAttack.defenderDEF
+            value = math.ceil(requiredDamage / hitCount) + playerAttack.defenderDEF,
         }))
 end
 

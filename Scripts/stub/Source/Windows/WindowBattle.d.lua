@@ -22,7 +22,6 @@
 ---@field burn                     boolean
 ---@field auraField                boolean
 ---@field frost                    boolean
----@field burnHits                 integer
 ---@field frozenTurns              integer
 ---@field hitCount                 integer
 ---@field ATK                      integer

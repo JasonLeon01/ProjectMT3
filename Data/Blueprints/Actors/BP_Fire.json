@@ -54,12 +54,12 @@
       "type": "Engine.LightComponent",
       "attrs": {
         "lightColour": [
-          255,
-          255,
-          128,
+          235,
+          166,
+          88,
           255
         ],
-        "lightRadius": 80,
+        "lightRadius": 102,
         "lightOffset": [
           0,
           0
@@ -150,7 +150,7 @@
       "    visible = true,",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Fire, metadata, {{attrs = {lightColour = {255, 255, 128, 255}, lightOffset = {0, 0}, lightRadius = 80}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
+      "return Runtime.DefineClass(BP_Fire, metadata, {{attrs = {lightColour = {235, 166, 88, 255}, lightOffset = {0, 0}, lightRadius = 102}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

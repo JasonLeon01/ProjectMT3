@@ -677,9 +677,9 @@
     ]
   },
   "ambientLight": [
-    128,
-    128,
-    128,
+    141,
+    144,
+    153,
     255
   ],
   "bgm": "/Game/Assets/Musics/sound-1.mp3",

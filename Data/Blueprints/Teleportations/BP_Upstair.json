@@ -17,6 +17,21 @@
     "tag": "",
     "transitionName": ""
   },
+  "components": [
+    {
+      "name": "Light",
+      "type": "Engine.LightComponent",
+      "attrs": {
+        "lightColour": [
+          70,
+          91,
+          116,
+          255
+        ],
+        "lightRadius": 44
+      }
+    }
+  ],
   "graph": {
     "nodeGraph": {
       "onCollision": {
@@ -160,7 +175,7 @@
       "    end",
       "end",
       "",
-      "return Runtime.DefineClass(BP_Upstair, metadata)",
+      "return Runtime.DefineClass(BP_Upstair, metadata, {{attrs = {lightColour = {70, 91, 116, 255}, lightRadius = 44}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [
