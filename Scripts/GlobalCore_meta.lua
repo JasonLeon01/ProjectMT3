@@ -260,6 +260,7 @@ local _METADATA = {
     },
     Display = {
         attrs = {},
+        Meta = { StaticOnly = true },
         getScale = {
             type = "function",
             parameters = {},
@@ -1319,6 +1320,7 @@ local _METADATA = {
     },
     Graphics = {
         attrs = {},
+        Meta = { StaticOnly = true },
         getMaximumRenderScale = {
             type = "function",
             parameters = {},
@@ -1422,6 +1424,7 @@ local _METADATA = {
     },
     ActorPixelShatterShader = {
         attrs = {},
+        Meta = { StaticOnly = true },
         load = {
             type = "function",
             parameters = {},
@@ -1471,6 +1474,7 @@ local _METADATA = {
     },
     AudioManager = {
         attrs = {},
+        Meta = { StaticOnly = true },
         getMusicOn = {
             type = "function",
             parameters = {},
@@ -1704,6 +1708,7 @@ local _METADATA = {
     },
     FontManager = {
         attrs = {},
+        Meta = { StaticOnly = true },
         load = {
             type = "function",
             parameters = { "filePath", filePath = "string" },
@@ -1742,6 +1747,7 @@ local _METADATA = {
     },
     ShaderManager = {
         attrs = {},
+        Meta = { StaticOnly = true },
         load = {
             type = "function",
             parameters = {
@@ -1779,6 +1785,7 @@ local _METADATA = {
     },
     TextureManager = {
         attrs = {},
+        Meta = { StaticOnly = true },
         load = {
             type = "function",
             parameters = {
@@ -1808,6 +1815,7 @@ local _METADATA = {
     },
     TimeManager = {
         attrs = {},
+        Meta = { StaticOnly = true },
         getCurrentTime = {
             type = "function",
             parameters = {},
@@ -1871,6 +1879,7 @@ local _METADATA = {
     },
     PanoramaController = {
         attrs = {},
+        Meta = { StaticOnly = true },
         applyFromMapData = {
             type = "function",
             parameters = { "mapData", mapData = { "GlobalCore", "MapPanoramaSettings" } },
@@ -2016,6 +2025,7 @@ local _METADATA = {
     },
     SceneManager = {
         attrs = {},
+        Meta = { StaticOnly = true },
         getScene = {
             type = "function",
             parameters = {},
@@ -2052,6 +2062,7 @@ local _METADATA = {
     },
     ScreenEffects = {
         attrs = {},
+        Meta = { StaticOnly = true },
         flashScreen = {
             type = "function",
             parameters = { "color", "duration", color = "sf.Color", duration = "float" },
@@ -2130,6 +2141,7 @@ local _METADATA = {
     },
     Server = {
         attrs = {},
+        Meta = { StaticOnly = true },
         CheckConnectionAsync = {
             type = "function",
             parameters = { "onCompleted", onCompleted = "function" },
@@ -2160,6 +2172,7 @@ local _METADATA = {
     },
     System = {
         attrs = {},
+        Meta = { StaticOnly = true },
         init = {
             type = "function",
             parameters = { "data", "dataFilePath", data = "ConfigParser", dataFilePath = "string" },
@@ -2194,6 +2207,7 @@ local _METADATA = {
     },
     Transition = {
         attrs = {},
+        Meta = { StaticOnly = true },
         setTransition = {
             type = "function",
             parameters = {
@@ -2307,6 +2321,7 @@ local _METADATA = {
     },
     WeatherController = {
         attrs = {},
+        Meta = { StaticOnly = true },
         setWeather = {
             type = "function",
             parameters = {

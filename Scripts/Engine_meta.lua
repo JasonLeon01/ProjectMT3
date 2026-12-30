@@ -1056,13 +1056,6 @@ local _METADATA = {
             ["return"] = { "component", component = { "Engine", "Component" } },
             Pure = true,
         },
-        getInstancedSpriteComponent = {
-            type = "function",
-            parameters = { "self", self = { "Engine", "Actor" } },
-            default = { [1] = "self" },
-            ["return"] = { "component", component = { "Engine", "InstancedSpriteComponent" } },
-            Pure = true,
-        },
         onCreate = {
             type = "event",
             parameters = {},

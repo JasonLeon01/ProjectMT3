@@ -133,9 +133,7 @@ function GameMap:init(mapName, tilemap, camera, previewOnly, sparseWorldConfig)
             for layerName in pairs(gameMap._billboardOverlayLayers) do
                 for _, actor in ipairs(gameMap._actors[layerName] or {}) do
                     if gameMap:_isBillboardActorVisible(actor, layerName) then
-                        actor:drawBillboard(
-                            assert(gameMap._camera:getRenderTexture()), gameMap._camera:getRenderStates()
-                        )
+                        assert(gameMap._renderer):drawActorOverlay(actor)
                     end
                 end
             end
@@ -462,7 +460,8 @@ function GameMap:show()
             flushRenderUpdates(self)
             self:_prepareActorPixelShatterEffects()
             local layerEffects = bool(self._actorPixelShatterEffects) and self._drawLayerEffects or nil
-            local overlayCallback = #self._components > 0 and self._drawOverlay or nil
+            local hasOverlay = #self._components > 0 or bool(self._billboardOverlayLayers)
+            local overlayCallback = hasOverlay and self._drawOverlay or nil
             assert
                 (self._renderer)
                 :renderFrame(self._ambientLight, self._shaderTime, true, self._materialRevision, layerEffects, overlayCallback)
@@ -558,7 +557,7 @@ function GameMap:preparePathTransitionQuery(actor, start, goal)
         if not other:getCollisionEnabled() then
             if Actor.HasBlueprintEvent(other, "onOverlap") then
                 blockers[#blockers + 1] = other
-            elseif other:getInstancedSpriteComponent() ~= nil and Actor.HasBlueprintEvent(other, "onInstanceOverlap") then
+            elseif Actor.HasBlueprintEvent(other, "onInstanceOverlap") then
                 instanceBlockers[#instanceBlockers + 1] = other
             end
         end
