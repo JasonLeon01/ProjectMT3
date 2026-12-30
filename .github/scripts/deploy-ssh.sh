@@ -15,9 +15,14 @@ printf '%s\n' "$SSH_KNOWN_HOSTS" > "$keys/known_hosts"
 unset SSH_KEY SSH_KNOWN_HOSTS
 ssh-keygen -y -P '' -f "$keys/key" >/dev/null
 
+# Both single commands and parallel upload workers use the same SSH policy.
+ssh_command=(
+    ssh -T -F /dev/null -i "$keys/key" -o IdentitiesOnly=yes -o BatchMode=yes
+    -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts"
+    -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=20
+    -o ServerAliveInterval=30 -o ServerAliveCountMax=4 "$SSH_TARGET"
+)
+
 deploy_ssh() {
-    ssh -T -F /dev/null -i "$keys/key" -o IdentitiesOnly=yes -o BatchMode=yes \
-        -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
-        -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=20 \
-        -o ServerAliveInterval=30 -o ServerAliveCountMax=4 "$SSH_TARGET" "$@"
+    "${ssh_command[@]}" "$@"
 }

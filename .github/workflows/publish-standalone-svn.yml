@@ -31,7 +31,7 @@ jobs:
         !contains(github.event.workflow_run.head_commit.message, 'SVN') &&
         github.event.workflow_run.head_sha == github.sha))
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 360
     environment: SVN
     steps:
       - uses: actions/checkout@v7
@@ -45,12 +45,12 @@ jobs:
           BUILD_RUN: ${{ github.event.workflow_run.id }}
           BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: bash .github/scripts/fetch-standalone.sh
-      - name: Publish ProjectMT3 using the server's SVN synchronizer
+      - name: Upload resumable ZIP parts and publish ProjectMT3 to SVN
         env:
           SSH_TARGET: ${{ secrets.SVN_SSH_TARGET }}
           SSH_KEY: ${{ secrets.SVN_SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SVN_KNOWN_HOSTS }}
         run: |
           source .github/scripts/deploy-ssh.sh
-          tar -cf - -C "$RUNNER_TEMP" ProjectMT3.json ProjectMT3.zip |
-            deploy_ssh "$(cat .github/scripts/apply-standalone.sh)"
+          python3 -u .github/scripts/upload-standalone.py "${ssh_command[@]}"
+          deploy_ssh "$(cat .github/scripts/apply-standalone.sh)" < "$RUNNER_TEMP/ProjectMT3.json"

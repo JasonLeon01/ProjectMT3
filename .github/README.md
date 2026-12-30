@@ -14,6 +14,14 @@
 
 GitHub Actions 通过 SSH 上传原始 ZIP 和构建信息，调用服务器的 `~/update-projectmt3.sh apply`。服务器在 `/etc/svn-artifact-sync/config.json` 中配置仓库地址，使用本机保存的 `robot` 凭据更新 `trunk/ProjectMT3`。GitHub 无需配置 SVN URL、SVN 账号或密码。
 
+### 分片上传与断点续传
+
+发布任务限时 360 分钟。Runner 将 ZIP 按 2 MiB 切分，最多同时用 8 条独立 SSH 连接上传。每片最多尝试 4 次，单次限时 15 分钟。上传期间每 30 秒显示服务器已接收的字节数、百分比、已校验分片数、本次平均速度和预计剩余时间。
+
+上传中断时，在 Actions 中重跑失败的 `Publish Windows Standalone to SVN` 任务即可。Runner 会重新下载原始 ZIP，再校验服务器缓存，只补传缺失或损坏的分片。续传要求原构建仍符合下方发布条件。重新构建生成的 ZIP 若摘要不同，会单独上传。
+
+分片缓存在服务器 `~/svn-artifact-sync/ProjectMT3-uploads/<ZIP 的 SHA-256>/` 下。每片和合并后的整包都通过 SHA-256 校验后才会交给 SVN。确认发布成功后清除分片，失败时保留，下次上传时清理超过 7 天的旧缓存。
+
 ### 自动触发与防回写
 
 - `main` 收到推送时，按最新提交的标题和正文匹配 `SVN`，忽略大小写。命中时跳过自动构建，发布工作流也独立检查同一提交，避免 SVN 回传后再次写回。普通提交仍遵守构建工作流的路径过滤规则。
