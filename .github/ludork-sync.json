@@ -1,12 +1,12 @@
 {
   "engine": {
-    "upstreamSha": "64c09095edf0b4805b9dbea9be51f1ee3aff8394"
+    "upstreamSha": "8d61780a14da8a2ded459c7d0a4c8f8452848288"
   },
   "application": {
     "upstreamSha": "a8a1ba563787bd1517e5106315a342cfd500c813"
   },
   "global": {
-    "upstreamSha": "a8a1ba563787bd1517e5106315a342cfd500c813"
+    "upstreamSha": "8d61780a14da8a2ded459c7d0a4c8f8452848288"
   },
   "internal": {
     "upstreamSha": "a8a1ba563787bd1517e5106315a342cfd500c813"
@@ -15,7 +15,7 @@
     "upstreamSha": "a8a1ba563787bd1517e5106315a342cfd500c813"
   },
   "globalStub": {
-    "upstreamSha": "a8a1ba563787bd1517e5106315a342cfd500c813"
+    "upstreamSha": "8d61780a14da8a2ded459c7d0a4c8f8452848288"
   },
   "internalStub": {
     "upstreamSha": "a8a1ba563787bd1517e5106315a342cfd500c813"
