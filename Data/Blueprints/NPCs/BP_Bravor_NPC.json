@@ -73,7 +73,7 @@
           {
             "nodeFunction": "GlobalFunctions.GameMap.GetActorByTag",
             "params": [
-              "Old"
+              "{DN_ELDER}"
             ],
             "pos": [
               7920,
@@ -83,7 +83,7 @@
           {
             "nodeFunction": "GlobalFunctions.GameMap.GetActorByTag",
             "params": [
-              "Thief"
+              "{DN_THIEF}"
             ],
             "pos": [
               10080,
@@ -483,13 +483,35 @@
               ]
             ],
             "pos": [
-              22320.0,
+              23760.0,
               314.0
             ]
           },
           {
             "nodeFunction": "GlobalFunctions.Scene.SelfRecordAndDestroy",
             "params": [],
+            "pos": [
+              24480.0,
+              314.0
+            ]
+          },
+          {
+            "nodeFunction": "GlobalFunctions.Scene.RetireShop",
+            "params": [
+              "MT3_017.json",
+              "{DN_ELDER}"
+            ],
+            "pos": [
+              22320.0,
+              314.0
+            ]
+          },
+          {
+            "nodeFunction": "GlobalFunctions.Scene.RetireShop",
+            "params": [
+              "MT3_009.json",
+              "{DN_THIEF}"
+            ],
             "pos": [
               23040.0,
               314.0
@@ -709,6 +731,20 @@
           },
           {
             "left": 29,
+            "right": 38,
+            "leftOutPin": 0,
+            "rightInPin": 0,
+            "linkType": "Exec"
+          },
+          {
+            "left": 38,
+            "right": 39,
+            "leftOutPin": 0,
+            "rightInPin": 0,
+            "linkType": "Exec"
+          },
+          {
+            "left": 39,
             "right": 36,
             "leftOutPin": 0,
             "rightInPin": 0,
@@ -1029,13 +1065,13 @@
       "    end",
       "    function flow.read_GetActorByTag_2(cache, self, other)",
       "        if cache.GetActorByTag_2 == nil then",
-      "            cache.GetActorByTag_2 = table.pack(GameMap.GetActorByTag(\"Old\"))",
+      "            cache.GetActorByTag_2 = table.pack(GameMap.GetActorByTag(\"{DN_ELDER}\"))",
       "        end",
       "        return cache.GetActorByTag_2",
       "    end",
       "    function flow.read_GetActorByTag_3(cache, self, other)",
       "        if cache.GetActorByTag_3 == nil then",
-      "            cache.GetActorByTag_3 = table.pack(GameMap.GetActorByTag(\"Thief\"))",
+      "            cache.GetActorByTag_3 = table.pack(GameMap.GetActorByTag(\"{DN_THIEF}\"))",
       "        end",
       "        return cache.GetActorByTag_3",
       "    end",
@@ -1425,7 +1461,7 @@
       "        local result = cache.ShowMessage_29",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_AddPlayerByClass_36(cache, self, other)",
+      "                flow.run_RetireShop_38(cache, self, other)",
       "            end",
       "        end)",
       "    end",
@@ -1510,6 +1546,26 @@
       "        end",
       "        local result = cache.SelfRecordAndDestroy_37",
       "        return table.unpack(result, 1, result.n)",
+      "    end",
+      "    function flow.run_RetireShop_38(cache, self, other)",
+      "        if not Runtime.Step() then",
+      "            return",
+      "        end",
+      "        if cache.RetireShop_38 == nil then",
+      "            cache.RetireShop_38 = table.pack(Scene.RetireShop(\"MT3_017.json\", \"{DN_ELDER}\"))",
+      "        end",
+      "        local result = cache.RetireShop_38",
+      "        return flow.run_RetireShop_39(cache, self, other)",
+      "    end",
+      "    function flow.run_RetireShop_39(cache, self, other)",
+      "        if not Runtime.Step() then",
+      "            return",
+      "        end",
+      "        if cache.RetireShop_39 == nil then",
+      "            cache.RetireShop_39 = table.pack(Scene.RetireShop(\"MT3_009.json\", \"{DN_THIEF}\"))",
+      "        end",
+      "        local result = cache.RetireShop_39",
+      "        return flow.run_AddPlayerByClass_36(cache, self, other)",
       "    end",
       "    function BP_Bravor_NPC:onCollision(other)",
       "        return flow.run_ShowMessage_4({}, self, other)",

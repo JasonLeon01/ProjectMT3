@@ -715,7 +715,7 @@
         ]
       },
       {
-        "tag": "Old",
+        "tag": "{DN_ELDER}",
         "bp": "Data.Blueprints.NPCs.BP_NPC_092",
         "position": [
           4,
@@ -723,7 +723,7 @@
         ]
       },
       {
-        "tag": "Thief",
+        "tag": "{DN_THIEF}",
         "bp": "Data.Blueprints.NPCs.BP_NPC_062",
         "position": [
           6,
@@ -825,12 +825,12 @@
         ]
       }
     },
-    "Old": {
+    "{DN_ELDER}": {
       "conditionVariable": "floor25Phase",
       "conditionValue": 2,
       "conditionOperator": "\u003E="
     },
-    "Thief": {
+    "{DN_THIEF}": {
       "conditionVariable": "floor25Phase",
       "conditionValue": 2,
       "conditionOperator": "\u003E="

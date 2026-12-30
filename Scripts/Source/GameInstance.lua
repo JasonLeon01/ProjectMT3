@@ -124,6 +124,12 @@ function GameInstance:restoreFromData(data)
     self._shops = state.shops
     self._triggeredTutorials = state.triggeredTutorials
     self:setScreenshot(state.screenshot)
+    -- Saves made after the reunion in earlier builds will not replay its Blueprint.
+    local phase = self._variables.floor25Phase
+    if Class.isInstance(phase, "number") and phase >= 2 then
+        self:retireShop("MT3_017.json", "{DN_ELDER}")
+        self:retireShop("MT3_009.json", "{DN_THIEF}")
+    end
 end
 
 function GameInstance:getCurrentMapPath()
@@ -363,13 +369,28 @@ function GameInstance:recordShop(mapPath, mapTag)
     return changed
 end
 
-function GameInstance:removeShop(mapPath, mapTag)
-    local playerKey = self._playerKeys[1]
+---@param self      Source.GameInstance.GameInstance
+---@param playerKey string
+---@param mapPath   string
+---@param mapTag    string
+local function removeShopForPlayer(self, playerKey, mapPath, mapTag)
     local changed = GameInstanceShops.Remove(self._shops[playerKey] or {}, mapPath, mapTag)
     if changed then
         Engine.publish(EventKey.ShopRecordsChanged, { instance = self, playerKey = playerKey })
     end
     return changed
+end
+
+function GameInstance:removeShop(mapPath, mapTag)
+    local playerKey = self._playerKeys[1]
+    return playerKey ~= nil and removeShopForPlayer(self, playerKey, mapPath, mapTag)
+end
+
+function GameInstance:retireShop(mapPath, mapTag)
+    self:recordDestroyedActorTag(mapPath, mapTag)
+    for _, playerKey in ipairs(self._playerKeys) do
+        removeShopForPlayer(self, playerKey, mapPath, mapTag)
+    end
 end
 
 ---@param actor            Engine.Actor

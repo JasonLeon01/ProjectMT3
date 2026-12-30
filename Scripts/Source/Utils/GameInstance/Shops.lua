@@ -2,15 +2,24 @@ local MapPath = require("Global.Utils.MapPath")
 
 local Shops = {}
 
+-- Version 1 saves identify each shop by its original map and placement tag.
+local renamedTags = {
+    ["MT3_009.json"] = { Actors_BP_NPC_062_default_4_0 = "{DN_THIEF}" },
+    ["MT3_017.json"] = { Actors_BP_NPC_092_default_7_1 = "{DN_ELDER}" },
+    ["MT3_025.json"] = { Old = "{DN_ELDER}", Thief = "{DN_THIEF}" },
+}
+
 ---@param mapPath string
 ---@param mapTag  string
+---@return string
 ---@return string
 local function normaliseKey(mapPath, mapTag)
     assert(Class.isInstance(mapPath, "string") and bool(mapPath), "Shop map path must be a non-empty string")
     assert(Class.isInstance(mapTag, "string") and bool(mapTag), "Shop map tag must be a non-empty string")
     local result = MapPath.Normalise(mapPath)
     assert(bool(result), "Shop map path must be a non-empty map path")
-    return result
+    local aliases = renamedTags[result]
+    return result, aliases and aliases[mapTag] or mapTag
 end
 
 ---@param shops   Source.GameInstance.ShopRecord[]
@@ -51,7 +60,7 @@ local function requireArrayLength(value, name)
 end
 
 function Shops.Append(shops, mapPath, mapTag)
-    mapPath = normaliseKey(mapPath, mapTag)
+    mapPath, mapTag = normaliseKey(mapPath, mapTag)
     if findRecord(shops, mapPath, mapTag) ~= nil then
         return false
     end
@@ -60,7 +69,7 @@ function Shops.Append(shops, mapPath, mapTag)
 end
 
 function Shops.Remove(shops, mapPath, mapTag)
-    mapPath = normaliseKey(mapPath, mapTag)
+    mapPath, mapTag = normaliseKey(mapPath, mapTag)
     local index = findRecord(shops, mapPath, mapTag)
     if index == nil then
         return false

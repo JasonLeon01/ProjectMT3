@@ -43,7 +43,7 @@
       "module": "Source.Windows.WindowSaveLoad.Slot",
       "field": "Controller.MAX_SAVE_SLOTS"
     },
-    "value": null
+    "value": 200
   },
   "tutorialShrinkDuration": {
     "type": "float",

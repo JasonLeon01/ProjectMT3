@@ -153,7 +153,7 @@
           {
             "nodeFunction": "GlobalFunctions.Scene.ShowTutorial",
             "params": [
-              "TM_08"
+              "TM_07"
             ],
             "pos": [
               5040,
@@ -438,7 +438,7 @@
       "            return",
       "        end",
       "        if cache.ShowTutorial_10 == nil then",
-      "            cache.ShowTutorial_10 = table.pack(Scene.ShowTutorial(\"TM_08\"))",
+      "            cache.ShowTutorial_10 = table.pack(Scene.ShowTutorial(\"TM_07\"))",
       "        end",
       "        local result = cache.ShowTutorial_10",
       "        return Runtime.Watch(result[1], function(state)",

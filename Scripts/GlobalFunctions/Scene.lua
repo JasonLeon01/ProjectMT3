@@ -372,6 +372,10 @@ function Scene.OpenPlayerName()
     return loadContext().RequireSceneMap():openPlayerName()
 end
 
+function Scene.RetireShop(mapPath, mapTag)
+    loadContext().RequireGameInstance():retireShop(mapPath, mapTag)
+end
+
 function Scene.OpenShop(items, canSell, actor)
     items = copy(items or {})
     if canSell == nil then

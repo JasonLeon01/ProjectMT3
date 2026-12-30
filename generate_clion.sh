@@ -20,7 +20,7 @@ CMAKE_EXE=
 NINJA_EXE=
 use_tools_dir() {
     candidate_tools_dir=$1
-    if [ -x "$candidate_tools_dir/Toolchain/ludork-build" ]; then
+    if [ -x "$candidate_tools_dir/Toolchain/ludork-toolchain" ]; then
         TOOLCHAIN_DIRECTORY="$candidate_tools_dir/Toolchain"
     fi
 }
@@ -92,7 +92,7 @@ if [ -z "$NINJA_EXE" ]; then
     exit 1
 fi
 
-"$TOOLCHAIN_DIRECTORY/ludork-build" ide-config clion "$PROJECT_DIR" \
+"$TOOLCHAIN_DIRECTORY/ludork-toolchain" build ide-config clion "$PROJECT_DIR" \
     --platform macos \
     --toolchain-directory "$TOOLCHAIN_DIRECTORY"
 

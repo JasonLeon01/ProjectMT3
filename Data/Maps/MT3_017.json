@@ -906,7 +906,7 @@
       },
       {
         "bp": "Data.Blueprints.NPCs.BP_NPC_092",
-        "tag": "Actors_BP_NPC_092_default_7_1",
+        "tag": "{DN_ELDER}",
         "position": [
           7,
           1
@@ -941,6 +941,14 @@
         "tag": "Actors_BP_Fire_Left_default_3_0",
         "position": [
           3,
+          0
+        ]
+      },
+      {
+        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
+        "tag": "Actors_BP_Fire_Right_default_6_0",
+        "position": [
+          6,
           0
         ]
       }
@@ -1329,14 +1337,6 @@
           3,
           0
         ]
-      },
-      {
-        "bp": "Data.Blueprints.Actors.BP_Fire_Right",
-        "tag": "Actors_BP_Fire_Right_default_6_0",
-        "position": [
-          6,
-          0
-        ]
       }
     ],
     "hide": [
@@ -1379,6 +1379,11 @@
   },
   "panorama": "",
   "BPClassVarChanged": {
+    "MT3_017.BP_NPC_09_default_7_1": {
+      "conditionVariable": "floor25Phase",
+      "conditionOperator": "\u003C",
+      "conditionValue": 2
+    },
     "Actors_BP_HideFloor_default_7_1": {
       "conditionVariable": "floor25Phase",
       "conditionOperator": "\u003E=",

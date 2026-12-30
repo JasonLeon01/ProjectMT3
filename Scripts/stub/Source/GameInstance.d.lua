@@ -416,6 +416,11 @@ function GameInstance:recordShop(mapPath, mapTag) end
 ---@return boolean removed False when the pair does not exist.
 function GameInstance:removeShop(mapPath, mapTag) end
 
+---@brief Persist the removal of a shop placement and forget that location for all party members.
+---@param mapPath string
+---@param mapTag  string
+function GameInstance:retireShop(mapPath, mapTag) end
+
 ---@brief Check whether an item or equip has been obtained before.
 ---
 --- - @param itemID The item ID.

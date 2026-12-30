@@ -240,6 +240,11 @@ function Scene.RecordAndDestroyActor(actor) end
 ---@brief Record the blueprint owner as destroyed for persistence and destroy it on the current map scene.
 function Scene.SelfRecordAndDestroy() end
 
+---@brief Retire a shop on another map and remove its shortcut for every player.
+---@param mapPath string Map path relative to Data/Maps/.
+---@param mapTag  string Raw map-placement tag, including braces for a locale key.
+function Scene.RetireShop(mapPath, mapTag) end
+
 ---@brief Open the map-bound shop.
 ---
 --- - @param items Item IDs available for purchase.

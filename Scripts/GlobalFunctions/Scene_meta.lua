@@ -636,6 +636,12 @@ local _METADATA = {
             Latent = true,
             LatentStates = { "Closed", Closed = { true } }
         },
+        RetireShop = {
+            type = "function",
+            parameters = { "mapPath", "mapTag", mapPath = "string", mapTag = "string" },
+            ["return"] = {},
+            ExecSplit = { "default", default = "nil" },
+        },
         OpenShop = {
             type = "function",
             parameters = {

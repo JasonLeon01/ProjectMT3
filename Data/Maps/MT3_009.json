@@ -898,7 +898,7 @@
     "floor": [
       {
         "bp": "Data.Blueprints.NPCs.BP_NPC_062",
-        "tag": "Actors_BP_NPC_062_default_4_0",
+        "tag": "{DN_THIEF}",
         "position": [
           4,
           0
@@ -1451,6 +1451,11 @@
   },
   "panorama": "",
   "BPClassVarChanged": {
+    "MT3_009.BP_NPC_06_default_4_0": {
+      "conditionVariable": "floor25Phase",
+      "conditionOperator": "\u003C",
+      "conditionValue": 2
+    },
     "Doors_ConditionDoors_BP_Door_Condition_default_5_3": {
       "openConditionName": "thief9door",
       "openConditionVal": 2
