@@ -1,0 +1,56 @@
+name: Publish Windows Standalone to SVN
+
+on:
+  # lcloud rejects an artifact until its entire build workflow has succeeded.
+  workflow_run:
+    workflows: [Build Windows Standalone]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: publish-standalone-svn
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # A workflow with all jobs skipped can still conclude successfully.
+    # Check the triggering build's commit, not the workflow_run checkout.
+    if: >-
+      github.repository == 'JasonLeon01/ProjectMT3' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_commit.message != '' &&
+        !contains(github.event.workflow_run.head_commit.message, 'SVN') &&
+        github.event.workflow_run.head_sha == github.sha))
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment: SVN
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify the build and download the original artifact ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ github.event.workflow_run.id }}
+          BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: bash .github/scripts/fetch-standalone.sh
+      - name: Publish ProjectMT3 using the server's SVN synchronizer
+        env:
+          SSH_TARGET: ${{ secrets.SVN_SSH_TARGET }}
+          SSH_KEY: ${{ secrets.SVN_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SVN_KNOWN_HOSTS }}
+        run: |
+          source .github/scripts/deploy-ssh.sh
+          tar -cf - -C "$RUNNER_TEMP" ProjectMT3.json ProjectMT3.zip |
+            deploy_ssh "$(cat .github/scripts/apply-standalone.sh)"

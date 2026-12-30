@@ -1,6 +1,8 @@
 #include <GameMapRenderer.hpp>
 #include "GameMapRenderer/GameMapRendererImpl.hpp"
 
+#include <Gameplay/ActorRenderCapabilities.hpp>
+
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -49,6 +51,15 @@ void GameMapRenderer::drawActor(sf::RenderTarget& target,
                                 const std::shared_ptr<Actor>& actor, int alpha,
                                 float time) {
     impl_->drawActor(target, states, actor, alpha, time);
+}
+void GameMapRenderer::drawActorOverlay(Actor& actor) {
+    const auto& overlay = actor.renderCapabilities().overlay;
+    const auto& camera = impl_->camera;
+    if (overlay && camera) {
+        if (const auto target = camera->getRenderTexture()) {
+            overlay->draw(actor, *target, camera->getRenderStates());
+        }
+    }
 }
 void GameMapRenderer::setActorEffectHidden(const std::shared_ptr<Actor>& actor,
                                            bool hidden) {

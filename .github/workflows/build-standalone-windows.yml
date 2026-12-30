@@ -25,6 +25,8 @@ concurrency:
 jobs:
   check:
     name: Select package inputs
+    # SVN bridge commits already exist on the destination.
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'SVN')
     uses: ./.github/workflows/package-inputs.yml
     with:
       platform: windows-x64

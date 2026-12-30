@@ -1023,6 +1023,9 @@ function GameMapRenderer:drawContent(target, states, applyPlayerCover, shaderTim
 ---@param shaderTime number
 ---@return nil
 function GameMapRenderer:drawActor(target, states, actor, actorAlpha, shaderTime) end
+---@param actor Engine.Actor
+---@return nil
+function GameMapRenderer:drawActorOverlay(actor) end
 ---@param actor  Engine.Actor | nil
 ---@param hidden boolean
 ---@return nil
@@ -1859,7 +1862,7 @@ GlobalCore.PanoramaController = PanoramaController
 ---@class GlobalCore.PreviewSprite
 ---@field layer               string
 ---@field texture             sf.Texture | nil
----@field instancedSpriteComp Engine.InstancedSpriteComponent | nil
+---@field instancedSpriteComp Engine.Component | nil
 ---@field rect                sf.IntRect
 ---@field position            sf.Vector2f
 ---@field mapPosition         sf.Vector2i

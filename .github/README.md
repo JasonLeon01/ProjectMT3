@@ -1,6 +1,25 @@
-# ProjectMT3 服务端构建与部署
+# ProjectMT3 构建与部署
 
-`Package Game` 在推送 `vX.Y.Z`、`X.Y.Z` 标签或手动运行时调用 `Package Server`。也可以从 Actions 单独手动运行 `Package Server`，选择 `main` 或版本标签。**上述入口只要构建并上传了服务端包，就会立即部署该版本**，无需等待客户端构建。单个平台打包、Windows Standalone 和普通分支推送不会触发部署。
+`Package Game` 在推送 `vX.Y.Z`、`X.Y.Z` 标签或手动运行时调用 `Package Server`。也可以从 Actions 单独手动运行 `Package Server`，选择 `main` 或版本标签。**上述入口只要构建并上传了服务端包，就会立即部署该版本**，无需等待客户端构建。单个平台打包、Windows Standalone 和普通分支推送不会部署游戏服务端。
+
+## Windows Standalone 自动同步到 SVN
+
+在 [Settings → Environments](https://github.com/JasonLeon01/ProjectMT3/settings/environments) 新建 `SVN` 环境。将部署分支限制为 `main`，在 **Environment secrets** 中添加以下三项。游戏服务端继续使用独立的 `WebGL` 环境。
+
+| Secret | 填写内容 |
+| --- | --- |
+| `SVN_SSH_TARGET` | `ludork@公网域名或IP`，SSH 端口 22。用 `ssh -G lcloud` 查看实际的 `user` 和 `hostname`。不要填本机别名、`svn://` 地址或路径。 |
+| `SVN_SSH_KEY` | 该账号可用的无口令部署私钥，保留首尾行和换行。对应公钥需要已获服务器授权。 |
+| `SVN_KNOWN_HOSTS` | 与上述主机匹配、已核实的 SSH 主机公钥整行，例如 `svn.example.com ssh-ed25519 AAAA…`。可用 `ssh-keygen -F 主机名` 查看本机已信任的记录。 |
+
+GitHub Actions 通过 SSH 上传原始 ZIP 和构建信息，调用服务器的 `~/update-projectmt3.sh apply`。服务器在 `/etc/svn-artifact-sync/config.json` 中配置仓库地址，使用本机保存的 `robot` 凭据更新 `trunk/ProjectMT3`。GitHub 无需配置 SVN URL、SVN 账号或密码。
+
+### 自动触发与防回写
+
+- `main` 收到推送时，按最新提交的标题和正文匹配 `SVN`，忽略大小写。命中时跳过自动构建，发布工作流也独立检查同一提交，避免 SVN 回传后再次写回。普通提交仍遵守构建工作流的路径过滤规则。
+- `Build Windows Standalone` 成功结束后，`Publish Windows Standalone to SVN` 只接受当前 `main` 最近一次构建。Runner 校验运行编号、重试次数和产物 SHA-256，服务器再次核验并返回 SVN 版本号。已发布的相同产物不会重复提交。
+- 在 Actions 手动运行 `Build Windows Standalone` 可以为含 `SVN` 的提交生成产物，仍会跳过自动发布。只有明确手动运行 `Publish Windows Standalone to SVN` 才能发布此类产物。若分支已前进或产物过期，请先重新构建。
+- **发布会替换目录内容，删除构建包中不存在的文件，并排除根目录的 `EditorCache`。** 有待合入 `main` 的 PR 时会停止。当前服务器未配置 SVN 回传进度检查，直接在 SVN 修改的内容需先回传合入 GitHub，避免被覆盖。可用 `ssh lcloud '~/update-projectmt3.sh check'` 做不提交的预检。
 
 ## 客户端构建工具
 

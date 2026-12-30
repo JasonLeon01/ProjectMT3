@@ -48,6 +48,8 @@ public:
                    const std::shared_ptr<Actor>& actor, int actorAlpha,
                    float shaderTime);
     BIND_METHOD(metadata = false)
+    void drawActorOverlay(Actor& actor);
+    BIND_METHOD(metadata = false)
     void setActorEffectHidden(const std::shared_ptr<Actor>& actor, bool hidden);
     BIND_METHOD(metadata = false)
     void resetTransparentTiles();
