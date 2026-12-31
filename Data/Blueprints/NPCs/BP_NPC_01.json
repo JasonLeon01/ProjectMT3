@@ -32,11 +32,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_NPC01_1}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_1.wav",
+              null,
+              64.0
             ],
             "pos": [
               0.0,
@@ -44,11 +46,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_NPC01_2}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_2.wav",
+              null,
+              64.0
             ],
             "pos": [
               720.0,
@@ -56,11 +60,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_NPC01_3}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_3.wav",
+              null,
+              64.0
             ],
             "pos": [
               1440.0,
@@ -68,11 +74,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_NPC01_4}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_4.wav",
+              null,
+              64.0
             ],
             "pos": [
               2160.0,
@@ -103,28 +111,28 @@
             "left": 0,
             "right": 1,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 2,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 3,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 4,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
@@ -207,6 +215,12 @@
       "local Runtime, metadata = ...",
       "local Scene = require(\"GlobalFunctions.Scene\")",
       "",
+      "local constants = {}",
+      "constants.onOverlap_ShowVoiceMessage_1_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onOverlap_ShowVoiceMessage_2_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onOverlap_ShowVoiceMessage_3_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onOverlap_ShowVoiceMessage_4_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "",
       "local BP_NPC_01 = {",
       "    animatable = false,",
       "    collisionEnabled = false,",
@@ -222,22 +236,22 @@
       "    if not Runtime.Step() then",
       "        return",
       "    end",
-      "    Runtime.Watch(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_1}\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)), function(state)",
+      "    Runtime.Watch(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_1}\", \"/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_1.wav\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onOverlap_ShowVoiceMessage_1_4), function(state)",
       "        if state == true then",
       "            if not Runtime.Step() then",
       "                return",
       "            end",
-      "            Runtime.Watch(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_2}\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)), function(state)",
+      "            Runtime.Watch(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_2}\", \"/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_2.wav\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onOverlap_ShowVoiceMessage_2_4), function(state)",
       "                if state == true then",
       "                    if not Runtime.Step() then",
       "                        return",
       "                    end",
-      "                    Runtime.Watch(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_3}\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)), function(state)",
+      "                    Runtime.Watch(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_3}\", \"/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_3.wav\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onOverlap_ShowVoiceMessage_3_4), function(state)",
       "                        if state == true then",
       "                            if not Runtime.Step() then",
       "                                return",
       "                            end",
-      "                            Runtime.Watch(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_4}\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)), function(state)",
+      "                            Runtime.Watch(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_NPC01_4}\", \"/Game/Assets/Voices/NPCs/BP_NPC_01/DC_NPC01_4.wav\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onOverlap_ShowVoiceMessage_4_4), function(state)",
       "                                if state == true then",
       "                                    if not Runtime.Step() then",
       "                                        return",

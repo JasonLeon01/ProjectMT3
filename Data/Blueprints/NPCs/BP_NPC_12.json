@@ -24,11 +24,13 @@
       "onOverlap": {
         "nodes": [
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_NPC12_1}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_12/DC_NPC12_1.wav",
+              null,
+              64.0
             ],
             "pos": [
               0.0,
@@ -36,11 +38,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_NETHER_MAGE}",
               "{DC_NPC12_2}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_12/DC_NPC12_2.wav",
+              null,
+              64.0
             ],
             "pos": [
               720.0,
@@ -48,11 +52,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_NPC12_3}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_12/DC_NPC12_3.wav",
+              null,
+              64.0
             ],
             "pos": [
               1440.0,
@@ -112,21 +118,21 @@
             "left": 4,
             "right": 0,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 4,
             "right": 2,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 5,
             "right": 1,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           }
         ]
@@ -176,6 +182,11 @@
       "local Player = require(\"GlobalFunctions.Player\")",
       "local Scene = require(\"GlobalFunctions.Scene\")",
       "",
+      "local constants = {}",
+      "constants.onOverlap_ShowVoiceMessage_0_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onOverlap_ShowVoiceMessage_1_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onOverlap_ShowVoiceMessage_2_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "",
       "local BP_NPC_12 = {",
       "    animatable = false,",
       "    collisionEnabled = false,",
@@ -188,45 +199,45 @@
       "",
       "do",
       "    local flow = {}",
-      "    function flow.run_ShowMessage_0(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_0(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_0 == nil then",
+      "        if cache.ShowVoiceMessage_0 == nil then",
       "            flow.read_GetPlayer_4(cache, self, other)",
-      "            cache.ShowMessage_0 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_NPC12_1}\", Runtime.Input(cache.GetPlayer_4[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_0 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_NPC12_1}\", \"/Game/Assets/Voices/NPCs/BP_NPC_12/DC_NPC12_1.wav\", Runtime.Input(cache.GetPlayer_4[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onOverlap_ShowVoiceMessage_0_4))",
       "        end",
-      "        local result = cache.ShowMessage_0",
+      "        local result = cache.ShowVoiceMessage_0",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_1(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_1(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_1(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_1(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_1 == nil then",
+      "        if cache.ShowVoiceMessage_1 == nil then",
       "            flow.read_GetActorByTag_5(cache, self, other)",
-      "            cache.ShowMessage_1 = table.pack(Scene.ShowMessage(\"{DN_NETHER_MAGE}\", \"{DC_NPC12_2}\", Runtime.Input(cache.GetActorByTag_5[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_1 = table.pack(Scene.ShowVoiceMessage(\"{DN_NETHER_MAGE}\", \"{DC_NPC12_2}\", \"/Game/Assets/Voices/NPCs/BP_NPC_12/DC_NPC12_2.wav\", Runtime.Input(cache.GetActorByTag_5[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onOverlap_ShowVoiceMessage_1_4))",
       "        end",
-      "        local result = cache.ShowMessage_1",
+      "        local result = cache.ShowVoiceMessage_1",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_2(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_2(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_2(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_2(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_2 == nil then",
+      "        if cache.ShowVoiceMessage_2 == nil then",
       "            flow.read_GetPlayer_4(cache, self, other)",
-      "            cache.ShowMessage_2 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_NPC12_3}\", Runtime.Input(cache.GetPlayer_4[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_2 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_NPC12_3}\", \"/Game/Assets/Voices/NPCs/BP_NPC_12/DC_NPC12_3.wav\", Runtime.Input(cache.GetPlayer_4[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onOverlap_ShowVoiceMessage_2_4))",
       "        end",
-      "        local result = cache.ShowMessage_2",
+      "        local result = cache.ShowVoiceMessage_2",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
       "                flow.run_SelfRecordAndDestroy_3(cache, self, other)",
@@ -256,7 +267,7 @@
       "        return cache.GetActorByTag_5",
       "    end",
       "    function BP_NPC_12:onOverlap(other)",
-      "        return flow.run_ShowMessage_0({}, self, other)",
+      "        return flow.run_ShowVoiceMessage_0({}, self, other)",
       "    end",
       "end",
       "",

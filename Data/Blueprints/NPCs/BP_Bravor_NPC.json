@@ -91,11 +91,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_1}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_1.wav",
+              null,
+              64.0
             ],
             "pos": [
               0.0,
@@ -103,11 +105,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_2}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_2.wav",
+              null,
+              64.0
             ],
             "pos": [
               720.0,
@@ -115,11 +119,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_P_25_3}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_3.wav",
+              null,
+              64.0
             ],
             "pos": [
               1440.0,
@@ -127,11 +133,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_4}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_4.wav",
+              null,
+              64.0
             ],
             "pos": [
               2160.0,
@@ -139,11 +147,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_P_25_5}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_5.wav",
+              null,
+              64.0
             ],
             "pos": [
               2880.0,
@@ -151,11 +161,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_6}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_6.wav",
+              null,
+              64.0
             ],
             "pos": [
               3600.0,
@@ -163,11 +175,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_P_25_7}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_7.wav",
+              null,
+              64.0
             ],
             "pos": [
               4320.0,
@@ -175,11 +189,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_ELDER}",
               "{DC_O_25_8}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_8.wav",
+              null,
+              64.0
             ],
             "pos": [
               8640.0,
@@ -187,11 +203,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_9}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_9.wav",
+              null,
+              64.0
             ],
             "pos": [
               9360.0,
@@ -199,11 +217,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_ELDER}",
               "{DC_O_25_10}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_10.wav",
+              null,
+              64.0
             ],
             "pos": [
               10080.0,
@@ -211,11 +231,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_THIEF}",
               "{DC_T_25_11}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_11.wav",
+              null,
+              64.0
             ],
             "pos": [
               10800.0,
@@ -223,11 +245,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_THIEF}",
               "{DC_T_25_12}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_12.wav",
+              null,
+              64.0
             ],
             "pos": [
               11520.0,
@@ -235,11 +259,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_ELDER}",
               "{DC_O_25_13}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_13.wav",
+              null,
+              64.0
             ],
             "pos": [
               12240.0,
@@ -247,11 +273,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_P_25_14}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_14.wav",
+              null,
+              64.0
             ],
             "pos": [
               12960.0,
@@ -259,11 +287,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_15}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_15.wav",
+              null,
+              64.0
             ],
             "pos": [
               13680.0,
@@ -271,11 +301,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_P_25_16}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_16.wav",
+              null,
+              64.0
             ],
             "pos": [
               14400.0,
@@ -283,11 +315,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_ELDER}",
               "{DC_O_25_17}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_17.wav",
+              null,
+              64.0
             ],
             "pos": [
               15120.0,
@@ -295,11 +329,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_P_25_18}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_18.wav",
+              null,
+              64.0
             ],
             "pos": [
               15840.0,
@@ -307,11 +343,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_THIEF}",
               "{DC_T_25_19}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_19.wav",
+              null,
+              64.0
             ],
             "pos": [
               16560.0,
@@ -319,11 +357,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_20}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_20.wav",
+              null,
+              64.0
             ],
             "pos": [
               17280.0,
@@ -331,11 +371,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_ELDER}",
               "{DC_O_25_21}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_21.wav",
+              null,
+              64.0
             ],
             "pos": [
               18000.0,
@@ -343,11 +385,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_THIEF}",
               "{DC_T_25_22}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_22.wav",
+              null,
+              64.0
             ],
             "pos": [
               18720.0,
@@ -355,11 +399,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_ELDER}",
               "{DC_O_25_23}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_23.wav",
+              null,
+              64.0
             ],
             "pos": [
               19440.0,
@@ -367,11 +413,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_ELDER}",
               "{DC_O_25_24}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_24.wav",
+              null,
+              64.0
             ],
             "pos": [
               20160.0,
@@ -379,11 +427,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{BRAVOR}",
               "{DC_B_25_25}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_25.wav",
+              null,
+              64.0
             ],
             "pos": [
               20880.0,
@@ -391,11 +441,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_P_25_26}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_26.wav",
+              null,
+              64.0
             ],
             "pos": [
               21600.0,
@@ -761,182 +813,182 @@
             "left": 0,
             "right": 4,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 5,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 1,
             "right": 6,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 7,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 1,
             "right": 8,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 9,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 1,
             "right": 10,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 2,
             "right": 11,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 12,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 2,
             "right": 13,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 3,
             "right": 14,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 3,
             "right": 15,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 2,
             "right": 16,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 1,
             "right": 17,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 18,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 1,
             "right": 19,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 2,
             "right": 20,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 1,
             "right": 21,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 3,
             "right": 22,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 23,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 2,
             "right": 24,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 3,
             "right": 25,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 2,
             "right": 26,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 2,
             "right": 27,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 0,
             "right": 28,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
             "left": 1,
             "right": 29,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
@@ -1015,6 +1067,32 @@
       "local Video = require(\"GlobalFunctions.Video\")",
       "",
       "local constants = {}",
+      "constants.onCollision_ShowVoiceMessage_4_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_5_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_6_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_7_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_8_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_9_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_10_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_11_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_12_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_13_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_14_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_15_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_16_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_17_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_18_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_19_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_20_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_21_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_22_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_23_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_24_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_25_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_26_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_27_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_28_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_29_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
       "constants.onCollision_SetAttr_30_2 = Runtime.Literal(0, \"any\", \"GlobalFunctions.Utils\")",
       "constants.onCollision_ScreenShake_31_0 = Runtime.Literal(32.0, \"float\", \"GlobalFunctions.ScreenEffects\")",
       "constants.onCollision_ScreenShake_31_1 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.ScreenEffects\")",
@@ -1075,390 +1153,390 @@
       "        end",
       "        return cache.GetActorByTag_3",
       "    end",
-      "    function flow.run_ShowMessage_4(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_4(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_4 == nil then",
+      "        if cache.ShowVoiceMessage_4 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_4 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_1}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_4 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_1}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_1.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_4_4))",
       "        end",
-      "        local result = cache.ShowMessage_4",
+      "        local result = cache.ShowVoiceMessage_4",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_5(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_5(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_5(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_5(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_5 == nil then",
+      "        if cache.ShowVoiceMessage_5 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_5 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_2}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_5 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_2}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_2.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_5_4))",
       "        end",
-      "        local result = cache.ShowMessage_5",
+      "        local result = cache.ShowVoiceMessage_5",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_6(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_6(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_6(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_6(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_6 == nil then",
+      "        if cache.ShowVoiceMessage_6 == nil then",
       "            flow.read_GetPlayer_1(cache, self, other)",
-      "            cache.ShowMessage_6 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_P_25_3}\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_6 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_P_25_3}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_3.wav\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_6_4))",
       "        end",
-      "        local result = cache.ShowMessage_6",
+      "        local result = cache.ShowVoiceMessage_6",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_7(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_7(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_7(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_7(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_7 == nil then",
+      "        if cache.ShowVoiceMessage_7 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_7 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_4}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_7 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_4}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_4.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_7_4))",
       "        end",
-      "        local result = cache.ShowMessage_7",
+      "        local result = cache.ShowVoiceMessage_7",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_8(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_8(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_8(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_8(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_8 == nil then",
+      "        if cache.ShowVoiceMessage_8 == nil then",
       "            flow.read_GetPlayer_1(cache, self, other)",
-      "            cache.ShowMessage_8 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_P_25_5}\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_8 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_P_25_5}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_5.wav\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_8_4))",
       "        end",
-      "        local result = cache.ShowMessage_8",
+      "        local result = cache.ShowVoiceMessage_8",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_9(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_9(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_9(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_9(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_9 == nil then",
+      "        if cache.ShowVoiceMessage_9 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_9 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_6}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_9 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_6}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_6.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_9_4))",
       "        end",
-      "        local result = cache.ShowMessage_9",
+      "        local result = cache.ShowVoiceMessage_9",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_10(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_10(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_10(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_10(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_10 == nil then",
+      "        if cache.ShowVoiceMessage_10 == nil then",
       "            flow.read_GetPlayer_1(cache, self, other)",
-      "            cache.ShowMessage_10 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_P_25_7}\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_10 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_P_25_7}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_7.wav\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_10_4))",
       "        end",
-      "        local result = cache.ShowMessage_10",
+      "        local result = cache.ShowVoiceMessage_10",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
       "                flow.run_SetAttr_30(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_11(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_11(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_11 == nil then",
+      "        if cache.ShowVoiceMessage_11 == nil then",
       "            flow.read_GetActorByTag_2(cache, self, other)",
-      "            cache.ShowMessage_11 = table.pack(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_O_25_8}\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_11 = table.pack(Scene.ShowVoiceMessage(\"{DN_ELDER}\", \"{DC_O_25_8}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_8.wav\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_11_4))",
       "        end",
-      "        local result = cache.ShowMessage_11",
+      "        local result = cache.ShowVoiceMessage_11",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_12(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_12(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_12(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_12(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_12 == nil then",
+      "        if cache.ShowVoiceMessage_12 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_12 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_9}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_12 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_9}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_9.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_12_4))",
       "        end",
-      "        local result = cache.ShowMessage_12",
+      "        local result = cache.ShowVoiceMessage_12",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_13(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_13(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_13(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_13(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_13 == nil then",
+      "        if cache.ShowVoiceMessage_13 == nil then",
       "            flow.read_GetActorByTag_2(cache, self, other)",
-      "            cache.ShowMessage_13 = table.pack(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_O_25_10}\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_13 = table.pack(Scene.ShowVoiceMessage(\"{DN_ELDER}\", \"{DC_O_25_10}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_10.wav\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_13_4))",
       "        end",
-      "        local result = cache.ShowMessage_13",
+      "        local result = cache.ShowVoiceMessage_13",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_14(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_14(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_14(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_14(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_14 == nil then",
+      "        if cache.ShowVoiceMessage_14 == nil then",
       "            flow.read_GetActorByTag_3(cache, self, other)",
-      "            cache.ShowMessage_14 = table.pack(Scene.ShowMessage(\"{DN_THIEF}\", \"{DC_T_25_11}\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_14 = table.pack(Scene.ShowVoiceMessage(\"{DN_THIEF}\", \"{DC_T_25_11}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_11.wav\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_14_4))",
       "        end",
-      "        local result = cache.ShowMessage_14",
+      "        local result = cache.ShowVoiceMessage_14",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_15(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_15(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_15(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_15(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_15 == nil then",
+      "        if cache.ShowVoiceMessage_15 == nil then",
       "            flow.read_GetActorByTag_3(cache, self, other)",
-      "            cache.ShowMessage_15 = table.pack(Scene.ShowMessage(\"{DN_THIEF}\", \"{DC_T_25_12}\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_15 = table.pack(Scene.ShowVoiceMessage(\"{DN_THIEF}\", \"{DC_T_25_12}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_12.wav\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_15_4))",
       "        end",
-      "        local result = cache.ShowMessage_15",
+      "        local result = cache.ShowVoiceMessage_15",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_16(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_16(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_16(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_16(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_16 == nil then",
+      "        if cache.ShowVoiceMessage_16 == nil then",
       "            flow.read_GetActorByTag_2(cache, self, other)",
-      "            cache.ShowMessage_16 = table.pack(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_O_25_13}\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_16 = table.pack(Scene.ShowVoiceMessage(\"{DN_ELDER}\", \"{DC_O_25_13}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_13.wav\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_16_4))",
       "        end",
-      "        local result = cache.ShowMessage_16",
+      "        local result = cache.ShowVoiceMessage_16",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_17(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_17(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_17(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_17(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_17 == nil then",
+      "        if cache.ShowVoiceMessage_17 == nil then",
       "            flow.read_GetPlayer_1(cache, self, other)",
-      "            cache.ShowMessage_17 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_P_25_14}\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_17 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_P_25_14}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_14.wav\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_17_4))",
       "        end",
-      "        local result = cache.ShowMessage_17",
+      "        local result = cache.ShowVoiceMessage_17",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_18(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_18(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_18(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_18(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_18 == nil then",
+      "        if cache.ShowVoiceMessage_18 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_18 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_15}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_18 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_15}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_15.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_18_4))",
       "        end",
-      "        local result = cache.ShowMessage_18",
+      "        local result = cache.ShowVoiceMessage_18",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_19(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_19(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_19(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_19(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_19 == nil then",
+      "        if cache.ShowVoiceMessage_19 == nil then",
       "            flow.read_GetPlayer_1(cache, self, other)",
-      "            cache.ShowMessage_19 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_P_25_16}\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_19 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_P_25_16}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_16.wav\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_19_4))",
       "        end",
-      "        local result = cache.ShowMessage_19",
+      "        local result = cache.ShowVoiceMessage_19",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_20(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_20(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_20(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_20(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_20 == nil then",
+      "        if cache.ShowVoiceMessage_20 == nil then",
       "            flow.read_GetActorByTag_2(cache, self, other)",
-      "            cache.ShowMessage_20 = table.pack(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_O_25_17}\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_20 = table.pack(Scene.ShowVoiceMessage(\"{DN_ELDER}\", \"{DC_O_25_17}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_17.wav\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_20_4))",
       "        end",
-      "        local result = cache.ShowMessage_20",
+      "        local result = cache.ShowVoiceMessage_20",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_21(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_21(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_21(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_21(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_21 == nil then",
+      "        if cache.ShowVoiceMessage_21 == nil then",
       "            flow.read_GetPlayer_1(cache, self, other)",
-      "            cache.ShowMessage_21 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_P_25_18}\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_21 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_P_25_18}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_18.wav\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_21_4))",
       "        end",
-      "        local result = cache.ShowMessage_21",
+      "        local result = cache.ShowVoiceMessage_21",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_22(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_22(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_22(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_22(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_22 == nil then",
+      "        if cache.ShowVoiceMessage_22 == nil then",
       "            flow.read_GetActorByTag_3(cache, self, other)",
-      "            cache.ShowMessage_22 = table.pack(Scene.ShowMessage(\"{DN_THIEF}\", \"{DC_T_25_19}\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_22 = table.pack(Scene.ShowVoiceMessage(\"{DN_THIEF}\", \"{DC_T_25_19}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_19.wav\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_22_4))",
       "        end",
-      "        local result = cache.ShowMessage_22",
+      "        local result = cache.ShowVoiceMessage_22",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_23(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_23(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_23(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_23(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_23 == nil then",
+      "        if cache.ShowVoiceMessage_23 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_23 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_20}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_23 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_20}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_20.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_23_4))",
       "        end",
-      "        local result = cache.ShowMessage_23",
+      "        local result = cache.ShowVoiceMessage_23",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_24(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_24(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_24(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_24(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_24 == nil then",
+      "        if cache.ShowVoiceMessage_24 == nil then",
       "            flow.read_GetActorByTag_2(cache, self, other)",
-      "            cache.ShowMessage_24 = table.pack(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_O_25_21}\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_24 = table.pack(Scene.ShowVoiceMessage(\"{DN_ELDER}\", \"{DC_O_25_21}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_21.wav\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_24_4))",
       "        end",
-      "        local result = cache.ShowMessage_24",
+      "        local result = cache.ShowVoiceMessage_24",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_25(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_25(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_25(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_25(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_25 == nil then",
+      "        if cache.ShowVoiceMessage_25 == nil then",
       "            flow.read_GetActorByTag_3(cache, self, other)",
-      "            cache.ShowMessage_25 = table.pack(Scene.ShowMessage(\"{DN_THIEF}\", \"{DC_T_25_22}\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_25 = table.pack(Scene.ShowVoiceMessage(\"{DN_THIEF}\", \"{DC_T_25_22}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_T_25_22.wav\", Runtime.Input(cache.GetActorByTag_3[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_25_4))",
       "        end",
-      "        local result = cache.ShowMessage_25",
+      "        local result = cache.ShowVoiceMessage_25",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_26(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_26(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_26(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_26(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_26 == nil then",
+      "        if cache.ShowVoiceMessage_26 == nil then",
       "            flow.read_GetActorByTag_2(cache, self, other)",
-      "            cache.ShowMessage_26 = table.pack(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_O_25_23}\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_26 = table.pack(Scene.ShowVoiceMessage(\"{DN_ELDER}\", \"{DC_O_25_23}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_23.wav\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_26_4))",
       "        end",
-      "        local result = cache.ShowMessage_26",
+      "        local result = cache.ShowVoiceMessage_26",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_27(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_27(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_27(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_27(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_27 == nil then",
+      "        if cache.ShowVoiceMessage_27 == nil then",
       "            flow.read_GetActorByTag_2(cache, self, other)",
-      "            cache.ShowMessage_27 = table.pack(Scene.ShowMessage(\"{DN_ELDER}\", \"{DC_O_25_24}\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_27 = table.pack(Scene.ShowVoiceMessage(\"{DN_ELDER}\", \"{DC_O_25_24}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_O_25_24.wav\", Runtime.Input(cache.GetActorByTag_2[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_27_4))",
       "        end",
-      "        local result = cache.ShowMessage_27",
+      "        local result = cache.ShowVoiceMessage_27",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_28(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_28(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_28(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_28(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_28 == nil then",
+      "        if cache.ShowVoiceMessage_28 == nil then",
       "            flow.read_GetActorByTag_0(cache, self, other)",
-      "            cache.ShowMessage_28 = table.pack(Scene.ShowMessage(\"{BRAVOR}\", \"{DC_B_25_25}\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_28 = table.pack(Scene.ShowVoiceMessage(\"{BRAVOR}\", \"{DC_B_25_25}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_B_25_25.wav\", Runtime.Input(cache.GetActorByTag_0[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_28_4))",
       "        end",
-      "        local result = cache.ShowMessage_28",
+      "        local result = cache.ShowVoiceMessage_28",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
-      "                flow.run_ShowMessage_29(cache, self, other)",
+      "                flow.run_ShowVoiceMessage_29(cache, self, other)",
       "            end",
       "        end)",
       "    end",
-      "    function flow.run_ShowMessage_29(cache, self, other)",
+      "    function flow.run_ShowVoiceMessage_29(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessage_29 == nil then",
+      "        if cache.ShowVoiceMessage_29 == nil then",
       "            flow.read_GetPlayer_1(cache, self, other)",
-      "            cache.ShowMessage_29 = table.pack(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_P_25_26}\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)))",
+      "            cache.ShowVoiceMessage_29 = table.pack(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_P_25_26}\", \"/Game/Assets/Voices/NPCs/BP_Bravor_NPC/DC_P_25_26.wav\", Runtime.Input(cache.GetPlayer_1[1], {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_29_4))",
       "        end",
-      "        local result = cache.ShowMessage_29",
+      "        local result = cache.ShowVoiceMessage_29",
       "        return Runtime.Watch(result[1], function(state)",
       "            if state == true then",
       "                flow.run_RetireShop_38(cache, self, other)",
@@ -1525,7 +1603,7 @@
       "            cache.IADD_35 = table.pack(Math.IADD(cache.GetGameVariableRef_34[1], constants.onCollision_IADD_35_1))",
       "        end",
       "        local result = cache.IADD_35",
-      "        return flow.run_ShowMessage_11(cache, self, other)",
+      "        return flow.run_ShowVoiceMessage_11(cache, self, other)",
       "    end",
       "    function flow.run_AddPlayerByClass_36(cache, self, other)",
       "        if not Runtime.Step() then",
@@ -1568,7 +1646,7 @@
       "        return flow.run_AddPlayerByClass_36(cache, self, other)",
       "    end",
       "    function BP_Bravor_NPC:onCollision(other)",
-      "        return flow.run_ShowMessage_4({}, self, other)",
+      "        return flow.run_ShowVoiceMessage_4({}, self, other)",
       "    end",
       "end",
       "",

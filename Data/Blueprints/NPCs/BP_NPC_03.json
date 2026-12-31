@@ -53,11 +53,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_MERCHANT}",
               "{DC_NPC03_1}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_03/DC_NPC03_1.wav",
+              null,
+              64.0
             ],
             "pos": [
               0.0,
@@ -65,11 +67,13 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessage",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessage",
             "params": [
               "{DN_PRINCESS}",
               "{DC_NPC03_2}",
-              null
+              "/Game/Assets/Voices/NPCs/BP_NPC_03/DC_NPC03_2.wav",
+              null,
+              64.0
             ],
             "pos": [
               720.0,
@@ -100,7 +104,7 @@
             "left": 0,
             "right": 1,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
@@ -114,7 +118,7 @@
             "left": 3,
             "right": 2,
             "leftOutPin": 0,
-            "rightInPin": 2,
+            "rightInPin": 3,
             "linkType": "Params"
           },
           {
@@ -170,6 +174,10 @@
       "local Player = require(\"GlobalFunctions.Player\")",
       "local Scene = require(\"GlobalFunctions.Scene\")",
       "",
+      "local constants = {}",
+      "constants.onCollision_ShowVoiceMessage_1_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "constants.onCollision_ShowVoiceMessage_2_4 = Runtime.Literal(64.0, \"float\", \"GlobalFunctions.Scene\")",
+      "",
       "local BP_NPC_03 = {",
       "    animatable = true,",
       "    collisionEnabled = true,",
@@ -184,13 +192,13 @@
       "    if not Runtime.Step() then",
       "        return",
       "    end",
-      "    Runtime.Watch(Scene.ShowMessage(\"{DN_MERCHANT}\", \"{DC_NPC03_1}\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)), function(state)",
+      "    Runtime.Watch(Scene.ShowVoiceMessage(\"{DN_MERCHANT}\", \"{DC_NPC03_1}\", \"/Game/Assets/Voices/NPCs/BP_NPC_03/DC_NPC03_1.wav\", Runtime.Input(self, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_1_4), function(state)",
       "        if state == true then",
       "            if not Runtime.Step() then",
       "                return",
       "            end",
       "            local player = Player.GetPlayer()",
-      "            Runtime.Watch(Scene.ShowMessage(\"{DN_PRINCESS}\", \"{DC_NPC03_2}\", Runtime.Input(player, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false)), function(state)",
+      "            Runtime.Watch(Scene.ShowVoiceMessage(\"{DN_PRINCESS}\", \"{DC_NPC03_2}\", \"/Game/Assets/Voices/NPCs/BP_NPC_03/DC_NPC03_2.wav\", Runtime.Input(player, {\"Engine\", \"Actor\"}, \"GlobalFunctions.Scene\", false), constants.onCollision_ShowVoiceMessage_2_4), function(state)",
       "                if state == true then",
       "                    if not Runtime.Step() then",
       "                        return",

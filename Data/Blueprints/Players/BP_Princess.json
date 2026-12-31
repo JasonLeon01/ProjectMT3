@@ -36,12 +36,12 @@
       "type": "Engine.LightComponent",
       "attrs": {
         "lightColour": [
-          255,
-          255,
-          255,
+          151,
+          169,
+          192,
           255
         ],
-        "lightRadius": 64.0
+        "lightRadius": 88.0
       }
     }
   ],
@@ -101,7 +101,7 @@
       "    texturePath = \"/Game/Assets/Characters/actors/Princess001.png\",",
       "}",
       "",
-      "return Runtime.DefineClass(BP_Princess, metadata, {{attrs = {anchor = {0.5, 0.5}, beforeActor = false, offset = {0, 0}, resource = \"AmbushHit\", rotation = 0, scale = {1, 1}}, name = \"AmbushHit\", type = \"Engine.EmitterComponent\"}, {attrs = {lightColour = {255, 255, 255, 255}, lightRadius = 64.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
+      "return Runtime.DefineClass(BP_Princess, metadata, {{attrs = {anchor = {0.5, 0.5}, beforeActor = false, offset = {0, 0}, resource = \"AmbushHit\", rotation = 0, scale = {1, 1}}, name = \"AmbushHit\", type = \"Engine.EmitterComponent\"}, {attrs = {lightColour = {151, 169, 192, 255}, lightRadius = 88.0}, name = \"Light\", type = \"Engine.LightComponent\"}}, nil)",
       ""
     ],
     "meta": [

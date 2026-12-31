@@ -106,10 +106,11 @@
             ]
           },
           {
-            "nodeFunction": "GlobalFunctions.Scene.ShowMessageByTag",
+            "nodeFunction": "GlobalFunctions.Scene.ShowVoiceMessageByTag",
             "params": [
               "{DN_HERO}",
               "{DC_B_25_27}",
+              "/Game/Assets/Voices/NPCs/BP_Downstair_25/DC_B_25_27.wav",
               "PLAYER"
             ],
             "pos": [
@@ -276,7 +277,7 @@
       "                return flow.run_goDownstairs_0(cache, self, other)",
       "            end",
       "            if result[index] == 1 then",
-      "                return flow.run_ShowMessageByTag_7(cache, self, other)",
+      "                return flow.run_ShowVoiceMessageByTag_7(cache, self, other)",
       "            end",
       "        end",
       "        return table.unpack(result, 1, result.n)",
@@ -295,14 +296,14 @@
       "        end",
       "        return cache.EQUALS_6",
       "    end",
-      "    function flow.run_ShowMessageByTag_7(cache, self, other)",
+      "    function flow.run_ShowVoiceMessageByTag_7(cache, self, other)",
       "        if not Runtime.Step() then",
       "            return",
       "        end",
-      "        if cache.ShowMessageByTag_7 == nil then",
-      "            cache.ShowMessageByTag_7 = table.pack(Scene.ShowMessageByTag(\"{DN_HERO}\", \"{DC_B_25_27}\", \"PLAYER\"))",
+      "        if cache.ShowVoiceMessageByTag_7 == nil then",
+      "            cache.ShowVoiceMessageByTag_7 = table.pack(Scene.ShowVoiceMessageByTag(\"{DN_HERO}\", \"{DC_B_25_27}\", \"/Game/Assets/Voices/NPCs/BP_Downstair_25/DC_B_25_27.wav\", \"PLAYER\"))",
       "        end",
-      "        local result = cache.ShowMessageByTag_7",
+      "        local result = cache.ShowVoiceMessageByTag_7",
       "        return Runtime.Watch(result[1], function() end)",
       "    end",
       "    function BP_Downstair_25:onOverlap(other)",
