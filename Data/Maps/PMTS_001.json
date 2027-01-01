@@ -646,7 +646,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Transfer_PMTS_1",
+        "bp": "Data.Blueprints.Teleportations.Uniques.BP_Transfer_PMTS_1",
         "tag": "Teleportations_BP_Transfer_PMTS_1_default_10_0",
         "position": [
           10,
@@ -678,8 +678,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_qingyiwei",
-        "tag": "Enemies_PPart_BP_Enemy_E48_qingyiwei_default_0_0",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_青衣卫",
+        "tag": "Enemies_PPart_BP_Enemy_E48_青衣卫_default_0_0",
         "position": [
           2,
           6
@@ -702,16 +702,16 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E54_shuiyinren",
-        "tag": "Enemies_PPart_BP_Enemy_E54_shuiyinren_default_6_0",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E54_水银人",
+        "tag": "Enemies_PPart_BP_Enemy_E54_水银人_default_6_0",
         "position": [
           6,
           0
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E38_dubianfu",
-        "tag": "Enemies_PPart_BP_Enemy_E38_dubianfu_default_8_1",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E38_毒蝙蝠",
+        "tag": "Enemies_PPart_BP_Enemy_E38_毒蝙蝠_default_8_1",
         "position": [
           8,
           1
@@ -734,8 +734,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E45_shuairuojinweibing",
-        "tag": "Enemies_PPart_BP_Enemy_E45_shuairuojinweibing_default_2_2",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E45_衰弱近卫兵",
+        "tag": "Enemies_PPart_BP_Enemy_E45_衰弱近卫兵_default_2_2",
         "position": [
           2,
           2
@@ -750,32 +750,32 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E44_gaojigongbing",
-        "tag": "Enemies_PPart_BP_Enemy_E44_gaojigongbing_default_7_2",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E44_高级弓兵",
+        "tag": "Enemies_PPart_BP_Enemy_E44_高级弓兵_default_7_2",
         "position": [
           7,
           2
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E47_kuairen",
-        "tag": "Enemies_PPart_BP_Enemy_E47_kuairen_default_6_3",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E47_快人",
+        "tag": "Enemies_PPart_BP_Enemy_E47_快人_default_6_3",
         "position": [
           6,
           3
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E52_gaojishouwei",
-        "tag": "Enemies_PPart_BP_Enemy_E52_gaojishouwei_default_8_3",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E52_高级守卫",
+        "tag": "Enemies_PPart_BP_Enemy_E52_高级守卫_default_8_3",
         "position": [
           8,
           3
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E37_dusangshi",
-        "tag": "Enemies_PPart_BP_Enemy_E37_dusangshi_default_3_4",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E37_毒丧尸",
+        "tag": "Enemies_PPart_BP_Enemy_E37_毒丧尸_default_3_4",
         "position": [
           3,
           4
@@ -790,8 +790,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E38_dubianfu",
-        "tag": "Enemies_PPart_BP_Enemy_E38_dubianfu_default_6_5",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E38_毒蝙蝠",
+        "tag": "Enemies_PPart_BP_Enemy_E38_毒蝙蝠_default_6_5",
         "position": [
           6,
           5
@@ -814,8 +814,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BP_Enemy_ZHANWEI",
-        "tag": "Enemies_BP_Enemy_ZHANWEI_default_0_6",
+        "bp": "Data.Blueprints.Enemies.BP_Enemy_占位用挡路怪",
+        "tag": "Enemies_BP_Enemy_占位用挡路怪_default_0_6",
         "position": [
           0,
           6
@@ -846,8 +846,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_qingyiwei",
-        "tag": "Enemies_PPart_BP_Enemy_E48_qingyiwei_default_6_6",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_青衣卫",
+        "tag": "Enemies_PPart_BP_Enemy_E48_青衣卫_default_6_6",
         "position": [
           6,
           6
@@ -862,8 +862,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E49_mowangshiwei",
-        "tag": "Enemies_PPart_BP_Enemy_E49_mowangshiwei_default_2_7",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E49_魔王侍卫",
+        "tag": "Enemies_PPart_BP_Enemy_E49_魔王侍卫_default_2_7",
         "position": [
           2,
           7
@@ -878,8 +878,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E39_kuloutoumu",
-        "tag": "Enemies_PPart_BP_Enemy_E39_kuloutoumu_default_4_7",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E39_骷髅头目",
+        "tag": "Enemies_PPart_BP_Enemy_E39_骷髅头目_default_4_7",
         "position": [
           4,
           7
@@ -910,8 +910,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E62_dongsigu",
-        "tag": "Enemies_PPart_BP_Enemy_E62_dongsigu_default_8_8",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E62_冻死骨",
+        "tag": "Enemies_PPart_BP_Enemy_E62_冻死骨_default_8_8",
         "position": [
           8,
           8
@@ -934,8 +934,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E37_dusangshi",
-        "tag": "Enemies_PPart_BP_Enemy_E37_dusangshi_default_6_9",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E37_毒丧尸",
+        "tag": "Enemies_PPart_BP_Enemy_E37_毒丧尸_default_6_9",
         "position": [
           6,
           9
@@ -958,8 +958,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E60_duzhangyu",
-        "tag": "Enemies_PPart_BP_Enemy_E60_duzhangyu_default_2_10",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E60_毒章鱼",
+        "tag": "Enemies_PPart_BP_Enemy_E60_毒章鱼_default_2_10",
         "position": [
           2,
           10
@@ -1038,24 +1038,24 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E63_zhengguijinweibing",
-        "tag": "Enemies_PPart_BP_Enemy_E63_zhengguijinweibing_default_2_4",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E63_正规近卫兵",
+        "tag": "Enemies_PPart_BP_Enemy_E63_正规近卫兵_default_2_4",
         "position": [
           2,
           4
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E29_xieyanshilaimu",
-        "tag": "Enemies_MainPart_BP_Enemy_E29_xieyanshilaimu_default_8_0",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E29_邪眼史莱姆",
+        "tag": "Enemies_MainPart_BP_Enemy_E29_邪眼史莱姆_default_8_0",
         "position": [
           8,
           0
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BP_Enemy_ZHANWEI",
-        "tag": "Enemies_BP_Enemy_ZHANWEI_default_1_2",
+        "bp": "Data.Blueprints.Enemies.BP_Enemy_占位用挡路怪",
+        "tag": "Enemies_BP_Enemy_占位用挡路怪_default_1_2",
         "position": [
           1,
           2

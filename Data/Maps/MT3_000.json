@@ -971,7 +971,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Transfer_0",
+        "bp": "Data.Blueprints.Teleportations.Uniques.BP_Transfer_0",
         "tag": "Teleportations_BP_Transfer_0_default_5_10",
         "position": [
           5,

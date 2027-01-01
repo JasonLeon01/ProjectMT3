@@ -726,8 +726,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E52_gaojishouwei",
-        "tag": "Enemies_PPart_BP_Enemy_E52_gaojishouwei_default_4_0",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E52_高级守卫",
+        "tag": "Enemies_PPart_BP_Enemy_E52_高级守卫_default_4_0",
         "position": [
           4,
           0
@@ -750,8 +750,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E37_dusangshi",
-        "tag": "Enemies_PPart_BP_Enemy_E37_dusangshi_default_0_2",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E37_毒丧尸",
+        "tag": "Enemies_PPart_BP_Enemy_E37_毒丧尸_default_0_2",
         "position": [
           0,
           2
@@ -766,32 +766,32 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E45_shuairuojinweibing",
-        "tag": "Enemies_PPart_BP_Enemy_E45_shuairuojinweibing_default_2_2",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E45_衰弱近卫兵",
+        "tag": "Enemies_PPart_BP_Enemy_E45_衰弱近卫兵_default_2_2",
         "position": [
           2,
           2
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_qingyiwei",
-        "tag": "Enemies_PPart_BP_Enemy_E48_qingyiwei_default_4_2",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_青衣卫",
+        "tag": "Enemies_PPart_BP_Enemy_E48_青衣卫_default_4_2",
         "position": [
           4,
           2
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E54_shuiyinren",
-        "tag": "Enemies_PPart_BP_Enemy_E54_shuiyinren_default_6_2",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E54_水银人",
+        "tag": "Enemies_PPart_BP_Enemy_E54_水银人_default_6_2",
         "position": [
           6,
           2
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E47_kuairen",
-        "tag": "Enemies_PPart_BP_Enemy_E47_kuairen_default_8_2",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E47_快人",
+        "tag": "Enemies_PPart_BP_Enemy_E47_快人_default_8_2",
         "position": [
           8,
           2
@@ -822,8 +822,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E60_duzhangyu",
-        "tag": "Enemies_PPart_BP_Enemy_E60_duzhangyu_default_6_4",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E60_毒章鱼",
+        "tag": "Enemies_PPart_BP_Enemy_E60_毒章鱼_default_6_4",
         "position": [
           6,
           4
@@ -838,8 +838,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_qingyiwei",
-        "tag": "Enemies_PPart_BP_Enemy_E48_qingyiwei_default_0_5",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_青衣卫",
+        "tag": "Enemies_PPart_BP_Enemy_E48_青衣卫_default_0_5",
         "position": [
           0,
           5
@@ -854,16 +854,16 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E63_zhengguijinweibing",
-        "tag": "Enemies_PPart_BP_Enemy_E63_zhengguijinweibing_default_3_5",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E63_正规近卫兵",
+        "tag": "Enemies_PPart_BP_Enemy_E63_正规近卫兵_default_3_5",
         "position": [
           3,
           5
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E39_kuloutoumu",
-        "tag": "Enemies_PPart_BP_Enemy_E39_kuloutoumu_default_5_5",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E39_骷髅头目",
+        "tag": "Enemies_PPart_BP_Enemy_E39_骷髅头目_default_5_5",
         "position": [
           5,
           5
@@ -902,8 +902,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E39_kuloutoumu",
-        "tag": "Enemies_PPart_BP_Enemy_E39_kuloutoumu_default_8_6",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E39_骷髅头目",
+        "tag": "Enemies_PPart_BP_Enemy_E39_骷髅头目_default_8_6",
         "position": [
           8,
           6
@@ -918,16 +918,16 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E38_dubianfu",
-        "tag": "Enemies_PPart_BP_Enemy_E38_dubianfu_default_6_7",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E38_毒蝙蝠",
+        "tag": "Enemies_PPart_BP_Enemy_E38_毒蝙蝠_default_6_7",
         "position": [
           6,
           7
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_huiqishi",
-        "tag": "Enemies_MainPart_BP_Enemy_E31_huiqishi_default_1_8",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_灰骑士",
+        "tag": "Enemies_MainPart_BP_Enemy_E31_灰骑士_default_1_8",
         "position": [
           1,
           8
@@ -942,8 +942,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E61_lieyansangshi",
-        "tag": "Enemies_PPart_BP_Enemy_E61_lieyansangshi_default_5_8",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E61_烈焰丧尸",
+        "tag": "Enemies_PPart_BP_Enemy_E61_烈焰丧尸_default_5_8",
         "position": [
           5,
           8
@@ -974,16 +974,16 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E44_gaojigongbing",
-        "tag": "Enemies_PPart_BP_Enemy_E44_gaojigongbing_default_0_10",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E44_高级弓兵",
+        "tag": "Enemies_PPart_BP_Enemy_E44_高级弓兵_default_0_10",
         "position": [
           0,
           10
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E49_mowangshiwei",
-        "tag": "Enemies_PPart_BP_Enemy_E49_mowangshiwei_default_3_10",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E49_魔王侍卫",
+        "tag": "Enemies_PPart_BP_Enemy_E49_魔王侍卫_default_3_10",
         "position": [
           3,
           10
@@ -998,8 +998,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_qingyiwei",
-        "tag": "Enemies_PPart_BP_Enemy_E48_qingyiwei_default_7_10",
+        "bp": "Data.Blueprints.Enemies.PPart.BP_Enemy_E48_青衣卫",
+        "tag": "Enemies_PPart_BP_Enemy_E48_青衣卫_default_7_10",
         "position": [
           7,
           10

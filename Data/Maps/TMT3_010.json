@@ -1102,7 +1102,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Transfer_TMT3_10",
+        "bp": "Data.Blueprints.Teleportations.Uniques.BP_Transfer_TMT3_10",
         "tag": "Teleportations_BP_Transfer_TMT3_10_default_12_0",
         "position": [
           12,

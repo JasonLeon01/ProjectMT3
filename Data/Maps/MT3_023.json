@@ -369,56 +369,56 @@
         ]
       },
       {
-        "tag": "MT3_023.BP_Enemy_E31_huiqishi_default_7_4",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_huiqishi",
+        "tag": "MT3_023.BP_Enemy_E31_灰骑士_default_7_4",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_灰骑士",
         "position": [
           7,
           4
         ]
       },
       {
-        "tag": "MT3_023.BP_Enemy_E30_baiyiwei_default_3_5",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_baiyiwei",
+        "tag": "MT3_023.BP_Enemy_E30_白衣卫_default_3_5",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_白衣卫",
         "position": [
           3,
           5
         ]
       },
       {
-        "tag": "MT3_023.BP_Enemy_E28_fengwushi_default_7_7",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_fengwushi",
+        "tag": "MT3_023.BP_Enemy_E28_风巫师_default_7_7",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_风巫师",
         "position": [
           7,
           7
         ]
       },
       {
-        "tag": "MT3_023.BP_Enemy_E27_kulouxiaoduizhang_default_5_6",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_kulouxiaoduizhang",
+        "tag": "MT3_023.BP_Enemy_E27_骷髅小队长_default_5_6",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_骷髅小队长",
         "position": [
           5,
           6
         ]
       },
       {
-        "tag": "MT3_023.BP_Enemy_E26_shixuebianfu_default_3_3",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_shixuebianfu",
+        "tag": "MT3_023.BP_Enemy_E26_嗜血蝙蝠_default_3_3",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_嗜血蝙蝠",
         "position": [
           3,
           3
         ]
       },
       {
-        "tag": "MT3_023.BP_Enemy_E25_moyushilaimu_default_5_8",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_moyushilaimu",
+        "tag": "MT3_023.BP_Enemy_E25_魔域史莱姆_default_5_8",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_魔域史莱姆",
         "position": [
           5,
           8
         ]
       },
       {
-        "tag": "MT3_023.BP_Enemy_E24_gongbing_default_5_3",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_gongbing",
+        "tag": "MT3_023.BP_Enemy_E24_弓兵_default_5_3",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_弓兵",
         "position": [
           5,
           3

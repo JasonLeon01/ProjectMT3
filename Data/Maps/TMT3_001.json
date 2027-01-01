@@ -839,136 +839,136 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_baiyiwei",
-        "tag": "Enemies_BP_Enemy_E30_baiyiwei_default_3_2",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_白衣卫",
+        "tag": "Enemies_BP_Enemy_E30_白衣卫_default_3_2",
         "position": [
           3,
           2
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_baiyiwei",
-        "tag": "Enemies_BP_Enemy_E30_baiyiwei_default_5_2",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_白衣卫",
+        "tag": "Enemies_BP_Enemy_E30_白衣卫_default_5_2",
         "position": [
           5,
           2
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_huiqishi",
-        "tag": "Enemies_BP_Enemy_E31_huiqishi_default_1_4",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_灰骑士",
+        "tag": "Enemies_BP_Enemy_E31_灰骑士_default_1_4",
         "position": [
           1,
           4
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_shixuebianfu",
-        "tag": "Enemies_BP_Enemy_E26_shixuebianfu_default_3_9",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_嗜血蝙蝠",
+        "tag": "Enemies_BP_Enemy_E26_嗜血蝙蝠_default_3_9",
         "position": [
           3,
           9
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_gongbing",
-        "tag": "Enemies_BP_Enemy_E24_gongbing_default_3_7",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_弓兵",
+        "tag": "Enemies_BP_Enemy_E24_弓兵_default_3_7",
         "position": [
           3,
           7
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_fengwushi",
-        "tag": "Enemies_BP_Enemy_E28_fengwushi_default_4_6",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_风巫师",
+        "tag": "Enemies_BP_Enemy_E28_风巫师_default_4_6",
         "position": [
           4,
           6
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_gongbing",
-        "tag": "Enemies_BP_Enemy_E24_gongbing_default_0_2",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_弓兵",
+        "tag": "Enemies_BP_Enemy_E24_弓兵_default_0_2",
         "position": [
           0,
           2
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_huiqishi",
-        "tag": "Enemies_BP_Enemy_E31_huiqishi_default_2_0",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_灰骑士",
+        "tag": "Enemies_BP_Enemy_E31_灰骑士_default_2_0",
         "position": [
           2,
           0
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_kulouxiaoduizhang",
-        "tag": "Enemies_BP_Enemy_E27_kulouxiaoduizhang_default_1_8",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_骷髅小队长",
+        "tag": "Enemies_BP_Enemy_E27_骷髅小队长_default_1_8",
         "position": [
           1,
           8
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_moyushilaimu",
-        "tag": "Enemies_BP_Enemy_E25_moyushilaimu_default_5_8",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_魔域史莱姆",
+        "tag": "Enemies_BP_Enemy_E25_魔域史莱姆_default_5_8",
         "position": [
           5,
           8
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_shilaimu",
-        "tag": "Enemies_BP_Enemy_E33_shilaimu_default_7_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_史莱姆",
+        "tag": "Enemies_BP_Enemy_E33_史莱姆_default_7_1",
         "position": [
           7,
           1
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E34_dashilaimu",
-        "tag": "Enemies_BP_Enemy_E34_dashilaimu_default_8_5",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E34_大史莱姆",
+        "tag": "Enemies_BP_Enemy_E34_大史莱姆_default_8_5",
         "position": [
           8,
           5
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E34_dashilaimu",
-        "tag": "Enemies_BP_Enemy_E34_dashilaimu_default_9_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E34_大史莱姆",
+        "tag": "Enemies_BP_Enemy_E34_大史莱姆_default_9_1",
         "position": [
           9,
           1
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E35_bianfu",
-        "tag": "Enemies_BP_Enemy_E35_bianfu_default_9_3",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E35_蝙蝠",
+        "tag": "Enemies_BP_Enemy_E35_蝙蝠_default_9_3",
         "position": [
           9,
           3
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E35_bianfu",
-        "tag": "Enemies_BP_Enemy_E35_bianfu_default_6_4",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E35_蝙蝠",
+        "tag": "Enemies_BP_Enemy_E35_蝙蝠_default_6_4",
         "position": [
           6,
           4
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_fashi",
-        "tag": "Enemies_BP_Enemy_E36_fashi_default_8_7",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_法师",
+        "tag": "Enemies_BP_Enemy_E36_法师_default_8_7",
         "position": [
           8,
           7
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_fashi",
-        "tag": "Enemies_BP_Enemy_E36_fashi_default_10_7",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_法师",
+        "tag": "Enemies_BP_Enemy_E36_法师_default_10_7",
         "position": [
           10,
           7
@@ -999,7 +999,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Transfer_T1_1",
+        "bp": "Data.Blueprints.Teleportations.Uniques.T1.BP_Transfer_T1_1",
         "tag": "Teleportations_BP_Transfer_T1_1_default_4_0",
         "position": [
           4,
@@ -1007,7 +1007,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Transfer_T1_2",
+        "bp": "Data.Blueprints.Teleportations.Uniques.T1.BP_Transfer_T1_2",
         "tag": "Teleportations_BP_Transfer_T1_2_default_6_0",
         "position": [
           6,
@@ -1077,7 +1077,7 @@
       "openConditionName": "sdoortmt1_b",
       "openConditionVal": 2
     },
-    "Enemies_BP_Enemy_E36_fashi_default_8_7": {
+    "Enemies_BP_Enemy_E36_法师_default_8_7": {
       "afterBattleVarChanges": {
         "sdoortmt1_b": [
           "\u002B",
@@ -1085,7 +1085,7 @@
         ]
       }
     },
-    "Enemies_BP_Enemy_E36_fashi_default_10_7": {
+    "Enemies_BP_Enemy_E36_法师_default_10_7": {
       "afterBattleVarChanges": {
         "sdoortmt1_b": [
           "\u002B",

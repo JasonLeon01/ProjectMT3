@@ -662,8 +662,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E42_shouren_archer",
-        "tag": "Enemies_BP_Enemy_E42_shouren_archer_default_2_3",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E42_兽人弓兵",
+        "tag": "Enemies_BP_Enemy_E42_兽人弓兵_default_2_3",
         "position": [
           2,
           8
@@ -718,8 +718,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BP_Enemy_ZHANWEI",
-        "tag": "Enemies_BP_Enemy_ZHANWEI_default_3_0",
+        "bp": "Data.Blueprints.Enemies.BP_Enemy_占位用挡路怪",
+        "tag": "Enemies_BP_Enemy_占位用挡路怪_default_3_0",
         "position": [
           3,
           0
@@ -734,8 +734,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E71_zhongchuikulou",
-        "tag": "Enemies_BPart_BP_Enemy_E71_zhongchuikulou_default_5_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E71_重锤骷髅",
+        "tag": "Enemies_BPart_BP_Enemy_E71_重锤骷髅_default_5_1",
         "position": [
           5,
           1
@@ -758,8 +758,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E55_zhongjiefashi",
-        "tag": "Enemies_BPart_BP_Enemy_E55_zhongjiefashi_default_3_3",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E55_中阶法师",
+        "tag": "Enemies_BPart_BP_Enemy_E55_中阶法师_default_3_3",
         "position": [
           3,
           3
@@ -782,8 +782,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E56_buwendingjixie",
-        "tag": "Enemies_BPart_BP_Enemy_E56_buwendingjixie_default_3_4",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E56_不稳定机械",
+        "tag": "Enemies_BPart_BP_Enemy_E56_不稳定机械_default_3_4",
         "position": [
           3,
           4
@@ -806,8 +806,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E50_xunjiequan",
-        "tag": "Enemies_BPart_BP_Enemy_E50_xunjiequan_default_5_5",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E50_迅捷犬",
+        "tag": "Enemies_BPart_BP_Enemy_E50_迅捷犬_default_5_5",
         "position": [
           5,
           5
@@ -822,16 +822,16 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E77_gaojiefashi",
-        "tag": "Enemies_BPart_BP_Enemy_E77_gaojiefashi_default_7_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E77_高阶法师",
+        "tag": "Enemies_BPart_BP_Enemy_E77_高阶法师_default_7_1",
         "position": [
           7,
           1
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E57_zhuangjiakulou",
-        "tag": "Enemies_BPart_BP_Enemy_E57_zhuangjiakulou_default_9_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E57_装甲骷髅",
+        "tag": "Enemies_BPart_BP_Enemy_E57_装甲骷髅_default_9_1",
         "position": [
           9,
           1
@@ -862,8 +862,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E55_zhongjiefashi",
-        "tag": "Enemies_BPart_BP_Enemy_E55_zhongjiefashi_default_9_3",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E55_中阶法师",
+        "tag": "Enemies_BPart_BP_Enemy_E55_中阶法师_default_9_3",
         "position": [
           9,
           3
@@ -878,8 +878,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E72_fengsugou",
-        "tag": "Enemies_BPart_BP_Enemy_E72_fengsugou_default_8_4",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E72_风速狗",
+        "tag": "Enemies_BPart_BP_Enemy_E72_风速狗_default_8_4",
         "position": [
           8,
           4
@@ -902,8 +902,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E59_qishishilaimu",
-        "tag": "Enemies_BPart_BP_Enemy_E59_qishishilaimu_default_3_6",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E59_史莱姆骑士",
+        "tag": "Enemies_BPart_BP_Enemy_E59_史莱姆骑士_default_3_6",
         "position": [
           3,
           6
@@ -934,24 +934,24 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E58_zhongxingbianfu",
-        "tag": "Enemies_BPart_BP_Enemy_E58_zhongxingbianfu_default_6_7",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E58_中型蝙蝠",
+        "tag": "Enemies_BPart_BP_Enemy_E58_中型蝙蝠_default_6_7",
         "position": [
           6,
           7
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E67_shourenshibing",
-        "tag": "Enemies_BPart_BP_Enemy_E67_shourenshibing_default_7_6",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E67_兽人士兵",
+        "tag": "Enemies_BPart_BP_Enemy_E67_兽人士兵_default_7_6",
         "position": [
           7,
           6
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E72_fengsugou",
-        "tag": "Enemies_BPart_BP_Enemy_E72_fengsugou_default_9_6",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E72_风速狗",
+        "tag": "Enemies_BPart_BP_Enemy_E72_风速狗_default_9_6",
         "position": [
           9,
           6
@@ -990,8 +990,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E50_xunjiequan",
-        "tag": "Enemies_BPart_BP_Enemy_E50_xunjiequan_default_6_9",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E50_迅捷犬",
+        "tag": "Enemies_BPart_BP_Enemy_E50_迅捷犬_default_6_9",
         "position": [
           6,
           9
@@ -1030,8 +1030,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E71_zhongchuikulou",
-        "tag": "Enemies_BPart_BP_Enemy_E71_zhongchuikulou_default_9_10",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E71_重锤骷髅",
+        "tag": "Enemies_BPart_BP_Enemy_E71_重锤骷髅_default_9_10",
         "position": [
           9,
           10

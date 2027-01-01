@@ -654,8 +654,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_fashi",
-        "tag": "Enemies_BP_Enemy_E36_fashi_default_8_0",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_法师",
+        "tag": "Enemies_BP_Enemy_E36_法师_default_8_0",
         "position": [
           8,
           0
@@ -670,8 +670,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_fashi",
-        "tag": "Enemies_BP_Enemy_E36_fashi_default_0_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E36_法师",
+        "tag": "Enemies_BP_Enemy_E36_法师_default_0_1",
         "position": [
           0,
           1
@@ -694,16 +694,16 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E34_dashilaimu",
-        "tag": "Enemies_BP_Enemy_E34_dashilaimu_default_4_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E34_大史莱姆",
+        "tag": "Enemies_BP_Enemy_E34_大史莱姆_default_4_1",
         "position": [
           4,
           1
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_shilaimu",
-        "tag": "Enemies_BP_Enemy_E33_shilaimu_default_6_1",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_史莱姆",
+        "tag": "Enemies_BP_Enemy_E33_史莱姆_default_6_1",
         "position": [
           6,
           1
@@ -750,16 +750,16 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E43_xieshilaimu",
-        "tag": "Enemies_BP_Enemy_E43_xieshilaimu_default_6_3",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E43_蟹史莱姆",
+        "tag": "Enemies_BP_Enemy_E43_蟹史莱姆_default_6_3",
         "position": [
           6,
           3
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_shilaimu",
-        "tag": "Enemies_BP_Enemy_E33_shilaimu_default_9_3",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_史莱姆",
+        "tag": "Enemies_BP_Enemy_E33_史莱姆_default_9_3",
         "position": [
           9,
           3
@@ -774,8 +774,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E42_shouren",
-        "tag": "Enemies_BP_Enemy_E42_shouren_default_5_4",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E42_兽人",
+        "tag": "Enemies_BP_Enemy_E42_兽人_default_5_4",
         "position": [
           5,
           4
@@ -790,8 +790,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_shilaimu",
-        "tag": "Enemies_BP_Enemy_E33_shilaimu_default_2_5",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_史莱姆",
+        "tag": "Enemies_BP_Enemy_E33_史莱姆_default_2_5",
         "position": [
           2,
           5
@@ -814,8 +814,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E41_jiantouguai",
-        "tag": "Enemies_BP_Enemy_E41_jiantouguai_default_7_5",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E41_尖头怪",
+        "tag": "Enemies_BP_Enemy_E41_尖头怪_default_7_5",
         "position": [
           7,
           5
@@ -838,8 +838,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E35_bianfu",
-        "tag": "Enemies_BP_Enemy_E35_bianfu_default_0_6",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E35_蝙蝠",
+        "tag": "Enemies_BP_Enemy_E35_蝙蝠_default_0_6",
         "position": [
           0,
           6
@@ -854,8 +854,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_moyushilaimu",
-        "tag": "Enemies_BP_Enemy_E25_moyushilaimu_default_9_6",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_魔域史莱姆",
+        "tag": "Enemies_BP_Enemy_E25_魔域史莱姆_default_9_6",
         "position": [
           9,
           6
@@ -870,8 +870,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_shilaimu",
-        "tag": "Enemies_BP_Enemy_E33_shilaimu_default_2_7",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E33_史莱姆",
+        "tag": "Enemies_BP_Enemy_E33_史莱姆_default_2_7",
         "position": [
           2,
           7
@@ -886,8 +886,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E40_kulou",
-        "tag": "Enemies_BP_Enemy_E40_kulou_default_5_7",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E40_骷髅",
+        "tag": "Enemies_BP_Enemy_E40_骷髅_default_5_7",
         "position": [
           5,
           7
@@ -902,8 +902,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_fengwushi",
-        "tag": "Enemies_BP_Enemy_E28_fengwushi_default_8_7",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_风巫师",
+        "tag": "Enemies_BP_Enemy_E28_风巫师_default_8_7",
         "position": [
           8,
           7
@@ -934,8 +934,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_shixuebianfu",
-        "tag": "Enemies_BP_Enemy_E26_shixuebianfu_default_7_8",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_嗜血蝙蝠",
+        "tag": "Enemies_BP_Enemy_E26_嗜血蝙蝠_default_7_8",
         "position": [
           7,
           8
@@ -950,8 +950,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_huiqishi",
-        "tag": "Enemies_BP_Enemy_E31_huiqishi_default_10_8",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E31_灰骑士",
+        "tag": "Enemies_BP_Enemy_E31_灰骑士_default_10_8",
         "position": [
           10,
           8
@@ -966,8 +966,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E40_kulou",
-        "tag": "Enemies_BP_Enemy_E40_kulou_default_2_9",
+        "bp": "Data.Blueprints.Enemies.BPart.BP_Enemy_E40_骷髅",
+        "tag": "Enemies_BP_Enemy_E40_骷髅_default_2_9",
         "position": [
           2,
           9
@@ -982,8 +982,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_kulouxiaoduizhang",
-        "tag": "Enemies_BP_Enemy_E27_kulouxiaoduizhang_default_6_9",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_骷髅小队长",
+        "tag": "Enemies_BP_Enemy_E27_骷髅小队长_default_6_9",
         "position": [
           6,
           9
@@ -1038,8 +1038,8 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_baiyiwei",
-        "tag": "Enemies_BP_Enemy_E30_baiyiwei_default_8_10",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E30_白衣卫",
+        "tag": "Enemies_BP_Enemy_E30_白衣卫_default_8_10",
         "position": [
           8,
           10
