@@ -700,7 +700,7 @@
     "default": [
       {
         "tag": "YMFS",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E32_youmingfashi",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E32_幽冥法师",
         "position": [
           5,
           5
@@ -747,7 +747,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Downstair_25",
+        "bp": "Data.Blueprints.Teleportations.Uniques.25.BP_Downstair_25",
         "tag": "Teleportations_BP_Downstair_25_default_5_8",
         "position": [
           5,
@@ -771,7 +771,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Transfer_25_1",
+        "bp": "Data.Blueprints.Teleportations.Uniques.25.BP_Transfer_25_1",
         "tag": "Teleportations_BP_Transfer_25_1_default_4_0",
         "position": [
           4,
@@ -779,7 +779,7 @@
         ]
       },
       {
-        "bp": "Data.Blueprints.Teleportations.BP_Transfer_25_2",
+        "bp": "Data.Blueprints.Teleportations.Uniques.25.BP_Transfer_25_2",
         "tag": "Teleportations_BP_Transfer_25_2_default_6_0",
         "position": [
           6,

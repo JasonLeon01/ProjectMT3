@@ -91,7 +91,7 @@
     }
   },
   "members": {
-    "E00_shilaimu": {
+    "E00_史莱姆": {
       "name": "{E00_SHILAIMU}",
       "desc": "{E00_SHILAIMU_DESC}",
       "MAXHP": 40,
@@ -107,7 +107,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E01_hongseshilaimu": {
+    "E01_红色史莱姆": {
       "name": "{E01_HONGSESHILAIMU}",
       "desc": "{E01_HONGSESHILAIMU_DESC}",
       "MAXHP": 50,
@@ -123,7 +123,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E02_bianfu": {
+    "E02_蝙蝠": {
       "name": "{E02_BIANFU}",
       "desc": "{E02_BIANFU_DESC}",
       "MAXHP": 40,
@@ -139,7 +139,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E03_shuishushi": {
+    "E03_水术士": {
       "name": "{E03_SHUISHUSHI}",
       "desc": "{E03_SHUISHUSHI_DESC}",
       "MAXHP": 55,
@@ -157,7 +157,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "Geyser"
     },
-    "E04_shouwei": {
+    "E04_守卫": {
       "name": "{E04_SHOUWEI}",
       "desc": "{E04_SHOUWEI_DESC}",
       "MAXHP": 30,
@@ -173,7 +173,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E05_leishushi": {
+    "E05_雷术士": {
       "name": "{E05_LEISHUSHI}",
       "desc": "{E05_LEISHUSHI_DESC}",
       "MAXHP": 110,
@@ -191,7 +191,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "Stormbolt"
     },
-    "E06_kulou": {
+    "E06_骷髅": {
       "name": "{E06_KULOU}",
       "desc": "{E06_KULOU_DESC}",
       "MAXHP": 75,
@@ -207,7 +207,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E07_heiseshilaimu": {
+    "E07_黑色史莱姆": {
       "name": "{E07_HEISESHILAIMU}",
       "desc": "{E07_HEISESHILAIMU_DESC}",
       "MAXHP": 75,
@@ -223,7 +223,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E08_shilaimuren": {
+    "E08_史莱姆人": {
       "name": "{E08_SHILAIMUREN}",
       "desc": "{E08_SHILAIMUREN_DESC}",
       "MAXHP": 120,
@@ -242,7 +242,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E09_sangshi": {
+    "E09_丧尸": {
       "name": "{E09_SANGSHI}",
       "desc": "{E09_SANGSHI_DESC}",
       "MAXHP": 90,
@@ -258,7 +258,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "CrossRake"
     },
-    "E10_dabianfu": {
+    "E10_大蝙蝠": {
       "name": "{E10_DABIANFU}",
       "desc": "{E10_DABIANFU_DESC}",
       "MAXHP": 80,
@@ -276,7 +276,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E11_shitouguai": {
+    "E11_石头怪": {
       "name": "{E11_SHITOUGUAI}",
       "desc": "{E11_SHITOUGUAI_DESC}",
       "MAXHP": 15,
@@ -292,7 +292,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E12_qishi": {
+    "E12_骑士": {
       "name": "{E12_QISHI}",
       "desc": "{E12_QISHI_DESC}",
       "MAXHP": 200,
@@ -310,7 +310,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "AmberCleave"
     },
-    "E13_shuangshoujianshi": {
+    "E13_双手剑士": {
       "name": "{E13_SHUANGSHOUJIANSHI}",
       "desc": "{E13_SHUANGSHOUJIANSHI_DESC}",
       "MAXHP": 155,
@@ -328,7 +328,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "AmberCleave"
     },
-    "E14_kuloushibing": {
+    "E14_骷髅士兵": {
       "name": "{E14_KULOUSHIBING}",
       "desc": "{E14_KULOUSHIBING_DESC}",
       "MAXHP": 180,
@@ -346,7 +346,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "AmberCleave"
     },
-    "E15_kuloujiazhoushi": {
+    "E15_骷髅甲胄士": {
       "name": "{E15_KULOUJIAZHOUSHI}",
       "desc": "{E15_KULOUJIAZHOUSHI_DESC}",
       "MAXHP": 200,
@@ -362,7 +362,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E16_zhongjishouwei": {
+    "E16_中级守卫": {
       "name": "{E16_ZHONGJISHOUWEI}",
       "desc": "{E16_ZHONGJISHOUWEI_DESC}",
       "MAXHP": 255,
@@ -378,7 +378,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E17_tieqishi": {
+    "E17_铁骑士": {
       "name": "{E17_TIEQISHI}",
       "desc": "{E17_TIEQISHI_DESC}",
       "MAXHP": 235,
@@ -396,7 +396,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "PiercingStar"
     },
-    "E18_hongbianfu": {
+    "E18_红蝙蝠": {
       "name": "{E18_HONGBIANFU}",
       "desc": "{E18_HONGBIANFU_DESC}",
       "MAXHP": 245,
@@ -414,7 +414,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E19_zhangyuzai": {
+    "E19_章鱼崽": {
       "name": "{E19_ZHANGYUZAI}",
       "desc": "{E19_ZHANGYUZAI_DESC}",
       "MAXHP": 300,
@@ -430,7 +430,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E20_shilaimukuangren": {
+    "E20_史莱姆狂人": {
       "name": "{E20_SHILAIMUKUANGREN}",
       "desc": "{E20_SHILAIMUKUANGREN_DESC}",
       "MAXHP": 330,
@@ -449,7 +449,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E21_shilaimuwang": {
+    "E21_史莱姆王": {
       "name": "{E21_SHILAIMUWANG}",
       "desc": "{E21_SHILAIMUWANG_DESC}",
       "MAXHP": 200,
@@ -465,7 +465,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E22_yanshushi": {
+    "E22_炎术士": {
       "name": "{E22_YANSHUSHI}",
       "desc": "{E22_YANSHUSHI_DESC}",
       "MAXHP": 300,
@@ -484,7 +484,7 @@
       "CritAnimationKey": "22_huo2",
       "CritParticleKey": ""
     },
-    "E23_sangshijianshi": {
+    "E23_丧尸剑士": {
       "name": "{E23_SANGSHIJIANSHI}",
       "desc": "{E23_SANGSHIJIANSHI_DESC}",
       "MAXHP": 290,
@@ -502,7 +502,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "PiercingStar"
     },
-    "E24_gongbing": {
+    "E24_弓兵": {
       "name": "{E24_GONGBING}",
       "desc": "{E24_GONGBING_DESC}",
       "MAXHP": 150,
@@ -521,7 +521,7 @@
       "CritAnimationKey": "25_gongjian2",
       "CritParticleKey": ""
     },
-    "E25_moyushilaimu": {
+    "E25_魔域史莱姆": {
       "name": "{E25_MOYUSHILAIMU}",
       "desc": "{E25_MOYUSHILAIMU_DESC}",
       "MAXHP": 500,
@@ -540,7 +540,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "PiercingStar"
     },
-    "E26_shixuebianfu": {
+    "E26_嗜血蝙蝠": {
       "name": "{E26_SHIXUEBIANFU}",
       "desc": "{E26_SHIXUEBIANFU_DESC}",
       "MAXHP": 270,
@@ -559,7 +559,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E27_kulouxiaoduizhang": {
+    "E27_骷髅小队长": {
       "name": "{E27_KULOUXIAODUIZHANG}",
       "desc": "{E27_KULOUXIAODUIZHANG_DESC}",
       "MAXHP": 300,
@@ -577,7 +577,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "PiercingStar"
     },
-    "E28_fengwushi": {
+    "E28_风巫师": {
       "name": "{E28_FENGWUSHI}",
       "desc": "{E28_FENGWUSHI_DESC}",
       "MAXHP": 320,
@@ -596,7 +596,7 @@
       "CritAnimationKey": "28_feng2",
       "CritParticleKey": ""
     },
-    "E29_xieyanshilaimu": {
+    "E29_邪眼史莱姆": {
       "name": "{E29_XIEYANSHILAIMU}",
       "desc": "{E29_XIEYANSHILAIMU_DESC}",
       "MAXHP": 350,
@@ -614,7 +614,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "EvilEyeNova"
     },
-    "E30_baiyiwei": {
+    "E30_白衣卫": {
       "name": "{E30_BAIYIWEI}",
       "desc": "{E30_BAIYIWEI_DESC}",
       "MAXHP": 340,
@@ -634,7 +634,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "Glacier"
     },
-    "E31_huiqishi": {
+    "E31_灰骑士": {
       "name": "{E31_HUIQISHI}",
       "desc": "{E31_HUIQISHI_DESC}",
       "MAXHP": 380,
@@ -652,7 +652,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "PiercingStar"
     },
-    "E32_youmingfashi": {
+    "E32_幽冥法师": {
       "name": "{E32_YOUMINGFASHI}",
       "desc": "{E32_YOUMINGFASHI_DESC}",
       "MAXHP": 800,
@@ -670,7 +670,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "VoidBloom"
     },
-    "E33_shilaimu": {
+    "E33_史莱姆": {
       "name": "{E33_SHILAIMU}",
       "desc": "{E33_SHILAIMU_DESC}",
       "MAXHP": 120,
@@ -686,7 +686,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E34_dashilaimu": {
+    "E34_大史莱姆": {
       "name": "{E34_DASHILAIMU}",
       "desc": "{E34_DASHILAIMU_DESC}",
       "MAXHP": 150,
@@ -702,7 +702,7 @@
       "CritAnimationKey": "01_kongshou2",
       "CritParticleKey": ""
     },
-    "E35_bianfu": {
+    "E35_蝙蝠": {
       "name": "{E35_BIANFU}",
       "desc": "{E35_BIANFU_DESC}",
       "MAXHP": 135,
@@ -720,7 +720,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E36_fashi": {
+    "E36_法师": {
       "name": "{E36_FASHI}",
       "desc": "{E36_FASHI_DESC}",
       "MAXHP": 140,
@@ -738,7 +738,7 @@
       "CritAnimationKey": "37_mofa2",
       "CritParticleKey": ""
     },
-    "E37_dusangshi": {
+    "E37_毒丧尸": {
       "name": "{E37_DUSANGSHI}",
       "desc": "{E37_DUSANGSHI_DESC}",
       "MAXHP": 375,
@@ -756,7 +756,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "CrossRake"
     },
-    "E38_dubianfu": {
+    "E38_毒蝙蝠": {
       "name": "{E38_DUBIANFU}",
       "desc": "{E38_DUBIANFU_DESC}",
       "MAXHP": 320,
@@ -776,7 +776,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E39_kuloutoumu": {
+    "E39_骷髅头目": {
       "name": "{E39_KULOUTOUMU}",
       "desc": "{E39_KULOUTOUMU_DESC}",
       "MAXHP": 320,
@@ -794,7 +794,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SolarCleave"
     },
-    "E40_kulou": {
+    "E40_骷髅": {
       "name": "{E40_KULOU}",
       "desc": "{E40_KULOU_DESC}",
       "MAXHP": 150,
@@ -812,7 +812,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E41_jiantouguai": {
+    "E41_尖头怪": {
       "name": "{E41_JIANTOUGUAI}",
       "desc": "{E41_JIANTOUGUAI_DESC}",
       "MAXHP": 40,
@@ -828,7 +828,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E42_shouren": {
+    "E42_兽人": {
       "name": "{E42_SHOUREN}",
       "desc": "{E42_SHOUREN_DESC}",
       "MAXHP": 160,
@@ -844,7 +844,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "CrossRake"
     },
-    "E43_xieshilaimu": {
+    "E43_蟹史莱姆": {
       "name": "{E43_XIESHILAIMU}",
       "desc": "{E43_XIESHILAIMU_DESC}",
       "MAXHP": 140,
@@ -862,7 +862,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E44_gaojigongbing": {
+    "E44_高级弓兵": {
       "name": "{E44_GAOJIGONGBING}",
       "desc": "{E44_GAOJIGONGBING_DESC}",
       "MAXHP": 400,
@@ -880,7 +880,7 @@
       "CritAnimationKey": "25_gongjian2",
       "CritParticleKey": ""
     },
-    "E45_shuairuojinweibing": {
+    "E45_衰弱近卫兵": {
       "name": "{E45_SHUAIRUOJINWEIBING}",
       "desc": "{E45_SHUAIRUOJINWEIBING_DESC}",
       "MAXHP": 400,
@@ -892,14 +892,14 @@
       "drops": {},
       "special": {
         "Weaken": 1,
-        "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E46_kuangbaojinweibing"
+        "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E46_狂暴近卫兵"
       },
       "animationKey": "",
       "particleKey": "SonicPunch",
       "CritAnimationKey": "",
       "CritParticleKey": "SeismicBlow"
     },
-    "E46_kuangbaojinweibing": {
+    "E46_狂暴近卫兵": {
       "name": "{E46_KUANGBAOJINWEIBING}",
       "desc": "{E46_KUANGBAOJINWEIBING_DESC}",
       "MAXHP": 300,
@@ -918,7 +918,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SeismicBlow"
     },
-    "E47_kuairen": {
+    "E47_快人": {
       "name": "{E47_KUAIREN}",
       "desc": "{E47_KUAIREN_DESC}",
       "MAXHP": 375,
@@ -936,7 +936,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E48_qingyiwei": {
+    "E48_青衣卫": {
       "name": "{E48_QINGYIWEI}",
       "desc": "{E48_QINGYIWEI_DESC}",
       "MAXHP": 400,
@@ -956,7 +956,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "Starfall"
     },
-    "E49_mowangshiwei": {
+    "E49_魔王侍卫": {
       "name": "{E49_MOWANGSHIWEI}",
       "desc": "{E49_MOWANGSHIWEI_DESC}",
       "MAXHP": 600,
@@ -975,7 +975,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "Skybreaker"
     },
-    "E50_xunjiequan": {
+    "E50_迅捷犬": {
       "name": "{E50_XUNJIEQUAN}",
       "desc": "{E50_XUNJIEQUAN_DESC}",
       "MAXHP": 180,
@@ -993,7 +993,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "CrossRake"
     },
-    "E51_gangtieguai": {
+    "E51_钢铁怪": {
       "name": "{E51_GANGTIEGUAI}",
       "desc": "{E51_GANGTIEGUAI_DESC}",
       "MAXHP": 10,
@@ -1011,7 +1011,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E52_gaojishouwei": {
+    "E52_高级守卫": {
       "name": "{E52_GAOJISHOUWEI}",
       "desc": "{E52_GAOJISHOUWEI_DESC}",
       "MAXHP": 600,
@@ -1027,7 +1027,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E53_tieguai": {
+    "E53_铁怪": {
       "name": "{E53_TIEGUAI}",
       "desc": "{E53_TIEGUAI_DESC}",
       "MAXHP": 30,
@@ -1045,7 +1045,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E54_shuiyinren": {
+    "E54_水银人": {
       "name": "{E54_SHUIYINREN}",
       "desc": "{E54_SHUIYINREN_DESC}",
       "MAXHP": 420,
@@ -1064,7 +1064,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E55_zhongjiefashi": {
+    "E55_中阶法师": {
       "name": "{E55_ZHONGJIEFASHI}",
       "desc": "{E55_ZHONGJIEFASHI_DESC}",
       "MAXHP": 180,
@@ -1082,7 +1082,7 @@
       "CritAnimationKey": "37_mofa2",
       "CritParticleKey": ""
     },
-    "E56_buwendingjixie": {
+    "E56_不稳定机械": {
       "name": "{E56_BUWENDINGJIXIE}",
       "desc": "{E56_BUWENDINGJIXIE_DESC}",
       "MAXHP": 400,
@@ -1101,7 +1101,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SeismicBlow"
     },
-    "E57_zhuangjiakulou": {
+    "E57_装甲骷髅": {
       "name": "{E57_ZHUANGJIAKULOU}",
       "desc": "{E57_ZHUANGJIAKULOU_DESC}",
       "MAXHP": 150,
@@ -1119,7 +1119,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E58_zhongxingbianfu": {
+    "E58_中型蝙蝠": {
       "name": "{E58_ZHONGXINGBIANFU}",
       "desc": "{E58_ZHONGXINGBIANFU_DESC}",
       "MAXHP": 200,
@@ -1137,7 +1137,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E59_qishishilaimu": {
+    "E59_史莱姆骑士": {
       "name": "{E59_QISHISHILAIMU}",
       "desc": "{E59_QISHISHILAIMU_DESC}",
       "MAXHP": 160,
@@ -1155,7 +1155,7 @@
       "CritAnimationKey": "48_bingshilaimu2",
       "CritParticleKey": ""
     },
-    "E60_duzhangyu": {
+    "E60_毒章鱼": {
       "name": "{E60_DUZHANGYU}",
       "desc": "{E60_DUZHANGYU_DESC}",
       "MAXHP": 380,
@@ -1174,7 +1174,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E61_lieyansangshi": {
+    "E61_烈焰丧尸": {
       "name": "{E61_LIEYANSANGSHI}",
       "desc": "{E61_LIEYANSANGSHI_DESC}",
       "MAXHP": 440,
@@ -1192,7 +1192,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "CrossRake"
     },
-    "E62_dongsigu": {
+    "E62_冻死骨": {
       "name": "{E62_DONGSIGU}",
       "desc": "{E62_DONGSIGU_DESC}",
       "MAXHP": 460,
@@ -1211,7 +1211,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E63_zhengguijinweibing": {
+    "E63_正规近卫兵": {
       "name": "{E63_ZHENGGUIJINWEIBING}",
       "desc": "{E63_ZHENGGUIJINWEIBING_DESC}",
       "MAXHP": 530,
@@ -1223,14 +1223,14 @@
       "drops": {},
       "special": {
         "Weaken": 3,
-        "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E64_tiejiajinweibing"
+        "Reborn": "Data.Blueprints.Enemies.PPart.BP_Enemy_E64_铁甲近卫兵"
       },
       "animationKey": "",
       "particleKey": "SonicPunch",
       "CritAnimationKey": "",
       "CritParticleKey": "SeismicBlow"
     },
-    "E64_tiejiajinweibing": {
+    "E64_铁甲近卫兵": {
       "name": "{E64_TIEJIAJINWEIBING}",
       "desc": "{E64_TIEJIAJINWEIBING_DESC}",
       "MAXHP": 400,
@@ -1249,7 +1249,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SeismicBlow"
     },
-    "E65_jinweiqishi": {
+    "E65_近卫骑士": {
       "name": "{E65_JINWEIQISHI}",
       "desc": "{E65_JINWEIQISHI_DESC}",
       "MAXHP": 460,
@@ -1268,7 +1268,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SolarCleave"
     },
-    "E66_guihuo": {
+    "E66_鬼火": {
       "name": "{E66_GUIHUO}",
       "desc": "{E66_GUIHUO_DESC}",
       "MAXHP": 300,
@@ -1287,7 +1287,7 @@
       "CritAnimationKey": "22_huo2",
       "CritParticleKey": ""
     },
-    "E67_shourenshibing": {
+    "E67_兽人士兵": {
       "name": "{E67_SHOURENSHIBING}",
       "desc": "{E67_SHOURENSHIBING_DESC}",
       "MAXHP": 180,
@@ -1303,7 +1303,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "PiercingStar"
     },
-    "E68_yanwushi": {
+    "E68_炎巫师": {
       "name": "{E68_YANWUSHI}",
       "desc": "{E68_YANWUSHI_DESC}",
       "MAXHP": 560,
@@ -1323,7 +1323,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "FireRing"
     },
-    "E69_hongyimowang": {
+    "E69_红衣魔王": {
       "name": "{E69_HONGYIMOWANG}",
       "desc": "{E69_HONGYIMOWANG_DESC}",
       "MAXHP": 800,
@@ -1342,7 +1342,7 @@
       "CritAnimationKey": "53_mowang2",
       "CritParticleKey": ""
     },
-    "E70_xixueguibojue": {
+    "E70_吸血鬼伯爵": {
       "name": "{E70_XIXUEGUIBOJUE}",
       "desc": "{E70_XIXUEGUIBOJUE_DESC}",
       "MAXHP": 700,
@@ -1361,7 +1361,7 @@
       "CritAnimationKey": "55_xixuegui2",
       "CritParticleKey": ""
     },
-    "E71_zhongchuikulou": {
+    "E71_重锤骷髅": {
       "name": "{E71_ZHONGCHUIKULOU}",
       "desc": "{E71_ZHONGCHUIKULOU_DESC}",
       "MAXHP": 300,
@@ -1379,7 +1379,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SeismicBlow"
     },
-    "E72_fengsugou": {
+    "E72_风速狗": {
       "name": "{E72_FENGSUGOU}",
       "desc": "{E72_FENGSUGOU_DESC}",
       "MAXHP": 400,
@@ -1397,7 +1397,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "CrossRake"
     },
-    "E73_daxingbianfu": {
+    "E73_大型蝙蝠": {
       "name": "{E73_DAXINGBIANFU}",
       "desc": "{E73_DAXINGBIANFU_DESC}",
       "MAXHP": 220,
@@ -1416,7 +1416,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E74_shuairuozhangyu": {
+    "E74_衰弱章鱼": {
       "name": "{E74_SHUAIRUOZHANGYU}",
       "desc": "{E74_SHUAIRUOZHANGYU_DESC}",
       "MAXHP": 500,
@@ -1435,7 +1435,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E75_jihanwushi": {
+    "E75_极寒巫师": {
       "name": "{E75_JIHANWUSHI}",
       "desc": "{E75_JIHANWUSHI_DESC}",
       "MAXHP": 600,
@@ -1455,7 +1455,7 @@
       "CritAnimationKey": "48_bingshilaimu2",
       "CritParticleKey": ""
     },
-    "E76_chushouzhiwu": {
+    "E76_触手植物": {
       "name": "{E76_CHUSHOUZHIWU}",
       "desc": "{E76_CHUSHOUZHIWU_DESC}",
       "MAXHP": 480,
@@ -1474,7 +1474,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E77_gaojiefashi": {
+    "E77_高阶法师": {
       "name": "{E77_GAOJIEFASHI}",
       "desc": "{E77_GAOJIEFASHI_DESC}",
       "MAXHP": 220,
@@ -1493,7 +1493,7 @@
       "CritAnimationKey": "37_mofa2",
       "CritParticleKey": ""
     },
-    "E78_kuloujianshi": {
+    "E78_骷髅剑士": {
       "name": "{E78_KULOUJIANSHI}",
       "desc": "{E78_KULOUJIANSHI_DESC}",
       "MAXHP": 220,
@@ -1512,7 +1512,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SolarCleave"
     },
-    "E79_judabazhaoyu": {
+    "E79_巨大八爪鱼": {
       "name": "{E79_JUDABAZHAOYU}",
       "desc": "{E79_JUDABAZHAOYU_DESC}",
       "MAXHP": 500,
@@ -1532,7 +1532,7 @@
       "CritAnimationKey": "61_juzhua2",
       "CritParticleKey": ""
     },
-    "E80_molong": {
+    "E80_魔龙": {
       "name": "{E80_MOLONG}",
       "desc": "{E80_MOLONG_DESC}",
       "MAXHP": 500,
@@ -1550,7 +1550,7 @@
       "CritAnimationKey": "61_juzhua2",
       "CritParticleKey": ""
     },
-    "E81_silingqishi": {
+    "E81_死灵骑士": {
       "name": "{E81_SILINGQISHI}",
       "desc": "{E81_SILINGQISHI_DESC}",
       "MAXHP": 1000,
@@ -1569,7 +1569,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "SolarCleave"
     },
-    "E82_xuefashi": {
+    "E82_血法师": {
       "name": "{E82_XUEFASHI}",
       "desc": "{E82_XUEFASHI_DESC}",
       "MAXHP": 800,
@@ -1588,7 +1588,7 @@
       "CritAnimationKey": "55_xixuegui2",
       "CritParticleKey": ""
     },
-    "E83_shilaimuxiuluo": {
+    "E83_史莱姆修罗": {
       "name": "{E83_SHILAIMUXIULUO}",
       "desc": "{E83_SHILAIMUXIULUO_DESC}",
       "MAXHP": 800,
@@ -1607,7 +1607,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E84_fengkuangchushou": {
+    "E84_疯狂触手": {
       "name": "{E84_FENGKUANGCHUSHOU}",
       "desc": "{E84_FENGKUANGCHUSHOU_DESC}",
       "MAXHP": 1000,
@@ -1625,7 +1625,7 @@
       "CritAnimationKey": "13_daji2",
       "CritParticleKey": ""
     },
-    "E85_huangjiaqiangbing": {
+    "E85_皇家枪兵": {
       "name": "{E85_HUANGJIAQIANGBING}",
       "desc": "{E85_HUANGJIAQIANGBING_DESC}",
       "MAXHP": 1200,
@@ -1641,7 +1641,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "PiercingStar"
     },
-    "E86_longfu": {
+    "E86_龙蝠": {
       "name": "{E86_LONGFU}",
       "desc": "{E86_LONGFU_DESC}",
       "MAXHP": 1200,
@@ -1659,7 +1659,7 @@
       "CritAnimationKey": "05_bianfu2",
       "CritParticleKey": ""
     },
-    "E87_jianshenfabi": {
+    "E87_箭神·法比": {
       "name": "{E87_JIANSHENFABI}",
       "desc": "{E87_JIANSHENFABI_DESC}",
       "MAXHP": 1000,
@@ -1677,7 +1677,7 @@
       "CritAnimationKey": "65_jianshen2",
       "CritParticleKey": ""
     },
-    "E88_doushengaoba": {
+    "E88_斗神·高巴": {
       "name": "{E88_DOUSHENGAOBA}",
       "desc": "{E88_DOUSHENGAOBA_DESC}",
       "MAXHP": 2000,
@@ -1693,7 +1693,7 @@
       "CritAnimationKey": "69_doushen2",
       "CritParticleKey": ""
     },
-    "E89_jianwang": {
+    "E89_剑王": {
       "name": "{E89_JIANWANG}",
       "desc": "{E89_JIANWANG_DESC}",
       "MAXHP": 800,
@@ -1711,7 +1711,7 @@
       "CritAnimationKey": "63_jianwang2",
       "CritParticleKey": ""
     },
-    "E90_jianshenshashi": {
+    "E90_剑神·沙士": {
       "name": "{E90_JIANSHENSHASHI}",
       "desc": "{E90_JIANSHENSHASHI_DESC}",
       "MAXHP": 1800,
@@ -1727,7 +1727,7 @@
       "CritAnimationKey": "67_jianshen2",
       "CritParticleKey": ""
     },
-    "E91_moshenxieduo": {
+    "E91_魔神·些多": {
       "name": "{E91_MOSHENXIEDUO}",
       "desc": "{E91_MOSHENXIEDUO_DESC}",
       "MAXHP": 2500,
@@ -1745,7 +1745,7 @@
       "CritAnimationKey": "71_moshen2",
       "CritParticleKey": ""
     },
-    "E92_yonghengzhiyao": {
+    "E92_永恒之妖": {
       "name": "{E92_YONGHENGZHIYAO}",
       "desc": "{E92_YONGHENGZHIYAO_DESC}",
       "MAXHP": 1000,
@@ -1763,7 +1763,7 @@
       "CritAnimationKey": "57_damofa2",
       "CritParticleKey": ""
     },
-    "ZHANWEI": {
+    "占位用挡路怪": {
       "name": "占位用挡路怪",
       "desc": "这是占位怪，不要打",
       "MAXHP": 999999,
@@ -1779,7 +1779,7 @@
       "CritAnimationKey": "",
       "CritParticleKey": "Stormbolt"
     },
-    "E42_shouren_archer": {
+    "E42_兽人弓兵": {
       "name": "{E42_SHOUREN_ARCHER}",
       "desc": "{E42_SHOUREN_ARCHER_DESC}",
       "MAXHP": 160,

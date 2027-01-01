@@ -723,56 +723,56 @@
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E28_fengwushi_default_5_6",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_fengwushi",
+        "tag": "MT3_019.BP_Enemy_E28_风巫师_default_5_6",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_风巫师",
         "position": [
           5,
           6
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E27_kulouxiaoduizhang_default_1_9",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_kulouxiaoduizhang",
+        "tag": "MT3_019.BP_Enemy_E27_骷髅小队长_default_1_9",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_骷髅小队长",
         "position": [
           1,
           9
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E27_kulouxiaoduizhang_default_9_3",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_kulouxiaoduizhang",
+        "tag": "MT3_019.BP_Enemy_E27_骷髅小队长_default_9_3",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E27_骷髅小队长",
         "position": [
           9,
           3
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E26_shixuebianfu_default_7_9",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_shixuebianfu",
+        "tag": "MT3_019.BP_Enemy_E26_嗜血蝙蝠_default_7_9",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_嗜血蝙蝠",
         "position": [
           7,
           9
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E26_shixuebianfu_default_7_0",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_shixuebianfu",
+        "tag": "MT3_019.BP_Enemy_E26_嗜血蝙蝠_default_7_0",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_嗜血蝙蝠",
         "position": [
           7,
           0
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E25_moyushilaimu_default_1_3",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_moyushilaimu",
+        "tag": "MT3_019.BP_Enemy_E25_魔域史莱姆_default_1_3",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_魔域史莱姆",
         "position": [
           1,
           3
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E26_shixuebianfu_default_2_5",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_shixuebianfu",
+        "tag": "MT3_019.BP_Enemy_E26_嗜血蝙蝠_default_2_5",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E26_嗜血蝙蝠",
         "position": [
           2,
           5
@@ -795,32 +795,32 @@
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E23_sangshijianshi_default_10_5",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E23_sangshijianshi",
+        "tag": "MT3_019.BP_Enemy_E23_丧尸剑士_default_10_5",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E23_丧尸剑士",
         "position": [
           10,
           5
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E23_sangshijianshi_default_6_7",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E23_sangshijianshi",
+        "tag": "MT3_019.BP_Enemy_E23_丧尸剑士_default_6_7",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E23_丧尸剑士",
         "position": [
           6,
           7
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E22_yanshushi_default_9_9",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E22_yanshushi",
+        "tag": "MT3_019.BP_Enemy_E22_炎术士_default_9_9",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E22_炎术士",
         "position": [
           9,
           9
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E24_gongbing_default_10_8",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_gongbing",
+        "tag": "MT3_019.BP_Enemy_E24_弓兵_default_10_8",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_弓兵",
         "position": [
           10,
           8
@@ -891,8 +891,8 @@
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E25_moyushilaimu_default_4_1",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_moyushilaimu",
+        "tag": "MT3_019.BP_Enemy_E25_魔域史莱姆_default_4_1",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E25_魔域史莱姆",
         "position": [
           4,
           1
@@ -955,16 +955,16 @@
         ]
       },
       {
-        "tag": "MT3_019.BP_Enemy_E24_gongbing_default_0_7",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_gongbing",
+        "tag": "MT3_019.BP_Enemy_E24_弓兵_default_0_7",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E24_弓兵",
         "position": [
           0,
           7
         ]
       },
       {
-        "tag": "Enemies_BP_Enemy_E28_fengwushi_default_7_6",
-        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_fengwushi",
+        "tag": "Enemies_BP_Enemy_E28_风巫师_default_7_6",
+        "bp": "Data.Blueprints.Enemies.MainPart.BP_Enemy_E28_风巫师",
         "position": [
           7,
           6
@@ -1033,7 +1033,7 @@
   },
   "panorama": "",
   "BPClassVarChanged": {
-    "MT3_019.BP_Enemy_E28_fengwushi_default_5_6": {
+    "MT3_019.BP_Enemy_E28_风巫师_default_5_6": {
       "afterBattleVarChanges": {
         "DoorGate18": [
           "\u002B",
@@ -1041,7 +1041,7 @@
         ]
       }
     },
-    "Enemies_BP_Enemy_E28_fengwushi_default_7_6": {
+    "Enemies_BP_Enemy_E28_风巫师_default_7_6": {
       "afterBattleVarChanges": {
         "DoorGate18": [
           "\u002B",
