@@ -63,7 +63,8 @@ end
 ---@class (partial) Source.Scenes.SceneMap.MapSession
 local MapSession = {}
 
-function MapSession:init(scene, environment, preparedEntry)
+function MapSession:init(scene, environment, mapCover, preparedEntry)
+    self._mapCover = mapCover
     self._scene = scene
     self._environment = environment
     self._mapBuilder = MapBuilder.new()
@@ -199,13 +200,6 @@ function MapSession:cancelPendingTransfers()
     self._mapTransferInProgress = false
 end
 
-function MapSession:freezeTeleporterDepartureFrame()
-    if self._pendingTeleporterTransfer ~= nil and not Transition.isTransitionBackgroundFrozen()
-        and not Transition.isTransitionBackgroundFreezePending() then
-        Transition.freezeTransitionBackground()
-    end
-end
-
 function MapSession:_advanceFloor(pending, departing)
     -- Keep an automatic GC cycle out of this construction slice. Restore the
     -- caller's collector before returning to the frame loop, even on failure.
@@ -220,7 +214,7 @@ function MapSession:_advanceFloor(pending, departing)
                 return
             end
         end
-        if not departing and self._pendingTeleporterTransfer == pending then
+        if self._mapCover:isCovered() and self._pendingTeleporterTransfer == pending then
             self:_processTeleporterTransfer(pending)
         end
     end)
@@ -240,22 +234,14 @@ function MapSession:_advanceFloor(pending, departing)
 end
 
 function MapSession:processPendingTransfers()
-    if not Transition.isTransitionBackgroundFrozen() then
-        return
-    end
-    if self._pendingTeleporterTransfer ~= nil then
-        if self._pendingTeleporterTransfer.floor ~= nil then
-            if not self._pendingTeleporterTransfer.departed then
-                self._pendingTeleporterTransfer.departed = true
-                self:_advanceFloor(self._pendingTeleporterTransfer, true)
-            end
-            return
+    local pending = self._pendingTeleporterTransfer
+    if pending ~= nil and not pending.arriving and pending.preparation == nil then
+        -- Prepare adjacent floors during the departure animation. Commit only
+        -- after rendering an opaque cover, even for an already cached map.
+        if self._mapCover:isCovered() or (pending.floor ~= nil and pending.prepared == nil) then
+            self:_advanceFloor(pending, not pending.departed)
+            pending.departed = true
         end
-        if self._pendingTeleporterTransfer.preparation ~= nil then
-            self._mapTransferInProgress = true
-            return
-        end
-        self:_advanceFloor(self._pendingTeleporterTransfer, false)
     end
     if self._pendingWorldTransfer ~= nil and Transition.isTransitionBackgroundFrozen() then
         self:_processWorldTransfer(self._pendingWorldTransfer)
@@ -265,8 +251,6 @@ end
 function MapSession:updateFloorPreparation()
     if not self:hasPendingTransfer() then
         self._floors:warm(self:getCurrentRegionMap(), self._currentRegion and RegionDict[self._currentRegion])
-    elseif self._pendingTeleporterTransfer ~= nil and self._pendingTeleporterTransfer.departed then
-        self:_advanceFloor(self._pendingTeleporterTransfer, false)
     end
 end
 
@@ -274,7 +258,7 @@ function MapSession:collectAfterFloorChange()
     if not self._collectDuringTransition then
         return
     end
-    if not Transition.isInTransition() then
+    if self._pendingTeleporterTransfer == nil then
         self._collectDuringTransition = false
         return
     end
@@ -437,6 +421,8 @@ function MapSession:requestTeleporterTransfer(
         targetStairDirection = targetStairDirection,
     }
     self._pendingTeleporterTransfer = pending
+    self._mapTransferInProgress = true
+    self._mapCover:depart(self:getGameMap():getMapViewRect())
     if findNearest and targetMap ~= self._mapFile and not self:getGameMap():isWorldMap() then
         local ok, floor = pcall(self._floors.take, self._floors, targetMap)
         if not ok then
@@ -444,7 +430,6 @@ function MapSession:requestTeleporterTransfer(
             error(floor, 0)
         end
         pending.floor = floor
-        self._mapTransferInProgress = pending.floor ~= nil
     end
     if PLATFORM == "web" and targetMap ~= self._mapFile
         and os.path.basename(targetMap) ~= MapConstants.WORLD_MANIFEST_FILE then
@@ -459,7 +444,6 @@ function MapSession:requestTeleporterTransfer(
 end
 
 function MapSession:_processTeleporterTransfer(transferData)
-    self._mapTransferInProgress = true
     local targetMap = transferData.targetMap
     local targetPos = transferData.targetPosition
     local moveEnabled = bool(transferData.moveEnabled)
@@ -482,7 +466,6 @@ function MapSession:_processTeleporterTransfer(transferData)
     if self._pendingTeleporterTransfer ~= transferData then
         return
     end
-    self._pendingTeleporterTransfer = nil
     transferData.prepared = nil
     local targetGameMap = self:getGameMap()
     local targetPlayer = targetGameMap:getPlayer()
@@ -494,7 +477,8 @@ function MapSession:_processTeleporterTransfer(transferData)
     end
     if targetPlayer == nil or (transferData.findNearest and targetTeleporter == nil) then
         if sourceMap ~= nil and sourcePosition ~= nil then
-            self:gotoMapAndPos(sourceMap, sourcePosition, true)
+            transferData.entering = true
+            self:_gotoMapAndPos(sourceMap, sourcePosition, true)
         end
         self:_cancelTeleporterTransfer(transferData.player, moveEnabled)
         return
@@ -506,10 +490,9 @@ function MapSession:_processTeleporterTransfer(transferData)
     end
     if transferData.floor ~= nil then
         self._scene:getGameInstance():applyMapInfo(targetMap, targetPos)
-        MapSession.StartPreparedTransition()
         self._collectDuringTransition = true
-    else
-        self:gotoMapAndPos(targetMap, targetPos)
+    elseif targetTeleporter ~= nil then
+        self:_gotoMapAndPos(targetMap, targetPos, true)
     end
     if transferData.record and self._mapFile ~= nil then
         local savedTelepoint = sf.Vector2u.new(targetPos.x, targetPos.y)
@@ -517,13 +500,21 @@ function MapSession:_processTeleporterTransfer(transferData)
         self._scene:getGameInstance():recordTelepoint(self._mapFile, savedTelepoint, targetTag)
     end
     ---@cast targetPlayer Source.MapActors.Player.Player
-    targetPlayer:setMoveEnabled(moveEnabled)
-    self._mapTransferInProgress = false
+    transferData.entering = nil
+    transferData.arriving = true
+    transferData.player = targetPlayer
+    self._mapCover:arrive(targetGameMap:getMapViewRect(), function ()
+        if self._pendingTeleporterTransfer ~= transferData then return end
+        self._pendingTeleporterTransfer = nil
+        self._mapTransferInProgress = false
+        targetPlayer:setMoveEnabled(moveEnabled)
+    end)
 end
 
 function MapSession:_cancelTeleporterTransfer(player, moveEnabled)
     self._collectDuringTransition = false
     if self._pendingTeleporterTransfer ~= nil then
+        self._mapCover:cancel()
         if self._pendingTeleporterTransfer.preparation ~= nil then
             asyncio.cancel_task(self._pendingTeleporterTransfer.preparation)
         end
@@ -770,10 +761,6 @@ function MapSession:recordTerrainDestructions(layerName, positions)
                 ))
         end
     end
-end
-
-function MapSession.StartPreparedTransition()
-    Transition.setTransition(nil, MAP_TRANSITION_TIME)
 end
 
 return class(MapSession)

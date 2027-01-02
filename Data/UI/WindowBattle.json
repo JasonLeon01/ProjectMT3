@@ -1926,14 +1926,24 @@
             "children": []
           },
           {
-            "name": "RetreatTouchArea",
-            "controlId": "Engine.Canvas",
+            "name": "RetreatText",
+            "controlId": "Engine.PlainText",
             "properties": {
-              "size": [
-                128,
-                44
+              "text": "",
+              "characterSize": 18,
+              "outlineThickness": 1,
+              "outlineColor": [
+                0,
+                0,
+                0,
+                255
               ],
-              "visible": false
+              "colour": [
+                255,
+                255,
+                0,
+                255
+              ]
             },
             "slot": {
               "anchors": {
@@ -1947,132 +1957,22 @@
                 ]
               },
               "offsets": {
-                "left": 0,
-                "top": 174,
-                "right": 128,
-                "bottom": 44
+                "left": 64,
+                "top": 196,
+                "right": 0,
+                "bottom": 0
               },
               "alignment": [
-                0,
-                0
+                0.5,
+                0.5
               ],
-              "autoSize": false,
+              "autoSize": true,
               "zOrder": 0
             },
-            "editor": {},
+            "editor": {
+              "previewText": "～撤退(Q)～"
+            },
             "children": []
-          },
-          {
-            "name": "RetreatButtonArea",
-            "controlId": "Engine.Canvas",
-            "properties": {},
-            "slot": {
-              "anchors": {
-                "min": [
-                  0,
-                  0
-                ],
-                "max": [
-                  0,
-                  0
-                ]
-              },
-              "offsets": {
-                "left": 0,
-                "top": 184,
-                "right": 128,
-                "bottom": 24
-              },
-              "alignment": [
-                0,
-                0
-              ],
-              "autoSize": false,
-              "zOrder": 0
-            },
-            "editor": {},
-            "children": [
-              {
-                "name": "RetreatButton",
-                "controlId": "Engine.Button",
-                "properties": {},
-                "slot": {
-                  "anchors": {
-                    "min": [
-                      0,
-                      0
-                    ],
-                    "max": [
-                      1,
-                      1
-                    ]
-                  },
-                  "offsets": {
-                    "left": 0,
-                    "top": 0,
-                    "right": 0,
-                    "bottom": 0
-                  },
-                  "alignment": [
-                    0,
-                    0
-                  ],
-                  "autoSize": false,
-                  "zOrder": 0
-                },
-                "editor": {},
-                "children": []
-              },
-              {
-                "name": "RetreatText",
-                "controlId": "Engine.PlainText",
-                "properties": {
-                  "text": "",
-                  "characterSize": 22,
-                  "outlineThickness": 1,
-                  "outlineColor": [
-                    0,
-                    0,
-                    0,
-                    255
-                  ],
-                  "colour": [
-                    255,
-                    255,
-                    0,
-                    255
-                  ]
-                },
-                "slot": {
-                  "anchors": {
-                    "min": [
-                      0.5,
-                      0.5
-                    ],
-                    "max": [
-                      0.5,
-                      0.5
-                    ]
-                  },
-                  "offsets": {
-                    "left": 0,
-                    "top": 0,
-                    "right": 0,
-                    "bottom": 0
-                  },
-                  "alignment": [
-                    0.5,
-                    0.5
-                  ],
-                  "autoSize": true,
-                  "zOrder": 0
-                },
-                "editor": {
-                  "previewText": "撤退"
-                },
-                "children": []
-              }
-            ]
           },
           {
             "name": "WindowPauseMark",
@@ -2106,6 +2006,121 @@
             "children": []
           }
         ]
+      },
+      {
+        "name": "SpeedButton",
+        "controlId": "Engine.Button",
+        "properties": {
+          "texture": "/Game/Assets/System/BattleSpeed.png",
+          "textureRect": [
+            0,
+            0,
+            24,
+            24
+          ]
+        },
+        "slot": {
+          "anchors": {
+            "min": [
+              1,
+              0
+            ],
+            "max": [
+              1,
+              0
+            ]
+          },
+          "offsets": {
+            "left": -4,
+            "top": 4,
+            "right": 24,
+            "bottom": 24
+          },
+          "alignment": [
+            1,
+            0
+          ],
+          "autoSize": false,
+          "zOrder": 2
+        },
+        "editor": {},
+        "children": []
+      },
+      {
+        "name": "SpeedHint",
+        "controlId": "Engine.GamepadHintBar",
+        "properties": {
+          "size": [
+            16,
+            16
+          ],
+          "characterSize": 12,
+          "visible": false
+        },
+        "slot": {
+          "anchors": {
+            "min": [
+              1,
+              0
+            ],
+            "max": [
+              1,
+              0
+            ]
+          },
+          "offsets": {
+            "left": -32,
+            "top": 8,
+            "right": 16,
+            "bottom": 16
+          },
+          "alignment": [
+            1,
+            0
+          ],
+          "autoSize": false,
+          "zOrder": 2
+        },
+        "editor": {},
+        "children": []
+      },
+      {
+        "name": "RetreatHint",
+        "controlId": "Engine.GamepadHintBar",
+        "properties": {
+          "size": [
+            16,
+            16
+          ],
+          "characterSize": 12,
+          "visible": false
+        },
+        "slot": {
+          "anchors": {
+            "min": [
+              0,
+              0
+            ],
+            "max": [
+              0,
+              0
+            ]
+          },
+          "offsets": {
+            "left": 20,
+            "top": 0,
+            "right": 16,
+            "bottom": 16
+          },
+          "alignment": [
+            0,
+            0
+          ],
+          "autoSize": false,
+          "zOrder": 2
+        },
+        "editor": {},
+        "children": []
       },
       {
         "name": "WindowChrome",

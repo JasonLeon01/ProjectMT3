@@ -906,15 +906,16 @@ function Windows:onFloorTeleporterClose()
 end
 
 function Windows:onFloorTeleporterConfirm(mapKey, telepoint)
+    local movement = self._floorTeleporterMovement
+    if movement == nil or movement.player ~= self._scene:getPlayer() then return end
     local targetMap = self._scene:resolveRegionMapPath(mapKey)
     local targetPosition = sf.Vector2i.new(telepoint.x, telepoint.y)
     ---@cast targetPosition sf.Vector2i
-    local window = self._windowFloorTeleporter:peek()
-    if window ~= nil then
-        window:close()
+    -- The selector has already closed. Keep movement locked until the saved point is revealed.
+    self._floorTeleporterMovement = nil
+    if not self._scene:requestTeleporterTransfer(targetMap, targetPosition, movement.enabled, false, false) then
+        restoreMovement(self, movement, MAP_INPUT_BLOCK_FRAMES)
     end
-    self._scene:gotoMapAndPos(targetMap, targetPosition)
-    restoreMovement(self, self._floorTeleporterMovement, MAP_INPUT_BLOCK_FRAMES)
 end
 
 function Windows:onSaveLoadClose(reason)

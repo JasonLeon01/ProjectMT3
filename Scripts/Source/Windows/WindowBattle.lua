@@ -25,7 +25,7 @@ local Animation = GlobalCore.Animation
 
 ---@class Source.Windows.WindowBattle.Controller
 local Controller = {}
-Controller.windowOptions = { hidden = true, focusable = true }
+Controller.windowOptions = { hidden = true, focusable = true, returnButton = true }
 
 ---@param actor  Source.MapActors.Player.Player
 ---@param slot   string
@@ -136,6 +136,8 @@ function Controller:init(scene)
     self._scene = scene
     self._generation = 0
     self._running = false
+    self._fastForward = false
+    self._normalSpeed = 1
     self._inputDevice = nil
     self._attackSkillKeys = {
         Engine.InputActionKey.new({
@@ -172,7 +174,7 @@ function Controller:bind()
         AttackSkillButton = Controller.requestAttackSkill,
         CriticalButton = Controller.requestCritical,
         DefenseSkillButton = Controller.requestDefenseSkill,
-        RetreatButton = Controller.requestRetreat,
+        SpeedButton = Controller.toggleSpeed,
     }) do
         local action = self:bindCallback(method)
         self._actionButtonColours[name] = self.ui.controls[name]:getColour():copy()
@@ -181,12 +183,13 @@ function Controller:bind()
         self.ui.controls[name]:addConfirmCallback(action)
         self.ui.controls[name]:addKeyDownCallback(self:bindCallback(Controller.onKeyDown))
     end
-    local touchPosition = self.ui.controls["RetreatTouchArea"]:getPosition()
-        - self.ui.controls["RetreatButtonArea"]:getPosition()
-    local touchSize = self.ui.controls["RetreatTouchArea"]:getSize()
-    self.ui.controls["RetreatButton"]:setTouchHitBounds(
-        sf.FloatRect.new(touchPosition, sf.Vector2f.new(touchSize.x, touchSize.y))
-    )
+    self.ui.controls.SpeedHint:setHints({
+        Engine.GamepadHint.new({ Button = Engine.JoystickButton.getRB(), Text = "", LongPress = false }),
+    })
+    self.ui.controls.RetreatHint:setHints({
+        Engine.GamepadHint.new({ Button = Engine.JoystickButton.getB(), Text = "", LongPress = false }),
+    })
+    self:watch(self, "_fastForward", Controller.refreshSpeed)
     for _, kind in ipairs({ "Lit", "Dim" }) do
         for index = 1, self:getBreathBox(kind):getCount() do
             self._breathColours[kind][index] = self:getBreathCanvas(kind, index):getColour():copy()
@@ -355,9 +358,37 @@ end
 
 function Controller:refreshInputHints()
     self._inputDevice = InputPresentation.GetDevice()
-    self.ui.controls.RetreatButton:setGamepadButton(
-        self._inputDevice == Engine.InputHintDevice.Gamepad and Engine.JoystickButton.getB() or nil
-    )
+    local gamepad = self._inputDevice == Engine.InputHintDevice.Gamepad
+    self.ui.controls.RetreatText:setVisible(self._inputDevice == Engine.InputHintDevice.KeyboardMouse)
+    self.ui.controls.RetreatHint:setVisible(gamepad)
+    self.ui.controls.SpeedHint:setVisible(gamepad)
+end
+
+function Controller:refreshSpeed()
+    local x = self._fastForward and 24 or 0
+    self.ui.controls.SpeedButton:setTextureRect(Engine.ToIntRect(x, 0, 24, 24))
+end
+
+function Controller:restoreSpeed()
+    if self._fastForward then
+        GlobalCore.TimeManager.setSpeed(self._normalSpeed)
+        self._fastForward = false
+    end
+end
+
+function Controller:toggleSpeed()
+    if not self._running or self._retreatRequested then return end
+    if self._fastForward then
+        self:restoreSpeed()
+    else
+        self._normalSpeed = GlobalCore.TimeManager.getSpeed()
+        GlobalCore.TimeManager.setSpeed(Battle.fastForwardSpeed)
+        self._fastForward = true
+    end
+end
+
+function Controller:onReturn()
+    self:requestRetreat()
 end
 
 function Controller:onTick(deltaTime)
@@ -504,6 +535,9 @@ function Controller:onKeyDown(_kwargs)
     if Input.getKeyPressed(sf.Keyboard.Key.Q, true)
         or Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getB(), true) then
         self:requestRetreat()
+    elseif Input.getKeyPressed(sf.Keyboard.Key.Space, true)
+        or Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getRB(), true) then
+        self:toggleSpeed()
     elseif Input.getKeyPressed(sf.Keyboard.Key.C, true)
         or Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getA(), true) then
         self:requestCritical()
@@ -772,7 +806,7 @@ function Controller:refreshCritical()
         self:refreshActionButton("CriticalButton", false, false)
         self:refreshActionButton("AttackSkillButton", false, false)
         self:refreshActionButton("DefenseSkillButton", false, false)
-        self.ui.controls["RetreatButton"]:setActive(self._running and not self._retreatRequested)
+        self.ui.controls.SpeedButton:setActive(false)
         return
     end
     self:refreshActionButton(
@@ -787,7 +821,7 @@ function Controller:refreshCritical()
         "DefenseSkillButton", self._defenseSkillSelected,
         not self._defenseSkillSelected and self:canDefenseSkill(self._player)
     )
-    self.ui.controls["RetreatButton"]:setActive(true)
+    self.ui.controls.SpeedButton:setActive(true)
 end
 
 function Controller:refreshBreath(side, state)
@@ -859,6 +893,7 @@ function Controller:finish(result)
 end
 
 function Controller:cancel()
+    self:restoreSpeed()
     self._generation = self._generation + 1
     self._running = false
     self._criticalSelected = false

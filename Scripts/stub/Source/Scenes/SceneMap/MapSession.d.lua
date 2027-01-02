@@ -1,6 +1,7 @@
 ---@meta Source.Scenes.SceneMap.MapSession
 
 ---@class Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer
+---@field arriving?            boolean
 ---@field departed?            boolean
 ---@field entering?            boolean
 ---@field floor?               Source.Mota.FloorPreparation.Floor
@@ -21,6 +22,7 @@
 ---@field targetPosition sf.Vector2i
 
 ---@class Source.Scenes.SceneMap.MapSession
+---@field private _mapCover                  Source.Scenes.SceneMap.MapCover
 ---@field private _scene                     Source.Scenes.SceneMap.SceneMap
 ---@field private _environment               Source.Scenes.SceneMap.Environment
 ---@field private _mapBuilder                Source.SceneComponents.SceneMapBuilder
@@ -38,14 +40,16 @@ local MapSession = {}
 
 ---@param scene          Source.Scenes.SceneMap.SceneMap
 ---@param environment    Source.Scenes.SceneMap.Environment
+---@param mapCover       Source.Scenes.SceneMap.MapCover
 ---@param preparedEntry? Source.SceneComponents.SceneMapBuilder.PreparedEntry
 ---@return Source.Scenes.SceneMap.MapSession
-function MapSession.new(scene, environment, preparedEntry) end
+function MapSession.new(scene, environment, mapCover, preparedEntry) end
 
 ---@param scene          Source.Scenes.SceneMap.SceneMap
 ---@param environment    Source.Scenes.SceneMap.Environment
+---@param mapCover       Source.Scenes.SceneMap.MapCover
 ---@param preparedEntry? Source.SceneComponents.SceneMapBuilder.PreparedEntry
-function MapSession:init(scene, environment, preparedEntry) end
+function MapSession:init(scene, environment, mapCover, preparedEntry) end
 
 ---@return GameMap
 function MapSession:getGameMap() end
@@ -86,16 +90,13 @@ function MapSession:cancelPendingTransfers() end
 ---@param departing boolean
 function MapSession:_advanceFloor(pending, departing) end
 
---- Advance adjacent terrain preparation or finish a confirmed stair transfer before drawing.
+--- Warm adjacent floors while no transfer is pending.
 function MapSession:updateFloorPreparation() end
 
 --- Advance incremental garbage collection after presenting a frame of the stair transition.
 function MapSession:collectAfterFloorChange() end
 
---- Capture the outgoing map and its overlays during this frame's composition.
-function MapSession:freezeTeleporterDepartureFrame() end
-
---- Apply queued destinations after the outgoing frame has been frozen.
+--- Advance queued transfers after drawing the outgoing frame and its map cover.
 function MapSession:processPendingTransfers() end
 
 function MapSession:dispose() end
@@ -235,8 +236,5 @@ function MapSession:recordTerrainDestructions(layerName, positions) end
 
 ---@return boolean
 function MapSession:hasPendingTransfer() end
-
---- Start a crossfade from the already captured departure frame before rendering the destination.
-function MapSession.StartPreparedTransition() end
 
 return MapSession

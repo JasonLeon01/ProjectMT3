@@ -109,6 +109,8 @@ function Window:onHPChanged(side, delta) end
 ---@param kwargs Engine.UiInputEventArguments
 function Window:onKeyDown(kwargs) end
 
+function Window:onReturn() end
+
 ---@param deltaTime number
 function Window:onTick(deltaTime) end
 
@@ -163,6 +165,8 @@ function Window:refreshInputHints() end
 
 function Window:refreshLocale() end
 
+function Window:refreshSpeed() end
+
 function Window:requestAttackSkill() end
 
 function Window:requestCritical() end
@@ -170,6 +174,8 @@ function Window:requestCritical() end
 function Window:requestDefenseSkill() end
 
 function Window:requestRetreat() end
+
+function Window:restoreSpeed() end
 
 ---@param delay  number
 ---@param action fun()
@@ -187,5 +193,7 @@ function Window:setPortrait(name, actor) end
 ---@param units? integer
 ---@return integer
 function Window:skillBreathCost(state, units) end
+
+function Window:toggleSpeed() end
 
 return Window

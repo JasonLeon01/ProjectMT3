@@ -7,6 +7,7 @@ local Logging = require("Global.Utils.Logging")
 local GameSystem = require("Source.System")
 local GameplayScene = require("Source.Gameplay.GameplayScene")
 local MapBuilder = require("Source.SceneComponents.MapBuilder")
+local MapCover = require("Source.Scenes.SceneMap.MapCover")
 local MapSession = require("Source.Scenes.SceneMap.MapSession")
 local Dialogue = require("Source.Scenes.SceneMap.Dialogue")
 local Windows = require("Source.Scenes.SceneMap.Windows")
@@ -72,7 +73,8 @@ function Scene:onCreate()
     uiManager:setFocusNavigationEnabled(true)
     self.player = self.inst:getPlayer()
     self._environment = Environment.new()
-    self._maps = MapSession.new(self, self._environment, self._preparedEntry)
+    self._mapCover = MapCover.new()
+    self._maps = MapSession.new(self, self._environment, self._mapCover, self._preparedEntry)
     self._preparedEntry = nil
     self._dialogue = Dialogue.new(self)
     self._mapMessages = MapMessages.new(self)
@@ -193,6 +195,7 @@ function Scene:onDestroy()
     self._windows:dispose()
     self._environment:dispose()
     self._playerHUD:dispose()
+    self._mapCover:dispose()
     self._regionTitleUI:dispose()
 end
 
@@ -248,6 +251,8 @@ function Scene:onTick(deltaTime)
     if self._gameClear ~= nil and not self:canSubmitScore() then
         self:_interruptGameClear(false)
     end
+    self._mapCover:update(deltaTime)
+    self._regionTitleUI:update(deltaTime)
     self._tutorials:update()
     self._messageGesture:update()
     self._environment:updateAudio(deltaTime)
@@ -266,7 +271,6 @@ function Scene:onTick(deltaTime)
     gameMap:onTick(deltaTime)
     gameMap:updateAutoTileAnimation(deltaTime)
     self._environment:updateWorld(self:getGameMap(), self.player, deltaTime)
-    self._regionTitleUI:update(deltaTime)
     if not self._maps:hasPendingTransfer() and self._windows:canOpenMenu() and Scene.IsMenuOpenTriggered() then
         self:openMenu()
     end
@@ -274,10 +278,10 @@ function Scene:onTick(deltaTime)
 end
 
 function Scene:onLateTick(deltaTime)
+    self._maps:collectAfterFloorChange()
     if self._maps:isTransferInProgress() then
         return super(Scene, self).onLateTick(deltaTime)
     end
-    self._maps:collectAfterFloorChange()
     if self._mapClickMoveBlockedUntilLateTick or self:isMapClickMoveBlocked() then
         Scene.ConsumeMapClickMoveInput()
         self._mapClickMoveBlockedUntilLateTick = false
@@ -333,6 +337,7 @@ end
 
 function Scene:_drawCommonTipOverlay()
     super(Scene, self)._drawCommonTipOverlay()
+    self._mapCover:draw()
     if self._regionTitleUI:getVisible() then
         self._regionTitleUI:draw()
     end
@@ -343,7 +348,6 @@ function Scene:_renderHandle(deltaTime)
     self._maps:updateFloorPreparation()
     self._tutorials:updateUI(deltaTime)
     self:getGameMap():show()
-    self._maps:freezeTeleporterDepartureFrame()
     super(Scene, self)._renderHandle(deltaTime)
     local renderedMap = self:getGameMap()
     self._maps:processPendingTransfers()

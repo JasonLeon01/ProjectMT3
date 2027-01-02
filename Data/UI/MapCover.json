@@ -1,0 +1,123 @@
+{
+  "type": "uiAsset",
+  "designSize": {
+    "width": 352,
+    "height": 352
+  },
+  "palette": {
+    "exposed": true,
+    "displayName": "Map Cover",
+    "category": "Scenes"
+  },
+  "root": {
+    "name": "Root",
+    "controlId": "Engine.Canvas",
+    "properties": {
+      "size": [
+        352,
+        352
+      ]
+    },
+    "editor": {},
+    "children": [
+      {
+        "name": "Cover",
+        "controlId": "Engine.Image",
+        "properties": {
+          "texture": "/Game/Assets/System/MapCover.png",
+          "visible": false
+        },
+        "slot": {
+          "anchors": {
+            "min": [
+              0,
+              0
+            ],
+            "max": [
+              0,
+              0
+            ]
+          },
+          "offsets": {
+            "left": 0,
+            "top": 0,
+            "right": 352,
+            "bottom": 352
+          },
+          "alignment": [
+            0,
+            0
+          ],
+          "autoSize": false,
+          "zOrder": 2
+        },
+        "editor": {},
+        "children": []
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "Departure",
+      "target": "Cover",
+      "duration": 0.6923076923076923,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "tracks": {
+        "colour": [
+          {
+            "time": 0,
+            "value": [
+              255,
+              255,
+              255,
+              0
+            ]
+          },
+          {
+            "time": 0.6923076923076923,
+            "value": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Arrival",
+      "target": "Cover",
+      "duration": 0.6923076923076923,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "tracks": {
+        "colour": [
+          {
+            "time": 0,
+            "value": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "time": 0.6923076923076923,
+            "value": [
+              255,
+              255,
+              255,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
