@@ -1,6 +1,9 @@
 ---@meta Source.Scenes.SceneMap.MapSession
 
 ---@class Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer
+---@field departed?            boolean
+---@field entering?            boolean
+---@field floor?               Source.Mota.FloorPreparation.Floor
 ---@field preparation?         AsyncioTask
 ---@field prepared?            Source.SceneComponents.SceneMapBuilder.PreparedEntry
 ---@field player               Source.MapActors.Player.Player
@@ -24,6 +27,8 @@
 ---@field private _preparedEntry             Source.SceneComponents.SceneMapBuilder.PreparedEntry | nil
 ---@field private _gameMap                   GameMap | nil
 ---@field private _mapFile                   string | nil
+---@field private _floors                    Source.Mota.FloorPreparation
+---@field private _collectDuringTransition   boolean
 ---@field private _currentRegion             string | nil
 ---@field private _previewPaths              { mapKey: string, currentMap: string, mapPath: string, currentPath: string } | nil
 ---@field private _pendingTeleporterTransfer Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer | nil
@@ -75,6 +80,17 @@ function MapSession:isTransferInProgress() end
 
 --- Cancel a queued transfer and restore the player captured when it was requested.
 function MapSession:cancelPendingTransfers() end
+
+---@private
+---@param pending   Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer
+---@param departing boolean
+function MapSession:_advanceFloor(pending, departing) end
+
+--- Advance adjacent terrain preparation or finish a confirmed stair transfer before drawing.
+function MapSession:updateFloorPreparation() end
+
+--- Advance incremental garbage collection after presenting a frame of the stair transition.
+function MapSession:collectAfterFloorChange() end
 
 --- Capture the outgoing map and its overlays during this frame's composition.
 function MapSession:freezeTeleporterDepartureFrame() end
@@ -180,6 +196,12 @@ function MapSession:_processWorldTransfer(transferData) end
 ---@param blockTransition? boolean
 function MapSession:gotoMapAndPos(mapPath, pos, blockTransition) end
 
+---@private
+---@param mapPath          string
+---@param pos              sf.Vector2i | nil
+---@param blockTransition? boolean
+function MapSession:_gotoMapAndPos(mapPath, pos, blockTransition) end
+
 ---@return boolean
 function MapSession:tryCenterSymmetricTeleport() end
 
@@ -213,5 +235,8 @@ function MapSession:recordTerrainDestructions(layerName, positions) end
 
 ---@return boolean
 function MapSession:hasPendingTransfer() end
+
+--- Start a crossfade from the already captured departure frame before rendering the destination.
+function MapSession.StartPreparedTransition() end
 
 return MapSession

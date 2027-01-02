@@ -32,7 +32,7 @@ local ManagerFunctions = GlobalFunctions.Manager
 local function bindSceneShortcut(sceneRef, action)
     return function ()
         local scene = sceneRef[1]
-        if scene ~= nil then
+        if scene ~= nil and not scene._maps:hasPendingTransfer() then
             return action(scene)
         end
         return false
@@ -85,27 +85,27 @@ function Scene:onCreate()
         self.inst,
         function ()
             local scene = sceneRef[1]
-            if scene ~= nil then
+            if scene ~= nil and not scene._maps:hasPendingTransfer() then
                 scene:openMenu()
             end
         end,
         function (right)
             local scene = sceneRef[1]
-            if scene ~= nil then
+            if scene ~= nil and not scene._maps:hasPendingTransfer() then
                 return scene:switchPlayer(right)
             end
             return false
         end,
         function ()
             local scene = sceneRef[1]
-            if scene ~= nil then scene:showHotkeys() end
+            if scene ~= nil and not scene._maps:hasPendingTransfer() then scene:showHotkeys() end
         end,
         {
             enemyBook = bindSceneShortcut(sceneRef, Scene.showEnemyBook),
             floorTeleporter = bindSceneShortcut(sceneRef, Scene.showFloorTeleporter),
             shopRecords = bindSceneShortcut(sceneRef, Scene.showShopRecords),
             magicDoor = bindSceneShortcut(sceneRef, Scene.showMagicDoor),
-            bottle = bindSceneShortcut(sceneRef, Scene.showBottle)
+            bottle = bindSceneShortcut(sceneRef, Scene.showBottle),
         }
     )
     self._regionTitleUI = RegionTitleController.new(Display.getGameSize())
@@ -212,7 +212,7 @@ function Scene:onFixedTick(fixedDelta)
 end
 
 function Scene:onInput()
-    if self._maps:isTransferInProgress() or self:isInputBlocked() or self:areMapShortcutsBlocked() then
+    if self._maps:hasPendingTransfer() or self:isInputBlocked() or self:areMapShortcutsBlocked() then
         return
     end
     if Input.isAnyJoystickButtonTriggered(Engine.JoystickButton.getY(), false) and self:showMessages() then
@@ -257,6 +257,7 @@ function Scene:onTick(deltaTime)
     end
     if self._maps:isTransferInProgress() then
         self:_updateVirtualJoystickMovement(false)
+        self:blockMapInput(1)
         return super(Scene, self).onTick(deltaTime)
     end
     self._mapClickMoveBlockedUntilLateTick = self:isMapClickMoveBlocked()
@@ -266,7 +267,7 @@ function Scene:onTick(deltaTime)
     gameMap:updateAutoTileAnimation(deltaTime)
     self._environment:updateWorld(self:getGameMap(), self.player, deltaTime)
     self._regionTitleUI:update(deltaTime)
-    if self._windows:canOpenMenu() and Scene.IsMenuOpenTriggered() then
+    if not self._maps:hasPendingTransfer() and self._windows:canOpenMenu() and Scene.IsMenuOpenTriggered() then
         self:openMenu()
     end
     return super(Scene, self).onTick(deltaTime)
@@ -276,6 +277,7 @@ function Scene:onLateTick(deltaTime)
     if self._maps:isTransferInProgress() then
         return super(Scene, self).onLateTick(deltaTime)
     end
+    self._maps:collectAfterFloorChange()
     if self._mapClickMoveBlockedUntilLateTick or self:isMapClickMoveBlocked() then
         Scene.ConsumeMapClickMoveInput()
         self._mapClickMoveBlockedUntilLateTick = false
@@ -293,6 +295,9 @@ function Scene:loadMap(mapPath, initialPosition)
     Logging.info("Loading map: %s", mapPath)
     local startTime = perfCounter()
     local mapFile, mapData = self._maps:replaceMap(mapPath, initialPosition)
+    if self._maps:getMapFile() ~= mapFile then
+        return assert(self._maps:getMapFile())
+    end
     if not self:getGameMap():isWorldMap() and MapPath.BasenameWithoutExtension(mapFile) == "MT3_025"
         and self.inst:getVariable("floor25Phase") >= 2 then
         ---@cast mapData Global.GameMap.MapData
@@ -335,12 +340,16 @@ function Scene:_drawCommonTipOverlay()
 end
 
 function Scene:_renderHandle(deltaTime)
+    self._maps:updateFloorPreparation()
     self._tutorials:updateUI(deltaTime)
     self:getGameMap():show()
     self._maps:freezeTeleporterDepartureFrame()
     super(Scene, self)._renderHandle(deltaTime)
+    local renderedMap = self:getGameMap()
     self._maps:processPendingTransfers()
-    self._windows:afterRender()
+    if not self._maps:isTransferInProgress() and self:getGameMap() == renderedMap then
+        self._windows:afterRender()
+    end
 end
 
 function Scene.IsMenuOpenTriggered()
@@ -643,7 +652,7 @@ end
 
 function Scene.ShowRegionTitle(region)
     RegionTitleController.Publish({
-        region = region
+        region = region,
     })
 end
 

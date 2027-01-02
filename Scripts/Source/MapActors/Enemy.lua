@@ -26,7 +26,7 @@ local operationExpressions = {
     ["/"] = "current / value",
     ["//"] = "current // value",
     ["%"] = "current % value",
-    ["**"] = "current ^ value"
+    ["**"] = "current ^ value",
 }
 
 ---@class Source.MapActors.Enemy
@@ -57,6 +57,7 @@ function Enemy:init(texture, rect, tag)
             )
         )
     end
+    abilitySystem:_bindOwnerLifetime()
 end
 
 function Enemy:_getAfterBattleOperation(key)
@@ -95,7 +96,7 @@ function Enemy:_preparePostBattle(player, scene)
         ),
         Effects.CreateInstantModifierSpec(
             "Combat.Reward.Exp", "EXP", GlobalCore.GameplayModifier.OPERATION_ADD, self.attributes.EXP, eventData
-        )
+        ),
     }
     local playerAbilitySystem = player:getAbilitySystemComponent()
     for _, effectSpec in ipairs(effectSpecs) do
@@ -106,7 +107,7 @@ function Enemy:_preparePostBattle(player, scene)
         spawnActors = spawnActors,
         droppedActors = droppedActors,
         spawnLayer = spawnLayer,
-        effectSpecs = effectSpecs
+        effectSpecs = effectSpecs,
     }
 end
 
@@ -170,7 +171,7 @@ function Enemy:completeBattle(player, scene, hp, breath, addedStates)
         ),
         Effects.CreateInstantModifierSpec(
             "Combat.Breath", "breath", GlobalCore.GameplayModifier.OPERATION_OVERRIDE, breath, eventData
-        )
+        ),
     }
     for _, stateID in ipairs({ "Poisoned", "Weak" }) do
         local stacks = addedStates[stateID]

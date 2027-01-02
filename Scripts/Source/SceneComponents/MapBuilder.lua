@@ -6,8 +6,9 @@ local WorldGeometry = require("Global.WorldGeometry")
 local PathPreviewComponent = require("Global.Components.PathPreviewComponent")
 local PathRouteState = require("Global.Components.PathRouteState")
 local Data = require("Global.Data")
-local FloorMapPreview = require("Source.SceneComponents.FloorMapPreview")
+local FileBatch = require("Global.Utils.FileBatch")
 local MapPath = require("Global.Utils.MapPath")
+local FloorMapPreview = require("Source.SceneComponents.FloorMapPreview")
 local MapClickAutoPath = require("Source.SceneComponents.MapClickAutoPath")
 local MovementDangerPreviewComponent = require("Source.SceneComponents.MovementDangerPreviewComponent")
 local MovementDangerState = require("Source.SceneComponents.MovementDangerState")
@@ -29,7 +30,7 @@ local MAP_ENTRY_WORK_SECONDS = 0.032
 ---@class (partial) Source.SceneComponents.SceneMapBuilder
 local SceneMapBuilder = {
     _TELEPOINT_MARKER_FILL_COLOUR = sf.Color.new(0, 255, 0, 64),
-    _TELEPOINT_MARKER_OUTLINE_THICKNESS = 2.0
+    _TELEPOINT_MARKER_OUTLINE_THICKNESS = 2.0,
 }
 
 ---@param data integer[] | nil
@@ -80,6 +81,10 @@ end
 ---@diagnostic disable-next-line: unused
 function SceneMapBuilder:resolveMapPath(mapPath, currentMap)
     local candidates = MapDataParser.GetPathCandidates(mapPath, currentMap)
+    -- A single candidate is also the result when the file is missing.
+    if #candidates == 1 then
+        return candidates[1]
+    end
     for _, candidate in ipairs(candidates) do
         if Engine.dataExists(SceneMapBuilder.GetMapDataPath(candidate)) then
             return candidate
@@ -91,7 +96,7 @@ function SceneMapBuilder:resolveMapPath(mapPath, currentMap)
     return MapPath.Normalise(mapPath)
 end
 
-function SceneMapBuilder:loadMapData(mapPath, currentMap)
+function SceneMapBuilder:loadMapData(mapPath, currentMap, conversion)
     local resolvedPath = self:resolveMapPath(mapPath, currentMap)
     local _, extension = os.path.splitext(resolvedPath)
     assert(extension:lower() == ResourceFileConstants.DATA_EXTENSION, "Unsupported map data format: " .. resolvedPath)
@@ -99,7 +104,12 @@ function SceneMapBuilder:loadMapData(mapPath, currentMap)
     if isWorldManifest then
         WorldDirectoryValidator.Validate(MapDataParser.DATA_ROOT, resolvedPath)
     end
-    local data = Engine.loadData(SceneMapBuilder.GetMapDataPath(resolvedPath))
+    local data
+    if conversion ~= nil then
+        data = FileBatch.ReadData(conversion)
+    else
+        data = Engine.loadData(SceneMapBuilder.GetMapDataPath(resolvedPath))
+    end
     ---@cast data table
     if isWorldManifest then
         assert(data.type == MapConstants.WORLD_MAP_TYPE, "_world.json must declare type as worldMap: " .. resolvedPath)
@@ -174,7 +184,7 @@ function SceneMapBuilder.GetMapDataPath(mapPath)
     return MapDataParser.GetDataPath(mapPath)
 end
 
-function SceneMapBuilder.GenerateTilemap(data, layerOrder, width, height)
+function SceneMapBuilder.GenerateTilemap(data, layerOrder, width, height, beforeResolve)
     local mapWidth = width
     local mapHeight = height
     local layerDataList = {}
@@ -244,6 +254,9 @@ function SceneMapBuilder.GenerateTilemap(data, layerOrder, width, height)
         tileLayerData.layerTilesetKey = layerData.layerTileset
         layerDataList[#layerDataList + 1] = tileLayerData
     end
+    if beforeResolve ~= nil then
+        beforeResolve(requests)
+    end
     local mapLayers = {}
     for _, tileLayerData in ipairs(layerDataList) do
         local autoTileTextures = {}
@@ -261,27 +274,36 @@ function SceneMapBuilder.GenerateTilemap(data, layerOrder, width, height)
     return Engine.Tilemap.new(mapLayers)
 end
 
-function SceneMapBuilder.GenerateActors(data, checkpoint)
+function SceneMapBuilder.CreateActorBatch(data)
     local classVarChanges = data.BPClassVarChanged
     local actors = {}
-    for _, layerName in ipairs(data.layerOrder) do
-        local layerActors = {}
-        actors[layerName] = layerActors
-        for _, actorData in ipairs(data.actors[layerName] or {}) do
-            if checkpoint ~= nil then
-                checkpoint()
+    local layerIndex, actorIndex = 1, 1
+    return function (deadline)
+        local progressed = false
+        while layerIndex <= #data.layerOrder do
+            local layerName = assert(data.layerOrder[layerIndex])
+            local layerActors = actors[layerName] or {}
+            actors[layerName] = layerActors
+            ---@type Global.Data.ActorData[]
+            local placements = data.actors[layerName] or {}
+            while actorIndex <= #placements do
+                if progressed and deadline ~= nil and perfCounter() >= deadline then
+                    return nil
+                end
+                ---@type Global.Data.ActorData
+                local placement = assert(placements[actorIndex])
+                local changes = classVarChanges and classVarChanges[tostring(placement.tag or "")]
+                local actor = Data.GenActorFromData(placement, layerName, changes)
+                if actor ~= nil then
+                    layerActors[#layerActors + 1] = actor
+                end
+                actorIndex = actorIndex + 1
+                progressed = true
             end
-            local actorChanges = nil
-            if classVarChanges ~= nil then
-                actorChanges = classVarChanges[tostring(actorData.tag or "")]
-            end
-            local actor = Data.GenActorFromData(actorData, layerName, actorChanges)
-            if actor ~= nil then
-                layerActors[#layerActors + 1] = actor
-            end
+            layerIndex, actorIndex = layerIndex + 1, 1
         end
+        return actors
     end
-    return actors
 end
 
 ---@async
@@ -305,7 +327,13 @@ function SceneMapBuilder:prepareInitialMap(mapPath, workSeconds)
     ---@cast data Global.GameMap.MapData
     checkpoint()
     local tilemap = SceneMapBuilder.GenerateTilemap(data.layers, data.layerOrder, data.width, data.height)
-    local actors = SceneMapBuilder.GenerateActors(data, checkpoint)
+    checkpoint()
+    local buildActors = SceneMapBuilder.CreateActorBatch(data)
+    local actors = buildActors(deadline)
+    while actors == nil do
+        checkpoint()
+        actors = buildActors(deadline)
+    end
     checkpoint()
     return { file = file, data = data, actors = actors, tilemap = tilemap }
 end
@@ -335,7 +363,7 @@ function SceneMapBuilder:generateGameMap(data, camera, emitCreateEvents, preview
         self:_configureInteractiveMap(result)
         result:setAmbientLight(data.ambientLight)
     end
-    local actors = preparedActors or SceneMapBuilder.GenerateActors(data)
+    local actors = preparedActors or assert(SceneMapBuilder.CreateActorBatch(data)())
     result:beginActorBatch()
     for _, layerName in ipairs(data.layerOrder) do
         for _, actor in ipairs(actors[layerName]) do
@@ -411,7 +439,7 @@ function SceneMapBuilder:buildFloorMapPreview(
             self._floorMapPreviews[mapPath] = {
                 mapData = mapData,
                 regions = {},
-                visibilityRevision = visibilityRevision
+                visibilityRevision = visibilityRevision,
             }
         else
             ---@cast mapData Global.GameMap.MapData
@@ -433,7 +461,7 @@ function SceneMapBuilder:buildFloorMapPreview(
                 addedActors = inst:getAddedActors(mapPath),
                 actorPositions = inst:getActorPositions(mapPath),
                 destroyedActors = inst:getDestroyedActors(mapPath),
-                excludedActors = {}
+                excludedActors = {},
             })
             local hideDisconnectedRegions = GameMap.HideDisconnectedRegions
             if isCurrentMap and activeMap ~= nil then
@@ -446,7 +474,7 @@ function SceneMapBuilder:buildFloorMapPreview(
             self._floorMapPreviews[mapPath] = {
                 content = content,
                 mapData = mapData,
-                visibilityRevision = visibilityRevision
+                visibilityRevision = visibilityRevision,
             }
         end
     end
@@ -490,7 +518,7 @@ function SceneMapBuilder:buildFloorMapPreview(
             x = visibleLeft,
             y = visibleTop,
             width = visibleRight - visibleLeft,
-            height = visibleBottom - visibleTop
+            height = visibleBottom - visibleTop,
         }
         local movedActors = WorldActorRecords.CollectMoved(preview.mapData, inst, mapPath)
         local movedActorTags = {}
@@ -546,7 +574,7 @@ function SceneMapBuilder:buildFloorMapPreview(
                         addedActors = persistedActors,
                         actorPositions = localActorPositions,
                         destroyedActors = inst:getDestroyedActors(mapPath),
-                        excludedActors = movedActorTags
+                        excludedActors = movedActorTags,
                     })
                     content:setHideDisconnectedRegions(false)
                     content:applyTerrainDestructions(inst:getTerrainDestructions(region.path))
