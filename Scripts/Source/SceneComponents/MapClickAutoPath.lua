@@ -15,6 +15,7 @@ local NEIGHBOUR_OFFSETS = { NEIGHBOUR_OFFSET_DOWN, NEIGHBOUR_OFFSET_UP, NEIGHBOU
 
 ---@class Source.SceneComponents.MapClickAutoPath
 local MapClickAutoPath = {}
+MapClickAutoPath.InstantClickMove = false
 
 ---@type table<GameMap, Source.SceneComponents.MapClickAutoPath>
 local mapControllers = setmetatable({}, { __mode = "kv" })
@@ -81,6 +82,9 @@ function MapClickAutoPath:onLateTick(_deltaTime)
 end
 
 function MapClickAutoPath:onTick(_deltaTime)
+    if not self._autoPathing and #self._pendingGoals == 0 and not self._routeState:hasRoute() then
+        return
+    end
     local player = self._parent:getPlayer()
     if player == nil then
         self._autoPathing = false
@@ -111,12 +115,12 @@ function MapClickAutoPath:onTick(_deltaTime)
         self._routeState:clear()
     end
     if self._previewMapX ~= currentPos.x or self._previewMapY ~= currentPos.y then
-        self:_trimPreviewRoute(currentPos)
+        self._routeState:trimThrough(currentPos)
         self._previewMapX = currentPos.x
         self._previewMapY = currentPos.y
     end
-    local dangerRevision = self._dangerState:getPathfindingRevision()
-    if self._autoPathing and self._routeDangerRevision ~= dangerRevision then
+    local dangerRevision = self._autoPathing and self._dangerState:getPathfindingRevision() or nil
+    if dangerRevision ~= nil and self._routeDangerRevision ~= dangerRevision then
         if MapClickAutoPathRuntime.IsRouteInvalidatedByDanger(
             self._parent, self._dangerState, self._routeState:getRoute(), self._activeGoal,
             self._activeGoal ~= nil and self:_getIgnoredGoalEnemies(self._activeGoal) or nil, player
@@ -126,10 +130,10 @@ function MapClickAutoPath:onTick(_deltaTime)
             self._routeDangerRevision = dangerRevision
         end
     end
-    local goals = self:_drainPendingGoals()
-    if not bool(goals) then
+    if #self._pendingGoals == 0 then
         return
     end
+    local goals = self:_drainPendingGoals()
     if self._autoPathing then
         local clickedGoal = goals[#goals]
         local route = self._routeState:getRoute()
@@ -167,7 +171,14 @@ end
 ---@param plan   MapClickAutoPath.Plan
 function MapClickAutoPath:_startAutoPath(player, start, goal, plan)
     self._routeState:setRoute(plan.route)
-    self:_trimPreviewRoute(start)
+    self._routeState:trimThrough(start)
+    if MapClickAutoPath.InstantClickMove then
+        if self._routeState:hasRoute() then
+            self:_finishAutoPathImmediately(player, start)
+            self._routeState:clear()
+        end
+        return
+    end
     self._previewMapX = start.x
     self._previewMapY = start.y
     self._activeGoal = goal:copy()
@@ -225,7 +236,7 @@ function MapClickAutoPath:_finishAutoPathImmediately(player, start)
     local teleportPath = MapClickAutoPathRuntime.GetTeleportPathPositions(route, destination)
     local destinationPosition = Pool.Get("sf.Vector2f", sf.Vector2f, {
         x = destination.x,
-        y = destination.y
+        y = destination.y,
     })
     player:setMapPosition(destinationPosition)
     Pool.Put("sf.Vector2f", destinationPosition)
@@ -237,7 +248,7 @@ function MapClickAutoPath:_finishAutoPathImmediately(player, start)
     if not goalPassable and destination ~= goal then
         local moveOffset = Pool.Get("sf.Vector2i", sf.Vector2i, {
             x = goal.x - destination.x,
-            y = goal.y - destination.y
+            y = goal.y - destination.y,
         })
         player:MapMove(moveOffset)
         Pool.Put("sf.Vector2i", moveOffset)
@@ -291,7 +302,7 @@ function MapClickAutoPath:_buildAutoPathPlan(actor, start, goal)
     for _, offset in ipairs(NEIGHBOUR_OFFSETS) do
         local neighbour = Pool.Get("sf.Vector2i", sf.Vector2i, {
             x = goal.x + offset.x,
-            y = goal.y + offset.y
+            y = goal.y + offset.y,
         })
         if self:_isInMap(neighbour) and (neighbour == start or self._parent:isPathfindingPassable(actor, neighbour)) then
             local routeSteps
@@ -406,24 +417,6 @@ function MapClickAutoPath:_isAutoPathBlocked(player)
     end
     local scene = self._parent:getScene()
     return scene ~= nil and scene:isInputBlocked()
-end
-
----@param currentPos sf.Vector2i
-function MapClickAutoPath:_trimPreviewRoute(currentPos)
-    local route = self._routeState:getRoute()
-    ---@cast route sf.Vector2i[]
-    if not bool(route) then
-        return
-    end
-    local index = table.index(route, currentPos) or -1
-    if index >= 0 then
-        ---@type sf.Vector2i[]
-        local remaining = {}
-        for currentIndex = index + 1, #route do
-            remaining[#remaining + 1] = route[currentIndex]
-        end
-        self._routeState:setRoute(remaining)
-    end
 end
 
 return class(MapClickAutoPath, ComponentBase)

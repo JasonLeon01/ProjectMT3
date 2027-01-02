@@ -53,11 +53,11 @@ function View:init(instance)
         PlayerName = assert(self.instance:requireControl("PlayerName")),
         PlayerNameArea = assert(self.instance:requireControl("PlayerNameArea")),
         PlayerPortrait = assert(self.instance:requireControl("PlayerPortrait")),
-        RetreatButton = assert(self.instance:requireControl("RetreatButton")),
-        RetreatButtonArea = assert(self.instance:requireControl("RetreatButtonArea")),
+        RetreatHint = assert(self.instance:requireControl("RetreatHint")),
         RetreatText = assert(self.instance:requireControl("RetreatText")),
-        RetreatTouchArea = assert(self.instance:requireControl("RetreatTouchArea")),
         Root = assert(self.instance:requireControl("Root")),
+        SpeedButton = assert(self.instance:requireControl("SpeedButton")),
+        SpeedHint = assert(self.instance:requireControl("SpeedHint")),
         WindowFrame = assert(self.instance:requireControl("WindowFrame")),
     }
     ---@cast controls Internal.UIBase.GeneratedControls.WindowBattle

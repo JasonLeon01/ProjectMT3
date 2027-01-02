@@ -1346,6 +1346,8 @@ function Actor:getTranslation() end
 ---@param translation sf.Vector2f
 ---@return nil
 function Actor:setTranslation(translation) end
+---@return nil
+function Actor:_applyGenerationTransform() end
 ---@param alignment sf.Vector2f
 ---@return nil
 function Actor:setAlignment(alignment) end

@@ -59,6 +59,8 @@
 ---@field _attackSkillKeys      Engine.InputActionKey[]
 ---@field _defenseSkillKeys     Engine.InputActionKey[]
 ---@field _running              boolean
+---@field _fastForward          boolean
+---@field _normalSpeed          number
 ---@field _criticalSelected     boolean
 ---@field _attackSkillSelected  boolean
 ---@field _defenseSkillSelected boolean
@@ -197,6 +199,10 @@ function Controller:requestCritical() end
 function Controller:requestAttackSkill() end
 function Controller:requestDefenseSkill() end
 function Controller:requestRetreat() end
+function Controller:onReturn() end
+function Controller:toggleSpeed() end
+function Controller:restoreSpeed() end
+function Controller:refreshSpeed() end
 function Controller:cancel() end
 ---@param name     string
 ---@param selected boolean

@@ -32,7 +32,13 @@ Controller.ENTRIES = {
         "HOTKEY_MAGIC_DOOR",
         "HOTKEY_SWITCH_PLAYER"
     },
-    { "HOTKEY_BATTLE_RETREAT", "HOTKEY_BATTLE_CRITICAL", "HOTKEY_BATTLE_ATTACK_SKILL", "HOTKEY_BATTLE_DEFENSE_SKILL" }
+    {
+        "HOTKEY_BATTLE_RETREAT",
+        "HOTKEY_BATTLE_CRITICAL",
+        "HOTKEY_BATTLE_ATTACK_SKILL",
+        "HOTKEY_BATTLE_DEFENSE_SKILL",
+        "HOTKEY_BATTLE_SPEED",
+    },
 }
 
 function Controller:init(onClose)
@@ -66,13 +72,20 @@ function Controller:refreshLocale()
                 "GAMEPAD_BATTLE_RETREAT",
                 "GAMEPAD_BATTLE_CRITICAL",
                 "GAMEPAD_BATTLE_ATTACK_SKILL",
-                "GAMEPAD_BATTLE_DEFENSE_SKILL"
-            }
+                "GAMEPAD_BATTLE_DEFENSE_SKILL",
+                "GAMEPAD_BATTLE_SPEED",
+            },
         }
     elseif self._inputDevice == Engine.InputHintDevice.Touch then
         pages = {
             { "TOUCH_MOVE", "TOUCH_MENU", "TOUCH_CONTROLS", "MESSAGES_TOUCH_HOTKEY" },
-            { "TOUCH_BATTLE_RETREAT", "TOUCH_BATTLE_CRITICAL", "TOUCH_BATTLE_ATTACK_SKILL", "TOUCH_BATTLE_DEFENSE_SKILL" }
+            {
+                "TOUCH_BATTLE_RETREAT",
+                "TOUCH_BATTLE_CRITICAL",
+                "TOUCH_BATTLE_ATTACK_SKILL",
+                "TOUCH_BATTLE_DEFENSE_SKILL",
+                "TOUCH_BATTLE_SPEED",
+            },
         }
     end
     local entries = assert(pages[self.ui.controls.Tabs:getSelectedIndex() + 1])

@@ -1060,6 +1060,8 @@ function AbilitySystemComponent.new(owner, attributeSet) end
 function AbilitySystemComponent.init(self, owner, attributeSet) end
 ---@return any
 function AbilitySystemComponent:getOwner() end
+---@return nil
+function AbilitySystemComponent:_bindOwnerLifetime() end
 ---@return GlobalCore.AttributeSet | nil
 function AbilitySystemComponent:getAttributeSet() end
 ---@param name string

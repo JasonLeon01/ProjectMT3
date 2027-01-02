@@ -1,6 +1,10 @@
 ---@meta Source.Scenes.SceneMap.MapSession
 
 ---@class Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer
+---@field arriving?            boolean
+---@field departed?            boolean
+---@field entering?            boolean
+---@field floor?               Source.Mota.FloorPreparation.Floor
 ---@field preparation?         AsyncioTask
 ---@field prepared?            Source.SceneComponents.SceneMapBuilder.PreparedEntry
 ---@field player               Source.MapActors.Player.Player
@@ -18,12 +22,15 @@
 ---@field targetPosition sf.Vector2i
 
 ---@class Source.Scenes.SceneMap.MapSession
+---@field private _mapCover                  Source.Scenes.SceneMap.MapCover
 ---@field private _scene                     Source.Scenes.SceneMap.SceneMap
 ---@field private _environment               Source.Scenes.SceneMap.Environment
 ---@field private _mapBuilder                Source.SceneComponents.SceneMapBuilder
 ---@field private _preparedEntry             Source.SceneComponents.SceneMapBuilder.PreparedEntry | nil
 ---@field private _gameMap                   GameMap | nil
 ---@field private _mapFile                   string | nil
+---@field private _floors                    Source.Mota.FloorPreparation
+---@field private _collectDuringTransition   boolean
 ---@field private _currentRegion             string | nil
 ---@field private _previewPaths              { mapKey: string, currentMap: string, mapPath: string, currentPath: string } | nil
 ---@field private _pendingTeleporterTransfer Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer | nil
@@ -33,14 +40,16 @@ local MapSession = {}
 
 ---@param scene          Source.Scenes.SceneMap.SceneMap
 ---@param environment    Source.Scenes.SceneMap.Environment
+---@param mapCover       Source.Scenes.SceneMap.MapCover
 ---@param preparedEntry? Source.SceneComponents.SceneMapBuilder.PreparedEntry
 ---@return Source.Scenes.SceneMap.MapSession
-function MapSession.new(scene, environment, preparedEntry) end
+function MapSession.new(scene, environment, mapCover, preparedEntry) end
 
 ---@param scene          Source.Scenes.SceneMap.SceneMap
 ---@param environment    Source.Scenes.SceneMap.Environment
+---@param mapCover       Source.Scenes.SceneMap.MapCover
 ---@param preparedEntry? Source.SceneComponents.SceneMapBuilder.PreparedEntry
-function MapSession:init(scene, environment, preparedEntry) end
+function MapSession:init(scene, environment, mapCover, preparedEntry) end
 
 ---@return GameMap
 function MapSession:getGameMap() end
@@ -76,10 +85,18 @@ function MapSession:isTransferInProgress() end
 --- Cancel a queued transfer and restore the player captured when it was requested.
 function MapSession:cancelPendingTransfers() end
 
---- Capture the outgoing map and its overlays during this frame's composition.
-function MapSession:freezeTeleporterDepartureFrame() end
+---@private
+---@param pending   Source.Scenes.SceneMap.MapSession.PendingTeleporterTransfer
+---@param departing boolean
+function MapSession:_advanceFloor(pending, departing) end
 
---- Apply queued destinations after the outgoing frame has been frozen.
+--- Warm adjacent floors while no transfer is pending.
+function MapSession:updateFloorPreparation() end
+
+--- Advance incremental garbage collection after presenting a frame of the stair transition.
+function MapSession:collectAfterFloorChange() end
+
+--- Advance queued transfers after drawing the outgoing frame and its map cover.
 function MapSession:processPendingTransfers() end
 
 function MapSession:dispose() end
@@ -179,6 +196,12 @@ function MapSession:_processWorldTransfer(transferData) end
 ---@param pos              sf.Vector2i | nil
 ---@param blockTransition? boolean
 function MapSession:gotoMapAndPos(mapPath, pos, blockTransition) end
+
+---@private
+---@param mapPath          string
+---@param pos              sf.Vector2i | nil
+---@param blockTransition? boolean
+function MapSession:_gotoMapAndPos(mapPath, pos, blockTransition) end
 
 ---@return boolean
 function MapSession:tryCenterSymmetricTeleport() end

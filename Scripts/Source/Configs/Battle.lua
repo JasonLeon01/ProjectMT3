@@ -136,6 +136,7 @@ Battle.defenseSkills = {
 
 Battle.skillFatigueLimit = 70
 Battle.criticalFatigue = 5
+Battle.fastForwardSpeed = 3
 Battle.startDelay = 0.3
 Battle.attackInterval = 0.12
 Battle.attackExtraDelay = 0.10
